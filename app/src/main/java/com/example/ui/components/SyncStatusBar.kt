@@ -56,6 +56,21 @@ fun formatLastSyncTime(timestamp: Long, currentTime: Long = System.currentTimeMi
   }
 }
 
+/**
+ * Formats a last sync timestamp into a standard human-readable date string (or "Never" if
+ * unsynced).
+ */
+fun formatLastSynced(timestamp: Long): String {
+  if (timestamp <= 0L) return "Never"
+  return try {
+    val date = Date(timestamp)
+    val formatter = SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", Locale.getDefault())
+    formatter.format(date)
+  } catch (e: Exception) {
+    "Never"
+  }
+}
+
 private data class StatusUiState<A, B, C, D>(val text: A, val bg: B, val fg: C, val icon: D)
 
 /**

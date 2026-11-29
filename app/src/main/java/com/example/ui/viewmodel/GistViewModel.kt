@@ -1,6 +1,5 @@
 package com.example.ui.viewmodel
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.core.config.AppConfiguration
@@ -8,7 +7,6 @@ import com.example.data.local.dao.GistDao
 import com.example.data.local.entity.GistWithFiles
 import com.example.data.local.pref.ConfigPrefs
 import com.example.data.repository.GistRepository
-import com.example.data.repository.syncWithGitHub
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +21,9 @@ import kotlinx.coroutines.launch
 class GistViewModel(
   val repository: GistRepository,
   val configPrefs: ConfigPrefs,
-  val appConfiguration: AppConfiguration
+  val appConfiguration: AppConfiguration,
+  private val networkConnectivityMonitor: com.example.core.network.NetworkConnectivityMonitor? =
+    null
 ) : ViewModel() {
 
   val gistDao: GistDao
@@ -60,50 +60,44 @@ class GistViewModel(
       initialValue = emptyList()
     )
 
-  private val _isRefreshing = MutableStateFlow(false)
+  val syncHistory: StateFlow<List<com.example.data.local.entity.SyncHistoryEntity>> =
+    repository.syncHistory.stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.WhileSubscribed(5000),
+      initialValue = emptyList()
+    )
+
+  @Suppress("VariableNaming") internal val _isRefreshing = MutableStateFlow(false)
   val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
-  private val _isSyncing = MutableStateFlow(false)
+  @Suppress("VariableNaming") internal val _isSyncing = MutableStateFlow(false)
   val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
 
-  private val _isOnline = MutableStateFlow(true)
+  @Suppress("VariableNaming") internal val _isDirectImporting = MutableStateFlow(false)
+  val isDirectImporting: StateFlow<Boolean> = _isDirectImporting.asStateFlow()
+
+  private val _isOnline = MutableStateFlow(networkConnectivityMonitor?.isOnline?.value ?: true)
   val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
   fun setOnlineState(online: Boolean) {
     _isOnline.value = online
   }
 
-  private val _isOfflineOnly = MutableStateFlow(configPrefs.isOfflineOnly())
+  @Suppress("VariableNaming")
+  internal val _isOfflineOnly = MutableStateFlow(configPrefs.isOfflineOnly())
   val isOfflineOnly: StateFlow<Boolean> = _isOfflineOnly.asStateFlow()
 
-  fun toggleOfflineOnly() {
-    val newValue = !_isOfflineOnly.value
-    _isOfflineOnly.value = newValue
-    configPrefs.setOfflineOnly(newValue)
-    if (newValue) {
-      _statusMessage.value = "Offline-Only mode enabled. Network sync paused."
-    } else {
-      _statusMessage.value = "Offline-Only mode disabled. Network sync resumed."
-    }
-  }
-
-  fun setOfflineOnly(offlineOnly: Boolean) {
-    if (_isOfflineOnly.value != offlineOnly) {
-      _isOfflineOnly.value = offlineOnly
-      configPrefs.setOfflineOnly(offlineOnly)
-      if (offlineOnly) {
-        _statusMessage.value = "Offline-Only mode enabled. Network sync paused."
-      } else {
-        _statusMessage.value = "Offline-Only mode disabled. Network sync resumed."
-      }
-    }
-  }
-
-  private val _statusMessage = MutableStateFlow<String?>(null)
+  @Suppress("VariableNaming") internal val _statusMessage = MutableStateFlow<String?>(null)
   val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
 
   @Suppress("VariableNaming") internal val _errorMessage = MutableStateFlow<String?>(null)
   val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
+  val activeConflict: StateFlow<com.example.data.repository.ConflictGistData?> =
+    repository.activeConflict
+
+  @Suppress("VariableNaming") internal val _isResolvingConflict = MutableStateFlow(false)
+  val isResolvingConflict: StateFlow<Boolean> = _isResolvingConflict.asStateFlow()
 
   private val _recentlyDeletedGist = MutableStateFlow<GistWithFiles?>(null)
   val recentlyDeletedGist: StateFlow<GistWithFiles?> = _recentlyDeletedGist.asStateFlow()
@@ -128,29 +122,32 @@ class GistViewModel(
       }
       .stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
+        started = SharingStarted.Eagerly,
         initialValue = configPrefs.getLastSyncTime()
       )
 
   // Config form states
-  private val _token = MutableStateFlow(configPrefs.getGithubToken())
+  @Suppress("VariableNaming") internal val _token = MutableStateFlow(configPrefs.getGithubToken())
   val token: StateFlow<String> = _token.asStateFlow()
 
-  private val _ownerLogin = MutableStateFlow(configPrefs.getOwnerLogin())
+  @Suppress("VariableNaming")
+  internal val _ownerLogin = MutableStateFlow(configPrefs.getOwnerLogin())
   val ownerLogin: StateFlow<String> = _ownerLogin.asStateFlow()
 
-  private val _ownerAvatar = MutableStateFlow(configPrefs.getOwnerAvatarUrl())
+  @Suppress("VariableNaming")
+  internal val _ownerAvatar = MutableStateFlow(configPrefs.getOwnerAvatarUrl())
   val ownerAvatar: StateFlow<String> = _ownerAvatar.asStateFlow()
 
-  private val _isFetchingProfile = MutableStateFlow(false)
+  @Suppress("VariableNaming") internal val _isFetchingProfile = MutableStateFlow(false)
   val isFetchingProfile: StateFlow<Boolean> = _isFetchingProfile.asStateFlow()
 
-  private val _tokenVerificationState =
+  @Suppress("VariableNaming")
+  internal val _tokenVerificationState =
     MutableStateFlow<TokenVerificationState>(TokenVerificationState.Idle)
   val tokenVerificationState: StateFlow<TokenVerificationState> =
     _tokenVerificationState.asStateFlow()
 
-  private val _appTheme = MutableStateFlow(configPrefs.getTheme())
+  @Suppress("VariableNaming") internal val _appTheme = MutableStateFlow(configPrefs.getTheme())
   val appTheme: StateFlow<String> = _appTheme.asStateFlow()
 
   // Remote direct API states
@@ -166,7 +163,37 @@ class GistViewModel(
   @Suppress("VariableNaming") internal val _remoteError = MutableStateFlow<String?>(null)
   val remoteError: StateFlow<String?> = _remoteError.asStateFlow()
 
+  @Suppress("VariableNaming") internal val _explorerMode = MutableStateFlow(ExplorerMode.MINE)
+  val explorerMode: StateFlow<ExplorerMode> = _explorerMode.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _explorerUsername = MutableStateFlow("")
+  val explorerUsername: StateFlow<String> = _explorerUsername.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _currentRemotePage = MutableStateFlow(1)
+  val currentRemotePage: StateFlow<Int> = _currentRemotePage.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _hasMoreRemotePages = MutableStateFlow(true)
+  val hasMoreRemotePages: StateFlow<Boolean> = _hasMoreRemotePages.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _isLoadingMoreGists = MutableStateFlow(false)
+  val isLoadingMoreGists: StateFlow<Boolean> = _isLoadingMoreGists.asStateFlow()
+
+  private val _incomingAction = MutableStateFlow<com.example.core.intent.IncomingAppAction?>(null)
+  val incomingAction: StateFlow<com.example.core.intent.IncomingAppAction?> =
+    _incomingAction.asStateFlow()
+
+  fun handleIncomingAction(action: com.example.core.intent.IncomingAppAction) {
+    _incomingAction.value = action
+  }
+
+  fun clearIncomingAction() {
+    _incomingAction.value = null
+  }
+
   init {
+    networkConnectivityMonitor?.let { monitor ->
+      viewModelScope.launch { monitor.isOnline.collect { online -> _isOnline.value = online } }
+    }
     viewModelScope.launch {
       repository.syncStatus.collect { status ->
         _isRefreshing.value = status is com.example.data.repository.SyncStatus.Syncing
@@ -208,15 +235,6 @@ class GistViewModel(
             profile.id?.let { configPrefs.setOwnerId(it) }
           }
         }
-        // Automatically retrieve gists from remote if local database is empty on startup
-        try {
-          val currentGists = repository.allGists.first()
-          if (currentGists.isEmpty()) {
-            refreshGists()
-          }
-        } catch (e: Exception) {
-          // Fail gracefully on startup connection issues
-        }
         // Pre-populate the direct API list of remote Gists
         fetchRemoteGistsDirectly()
       }
@@ -246,125 +264,6 @@ class GistViewModel(
   fun clearMessages() {
     _statusMessage.value = null
     _errorMessage.value = null
-  }
-
-  fun updateToken(value: String) {
-    _token.value = value
-    _tokenVerificationState.value = TokenVerificationState.Idle
-  }
-
-  fun updateOwnerLogin(value: String) {
-    _ownerLogin.value = value
-  }
-
-  fun updateOwnerAvatar(value: String) {
-    _ownerAvatar.value = value
-  }
-
-  fun validateAndFetchProfile() {
-    val tokenVal = _token.value.trim()
-    if (tokenVal.isEmpty()) {
-      _errorMessage.value = "Please enter a GitHub Personal Access Token"
-      _tokenVerificationState.value =
-        TokenVerificationState.Error("Please enter a GitHub Personal Access Token")
-      return
-    }
-    viewModelScope.launch {
-      _isFetchingProfile.value = true
-      _tokenVerificationState.value = TokenVerificationState.Verifying
-      clearMessages()
-      val oldToken = configPrefs.getGithubToken()
-      configPrefs.setGithubToken(tokenVal)
-
-      val result = repository.fetchUserProfile()
-      result
-        .onSuccess { profile ->
-          val login = profile.login ?: "anonymous"
-          val avatar = profile.avatarUrl ?: ""
-          _ownerLogin.value = login
-          _ownerAvatar.value = avatar
-          configPrefs.setGithubToken(tokenVal)
-          configPrefs.setOwnerLogin(login)
-          configPrefs.setOwnerAvatarUrl(avatar)
-          profile.id?.let { configPrefs.setOwnerId(it) }
-          _tokenVerificationState.value = TokenVerificationState.Success
-          _statusMessage.value =
-            "Token Verified & Saved Successfully! Connected as @${profile.login}"
-        }
-        .onFailure { error ->
-          configPrefs.setGithubToken(oldToken)
-          val errorMsg =
-            "Verification failed: ${error.localizedMessage ?: "Check your token or connection"}"
-          _tokenVerificationState.value = TokenVerificationState.Error(errorMsg)
-          _errorMessage.value = errorMsg
-        }
-      _isFetchingProfile.value = false
-    }
-  }
-
-  fun saveConfig() {
-    configPrefs.setGithubToken(_token.value)
-    configPrefs.setOwnerLogin(_ownerLogin.value)
-    configPrefs.setOwnerAvatarUrl(_ownerAvatar.value)
-    _statusMessage.value = "Configuration saved successfully"
-  }
-
-  fun clearConfig() {
-    configPrefs.clear()
-    _token.value = ""
-    _ownerLogin.value = "anonymous"
-    _ownerAvatar.value = ""
-    _appTheme.value = "light"
-    _tokenVerificationState.value = TokenVerificationState.Idle
-    _statusMessage.value = "Configuration cleared"
-    viewModelScope.launch {
-      try {
-        repository.clearAllLocalData()
-      } catch (e: Exception) {
-        // Log or handle any error if database clearing fails
-      }
-    }
-  }
-
-  fun updateAppTheme(theme: String) {
-    configPrefs.setTheme(theme)
-    _appTheme.value = theme
-  }
-
-  fun refreshGists(context: Context? = null) {
-    if (_isOfflineOnly.value) {
-      _statusMessage.value = "Offline-Only mode is enabled. Sync is paused."
-      return
-    }
-    viewModelScope.launch {
-      clearMessages()
-      if (context != null) {
-        repository.updateSyncStatus(com.example.data.repository.SyncStatus.Syncing)
-        com.example.data.sync.GistSyncWorker.enqueue(context)
-      } else {
-        _isRefreshing.value = true
-        repository.updateSyncStatus(com.example.data.repository.SyncStatus.Syncing)
-        val result = repository.fetchFromRemote()
-        result
-          .onSuccess {
-            repository.updateSyncStatus(
-              com.example.data.repository.SyncStatus.Success(
-                "Gists updated successfully",
-                System.currentTimeMillis()
-              )
-            )
-            _statusMessage.value = "Gists updated successfully"
-          }
-          .onFailure { error ->
-            val classified = com.example.core.error.SyncErrorHandler.classifyError(error)
-            repository.updateSyncStatus(
-              com.example.data.repository.SyncStatus.Error(classified, System.currentTimeMillis())
-            )
-            _errorMessage.value = classified
-          }
-        _isRefreshing.value = false
-      }
-    }
   }
 
   @Suppress("VariableNaming")
@@ -509,38 +408,6 @@ class GistViewModel(
       _recentlyDeletedGist.value = null
       _statusMessage.value = "Gist restored"
     }
-  }
-
-  fun syncAll() {
-    if (_isOfflineOnly.value) {
-      _statusMessage.value = "Offline-Only mode is enabled. Sync is paused."
-      return
-    }
-    viewModelScope.launch {
-      _isSyncing.value = true
-      clearMessages()
-      repository.updateSyncStatus(com.example.data.repository.SyncStatus.Syncing)
-      val result = repository.syncWithGitHub()
-      result
-        .onSuccess { msg ->
-          repository.updateSyncStatus(
-            com.example.data.repository.SyncStatus.Success(msg, System.currentTimeMillis())
-          )
-          _statusMessage.value = msg
-        }
-        .onFailure { error ->
-          val classified = com.example.core.error.SyncErrorHandler.classifyError(error)
-          repository.updateSyncStatus(
-            com.example.data.repository.SyncStatus.Error(classified, System.currentTimeMillis())
-          )
-          _errorMessage.value = classified
-        }
-      _isSyncing.value = false
-    }
-  }
-
-  fun dismissSyncError() {
-    repository.clearSyncStatus()
   }
 
   @Suppress("VariableNaming") internal val _isForking = MutableStateFlow<String?>(null)

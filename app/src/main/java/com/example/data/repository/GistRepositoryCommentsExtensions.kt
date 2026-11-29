@@ -35,6 +35,26 @@ suspend fun GistRepository.postGistComment(
   }
 }
 
+suspend fun GistRepository.updateGistComment(
+  gistId: String,
+  commentId: Long,
+  body: String
+): Result<GistCommentResponse> {
+  val token = configPrefs.getGithubToken().trim()
+  if (token.isEmpty()) {
+    return Result.failure(Exception("GitHub token is not configured"))
+  }
+  if (body.isBlank()) {
+    return Result.failure(IllegalArgumentException("Comment body cannot be blank"))
+  }
+  return try {
+    val updated = apiService.updateGistComment(gistId, commentId, GistCommentRequest(body.trim()))
+    Result.success(updated)
+  } catch (e: Exception) {
+    Result.failure(e)
+  }
+}
+
 suspend fun GistRepository.deleteGistComment(gistId: String, commentId: Long): Result<Unit> {
   val token = configPrefs.getGithubToken().trim()
   if (token.isEmpty()) {

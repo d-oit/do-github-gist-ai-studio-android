@@ -67,6 +67,29 @@ class NetworkConnectivityMonitorTest {
       request: com.example.data.remote.model.GistCommentRequest
     ): com.example.data.remote.model.GistCommentResponse = throw Exception()
 
+    override suspend fun getGistsWithResponse(ifNoneMatch: String?, page: Int?, perPage: Int?) =
+      retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
+
+    override suspend fun getGistWithResponse(id: String, ifNoneMatch: String?) = throw Exception()
+
+    override suspend fun getStarredGistsWithResponse(
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
+
+    override suspend fun getPublicGists(page: Int?, perPage: Int?) =
+      emptyList<com.example.data.remote.model.GistResponse>()
+
+    override suspend fun getUserGists(username: String, page: Int?, perPage: Int?) =
+      emptyList<com.example.data.remote.model.GistResponse>()
+
+    override suspend fun updateGistComment(
+      id: String,
+      commentId: Long,
+      request: com.example.data.remote.model.GistCommentRequest
+    ): com.example.data.remote.model.GistCommentResponse = throw Exception()
+
     override suspend fun deleteGistComment(id: String, commentId: Long): retrofit2.Response<Unit> =
       retrofit2.Response.success(Unit)
   }

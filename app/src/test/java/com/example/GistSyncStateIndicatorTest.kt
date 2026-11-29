@@ -4,12 +4,16 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import com.example.ui.components.FileSyncStatus
+import com.example.ui.components.GistFileSyncStateBanner
+import com.example.ui.components.GistFileSyncStateIndicator
 import com.example.ui.components.GistSyncState
 import com.example.ui.components.GistSyncStateBanner
 import com.example.ui.components.GistSyncStateIndicator
 import com.example.ui.components.SyncStatusChip
 import com.example.ui.components.SyncStatusIcon
 import com.example.ui.components.SyncStatusType
+import com.example.ui.components.resolveFileSyncStatus
 import com.example.ui.components.resolveGistSyncState
 import com.example.ui.components.resolveSyncStatusType
 import org.junit.Assert.assertEquals
@@ -152,6 +156,86 @@ class GistSyncStateIndicatorTest {
     composeTestRule.onNodeWithText("Unpushed Edits").assertIsDisplayed()
     composeTestRule
       .onNodeWithText("Modified locally. Changes pending push to GitHub.")
+      .assertIsDisplayed()
+  }
+
+  @Test
+  fun testResolveFileSyncStatusLogic() {
+    assertEquals(
+      FileSyncStatus.SYNCED,
+      resolveFileSyncStatus(isLocalOnly = false, isDirty = false, isDeleted = false)
+    )
+    assertEquals(
+      FileSyncStatus.PENDING,
+      resolveFileSyncStatus(isLocalOnly = true, isDirty = false, isDeleted = false)
+    )
+    assertEquals(
+      FileSyncStatus.PENDING,
+      resolveFileSyncStatus(isLocalOnly = false, isDirty = true, isDeleted = false)
+    )
+    assertEquals(
+      FileSyncStatus.PENDING,
+      resolveFileSyncStatus(isLocalOnly = false, isDirty = false, isDeleted = true)
+    )
+    assertEquals(
+      FileSyncStatus.OUT_OF_SYNC,
+      resolveFileSyncStatus(
+        isLocalOnly = false,
+        isDirty = false,
+        isDeleted = false,
+        hasError = true
+      )
+    )
+  }
+
+  @Test
+  fun testGistFileSyncStateIndicatorRendersSynced() {
+    composeTestRule.setContent {
+      GistFileSyncStateIndicator(status = FileSyncStatus.SYNCED, compact = true)
+    }
+
+    composeTestRule.onNodeWithTag("file_sync_state_synced").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Synced").assertIsDisplayed()
+  }
+
+  @Test
+  fun testGistFileSyncStateIndicatorRendersPending() {
+    composeTestRule.setContent {
+      GistFileSyncStateIndicator(status = FileSyncStatus.PENDING, compact = true)
+    }
+
+    composeTestRule.onNodeWithTag("file_sync_state_pending").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Pending").assertIsDisplayed()
+  }
+
+  @Test
+  fun testGistFileSyncStateIndicatorRendersOutOfSync() {
+    composeTestRule.setContent {
+      GistFileSyncStateIndicator(status = FileSyncStatus.OUT_OF_SYNC, compact = true)
+    }
+
+    composeTestRule.onNodeWithTag("file_sync_state_out_of_sync").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Out-of-Sync").assertIsDisplayed()
+  }
+
+  @Test
+  fun testGistFileSyncStateIndicatorWithRoomFlags() {
+    composeTestRule.setContent {
+      GistFileSyncStateIndicator(isLocalOnly = true, isDirty = false, compact = true)
+    }
+
+    composeTestRule.onNodeWithTag("file_sync_state_pending").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Pending").assertIsDisplayed()
+  }
+
+  @Test
+  fun testGistFileSyncStateBannerRendersOutOfSync() {
+    composeTestRule.setContent { GistFileSyncStateBanner(status = FileSyncStatus.OUT_OF_SYNC) }
+
+    composeTestRule.onNodeWithTag("file_sync_banner_out_of_sync").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Out-of-Sync").assertIsDisplayed()
+    composeTestRule
+      .onNodeWithText("Local file is out of sync or synchronization failed.")
       .assertIsDisplayed()
   }
 }

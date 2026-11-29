@@ -30,7 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entity.GistWithFiles
-import com.example.ui.theme.ActivePurple
 
 @Composable
 fun UserAvatarPlaceholder(login: String, size: androidx.compose.ui.unit.Dp = 36.dp) {
@@ -143,7 +142,7 @@ fun DetailedCreationInfoCard(item: GistWithFiles) {
               text = item.gist.htmlUrl,
               fontSize = 11.sp,
               fontWeight = FontWeight.Medium,
-              color = ActivePurple,
+              color = MaterialTheme.colorScheme.primary,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
               modifier = Modifier.weight(1f, fill = false).padding(start = 16.dp)

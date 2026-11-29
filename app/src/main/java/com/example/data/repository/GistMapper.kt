@@ -37,7 +37,9 @@ object GistMapper {
       tags = tags,
       ownerLogin = response.owner?.login ?: ownerLogin,
       ownerId = response.owner?.id ?: ownerId,
-      ownerAvatarUrl = response.owner?.avatarUrl ?: ownerAvatarUrl
+      ownerAvatarUrl = response.owner?.avatarUrl ?: ownerAvatarUrl,
+      lastSyncedUpdatedAt = response.updatedAt ?: "",
+      syncedFilenames = response.files?.keys?.toList() ?: emptyList()
     )
   }
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -19,14 +20,17 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.repository.LanguageDetector
 
 @Composable
 fun DraftEditorFileCard(
@@ -52,6 +56,12 @@ fun DraftEditorFileCard(
       unfocusedContainerColor = MaterialTheme.colorScheme.surface
     )
 
+  val detection =
+    remember(filename, content) { LanguageDetector.detectLanguageResult(filename, content) }
+  val showApplyChip =
+    detection.suggestedExtension != null &&
+      !filename.endsWith(detection.suggestedExtension, ignoreCase = true)
+
   Card(
     modifier = Modifier.fillMaxWidth(),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -63,12 +73,49 @@ fun DraftEditorFileCard(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
       ) {
-        Text(
-          text = "File #${index + 1}",
-          fontWeight = FontWeight.Bold,
-          fontSize = 12.sp,
-          color = MaterialTheme.colorScheme.primary
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Text(
+            text = "File #${index + 1}",
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.primary
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shape = RoundedCornerShape(6.dp),
+            modifier = Modifier.testTag("editor_language_badge_$index")
+          ) {
+            Text(
+              text = detection.language,
+              fontSize = 11.sp,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
+              modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+          }
+          if (showApplyChip) {
+            Spacer(modifier = Modifier.width(6.dp))
+            Surface(
+              onClick = {
+                onFilenameChange(
+                  LanguageDetector.applySuggestedExtension(filename, detection.suggestedExtension!!)
+                )
+              },
+              color = MaterialTheme.colorScheme.secondaryContainer,
+              shape = RoundedCornerShape(6.dp),
+              modifier = Modifier.testTag("editor_apply_extension_$index")
+            ) {
+              Text(
+                text = "+ ${detection.suggestedExtension}",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+              )
+            }
+          }
+        }
         if (totalFiles > 1) {
           IconButton(onClick = onRemove, modifier = Modifier.testTag("remove_file_$index")) {
             Icon(

@@ -1,15 +1,10 @@
 package com.example.ui.components
 
 import android.util.Log
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import java.util.concurrent.TimeUnit
+import com.example.core.ai.FirebaseGistAiAnalyzer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 
 data class GistAiAnalysis(
   val summary: String,
@@ -18,61 +13,64 @@ data class GistAiAnalysis(
   val maintainabilityIndex: String, // "Excellent", "Good", "Needs Improvement"
   val optimizationSuggestions: List<String>,
   val recommendedTags: List<String>,
-  val isOnlineGenerated: Boolean
+  val isOnlineGenerated: Boolean,
+  val engineLabel: String = "On-Device Heuristic Engine",
+  val fallbackNotice: String? = null
 )
 
 object LocalGistAiModel {
 
-  private val moshi = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
-
-  private val okHttpClient =
-    OkHttpClient.Builder()
-      .connectTimeout(15, TimeUnit.SECONDS)
-      .readTimeout(15, TimeUnit.SECONDS)
-      .writeTimeout(15, TimeUnit.SECONDS)
-      .build()
-
   private const val TAG = "LocalGistAiModel"
+  private const val OFFLINE_ENGINE_LABEL = "On-Device Heuristic Engine"
 
   /**
-   * Analyzes the Gist. Attempts online analysis via Gemini API if apiKey is available and online.
-   * Otherwise, falls back instantly to the local on-device heuristics analyzer.
+   * Analyzes the Gist using Firebase AI Logic (`gemini-3.8-flash`) when [allowOnline] is true,
+   * automatically falling back to the local on-device heuristic engine if offline or unavailable.
+   */
+  suspend fun analyzeGist(
+    description: String,
+    files: List<Pair<String, String>>,
+    allowOnline: Boolean = true
+  ): GistAiAnalysis =
+    withContext(Dispatchers.IO) {
+      Log.d(TAG, "Starting Gist AI analysis. Files: ${files.size}, allowOnline: $allowOnline")
+      if (allowOnline) {
+        try {
+          val cloudResult = FirebaseGistAiAnalyzer.analyze(description, files)
+          if (cloudResult.isSuccess) {
+            return@withContext cloudResult.getOrThrow()
+          }
+          val reason = cloudResult.exceptionOrNull()?.message
+          Log.w(TAG, "Firebase AI Logic unavailable ($reason); falling back to offline heuristics.")
+          return@withContext analyzeOffline(description, files)
+            .copy(
+              fallbackNotice =
+                "Cloud Gemini unavailable right now; completed with on-device heuristic engine."
+            )
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          Log.w(TAG, "Firebase AI Logic error (${e.message}); falling back to offline heuristics.")
+          return@withContext analyzeOffline(description, files)
+            .copy(
+              fallbackNotice =
+                "Cloud Gemini unavailable right now; completed with on-device heuristic engine."
+            )
+        }
+      }
+
+      analyzeOffline(description, files)
+    }
+
+  /**
+   * Backwards-compatible overload retained for callers passing a legacy key parameter. Blank/null
+   * runs offline heuristics immediately; non-blank delegates to [analyzeGist] with online mode.
    */
   suspend fun analyzeGist(
     description: String,
     files: List<Pair<String, String>>,
     apiKey: String?
-  ): GistAiAnalysis =
-    withContext(Dispatchers.IO) {
-      Log.d(
-        TAG,
-        "Starting Gist AI analysis. Description length: ${description.length}, File count: ${files.size}, API Key configured: ${!apiKey.isNullOrBlank()}"
-      )
-      if (!apiKey.isNullOrBlank()) {
-        try {
-          Log.d(TAG, "Attempting online generative analysis via Gemini API (gemini-3.5-flash)...")
-          val onlineResult = analyzeWithGemini(description, files, apiKey)
-          Log.d(TAG, "Gemini online analysis completed successfully.")
-          return@withContext onlineResult
-        } catch (e: Exception) {
-          Log.e(
-            TAG,
-            "Gemini online analysis failed: ${e.message}. Falling back to offline heuristics...",
-            e
-          )
-        }
-      } else {
-        Log.d(TAG, "No API Key configured. Skipping online analysis.")
-      }
-
-      Log.d(TAG, "Running local offline code-parsing heuristic engine...")
-      val offlineResult = analyzeOffline(description, files)
-      Log.d(
-        TAG,
-        "Local offline heuristics completed. Score: ${offlineResult.complexityScore}/10 (${offlineResult.complexityLevel}), Maintainability: ${offlineResult.maintainabilityIndex}"
-      )
-      offlineResult
-    }
+  ): GistAiAnalysis = analyzeGist(description, files, allowOnline = !apiKey.isNullOrBlank())
 
   /**
    * Pure offline code-parsing heuristic engine (Simulated Local LLM Model). High-fidelity,
@@ -302,117 +300,8 @@ object LocalGistAiModel {
       maintainabilityIndex = maintainabilityIndex,
       optimizationSuggestions = optims,
       recommendedTags = tags.toList(),
-      isOnlineGenerated = false
+      isOnlineGenerated = false,
+      engineLabel = OFFLINE_ENGINE_LABEL
     )
-  }
-
-  /**
-   * Calls Gemini 3.5-Flash model via REST API for deep generative analysis. Strictly conforms to
-   * gemini-api skill instructions.
-   */
-  private suspend fun analyzeWithGemini(
-    description: String,
-    files: List<Pair<String, String>>,
-    apiKey: String
-  ): GistAiAnalysis {
-    val prompt = buildString {
-      append(
-        "You are a expert code analyzer assistant. Analyze the following Gist draft and return a structured JSON response matching the GistAiAnalysis schema.\n\n"
-      )
-      append("Gist Description: $description\n\n")
-      files.forEachIndexed { idx, (name, content) ->
-        append("--- File #${idx + 1}: $name ---\n")
-        append(content)
-        append("\n\n")
-      }
-      append("Analyze code complexity (score 1-10, complexityLevel 'Low'/'Medium'/'High'), ")
-      append("maintainabilityIndex ('Excellent'/'Good'/'Needs Improvement'), ")
-      append("optimizationSuggestions (list of strings for improvements), ")
-      append(
-        "recommendedTags (list of 3-5 standard hashtags starting with #, e.g., #Kotlin, #Compose), "
-      )
-      append("and generate a 2-sentence summary.\n\n")
-      append("Your response MUST be a single raw JSON object with these EXACT keys: ")
-      append(
-        "\"summary\", \"complexityScore\", \"complexityLevel\", \"maintainabilityIndex\", \"optimizationSuggestions\", \"recommendedTags\". "
-      )
-      append("Do NOT wrap in any other structure.")
-    }
-
-    // Construct Request Body
-    val requestJson =
-      """
-            {
-              "contents": [
-                {
-                  "parts": [
-                    {
-                      "text": ${escapeJsonString(prompt)}
-                    }
-                  ]
-                }
-              ],
-              "generationConfig": {
-                "responseMimeType": "application/json"
-              }
-            }
-        """
-        .trimIndent()
-
-    val request =
-      Request.Builder()
-        .url(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=$apiKey"
-        )
-        .post(requestJson.toRequestBody("application/json".toMediaType()))
-        .build()
-
-    okHttpClient.newCall(request).execute().use { response ->
-      if (!response.isSuccessful) {
-        throw Exception("HTTP Error: ${response.code}")
-      }
-      val bodyString = response.body?.string() ?: throw Exception("Empty response body")
-
-      // Parse response structure of Gemini
-      val responseMap = parseGeminiResponse(bodyString)
-      @Suppress("UNCHECKED_CAST")
-      val suggestions =
-        responseMap["optimizationSuggestions"] as? List<String> ?: listOf("No suggestions offered.")
-      @Suppress("UNCHECKED_CAST")
-      val tags = responseMap["recommendedTags"] as? List<String> ?: listOf("#Gemini")
-
-      return GistAiAnalysis(
-        summary = responseMap["summary"] as? String ?: "Analyzed successfully with Gemini.",
-        complexityScore = (responseMap["complexityScore"] as? Number)?.toInt() ?: 4,
-        complexityLevel = responseMap["complexityLevel"] as? String ?: "Medium",
-        maintainabilityIndex = responseMap["maintainabilityIndex"] as? String ?: "Good",
-        optimizationSuggestions = suggestions,
-        recommendedTags = tags,
-        isOnlineGenerated = true
-      )
-    }
-  }
-
-  private fun escapeJsonString(str: String): String {
-    return Moshi.Builder().build().adapter(String::class.java).toJson(str)
-  }
-
-  @Suppress("UNCHECKED_CAST")
-  private fun parseGeminiResponse(json: String): Map<String, Any> {
-    // Extract candidates[0].content.parts[0].text
-    val baseAdapter = moshi.adapter(Map::class.java)
-    val outerMap =
-      baseAdapter.fromJson(json) as? Map<String, Any> ?: throw Exception("Invalid JSON structure")
-    val candidates =
-      outerMap["candidates"] as? List<Map<String, Any>> ?: throw Exception("Missing candidates")
-    val content =
-      candidates.firstOrNull()?.get("content") as? Map<String, Any>
-        ?: throw Exception("Missing content")
-    val parts = content["parts"] as? List<Map<String, Any>> ?: throw Exception("Missing parts")
-    val text = parts.firstOrNull()?.get("text") as? String ?: throw Exception("Missing text")
-
-    // Parse text as a JSON object of our GistAiAnalysis keys
-    return baseAdapter.fromJson(text) as? Map<String, Any>
-      ?: throw Exception("Failed to parse inner response JSON")
   }
 }

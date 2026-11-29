@@ -18,12 +18,16 @@ interface GistDao {
   fun observeAllGists(): Flow<List<GistWithFiles>>
 
   @Transaction
-  @Query("SELECT * FROM gists WHERE id = :id")
+  @Query("SELECT * FROM gists WHERE id = :id AND isDeleted = 0")
   fun observeGistById(id: String): Flow<GistWithFiles?>
 
   @Transaction
-  @Query("SELECT * FROM gists WHERE id = :id")
+  @Query("SELECT * FROM gists WHERE id = :id AND isDeleted = 0")
   suspend fun getGistById(id: String): GistWithFiles?
+
+  @Transaction
+  @Query("SELECT * FROM gists WHERE id = :id")
+  suspend fun getGistByIdIncludingDeleted(id: String): GistWithFiles?
 
   @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertGist(gist: GistEntity)
 
@@ -73,6 +77,10 @@ interface GistDao {
   @Transaction
   @Query("SELECT * FROM gists WHERE isLocalOnly = 0 AND isDeleted = 0")
   suspend fun getSyncedGists(): List<GistWithFiles>
+
+  @Transaction
+  @Query("SELECT * FROM gists WHERE isStarred = 1 AND isDeleted = 0 ORDER BY createdAt DESC")
+  suspend fun getStarredGists(): List<GistWithFiles>
 
   @Query("DELETE FROM gists") suspend fun deleteAllGists()
 

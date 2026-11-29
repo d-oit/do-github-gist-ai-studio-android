@@ -1,31 +1,59 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.R
 import com.example.data.remote.model.GistResponse
-import com.example.ui.theme.ActivePurple
-import com.example.ui.theme.ActivePurpleContainer
-import com.example.ui.theme.DarkPurpleText
+import com.example.ui.viewmodel.ExplorerMode
 
 @Composable
 fun GitHubGistApiList(
@@ -35,12 +63,17 @@ fun GitHubGistApiList(
   onRefresh: () -> Unit,
   isForking: String?,
   onForkClick: (String) -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  explorerMode: ExplorerMode = ExplorerMode.MINE,
+  onExplorerModeChange: ((ExplorerMode) -> Unit)? = null,
+  explorerUsername: String = "",
+  onExplorerUsernameChange: ((String) -> Unit)? = null,
+  onImportClick: ((String) -> Unit)? = null
 ) {
   Card(
     modifier = modifier.fillMaxWidth().testTag("github_gist_api_list_container"),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     shape = RoundedCornerShape(16.dp)
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
@@ -50,7 +83,7 @@ fun GitHubGistApiList(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
       ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
           Text(
             text = "Live GitHub API Explorer",
             fontWeight = FontWeight.Bold,
@@ -58,7 +91,12 @@ fun GitHubGistApiList(
             color = MaterialTheme.colorScheme.onSurface
           )
           Text(
-            text = "Direct real-time query using stored GITHUB_PAT",
+            text =
+              when (explorerMode) {
+                ExplorerMode.MINE -> "Direct real-time query of your authenticated Gists"
+                ExplorerMode.PUBLIC -> "Explore latest public GitHub Gists from the community"
+                ExplorerMode.USER -> "Inspect public Gists authored by any GitHub user"
+              },
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
           )
@@ -73,14 +111,76 @@ fun GitHubGistApiList(
             CircularProgressIndicator(
               modifier = Modifier.size(20.dp),
               strokeWidth = 2.dp,
-              color = ActivePurple
+              color = MaterialTheme.colorScheme.primary
             )
           } else {
             Icon(
               imageVector = Icons.Default.Refresh,
               contentDescription = "Refresh remote list",
-              tint = ActivePurple
+              tint = MaterialTheme.colorScheme.primary
             )
+          }
+        }
+      }
+
+      if (onExplorerModeChange != null) {
+        Spacer(modifier = Modifier.height(10.dp))
+        LazyRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          modifier = Modifier.fillMaxWidth()
+        ) {
+          item {
+            FilterChip(
+              selected = explorerMode == ExplorerMode.MINE,
+              onClick = { onExplorerModeChange(ExplorerMode.MINE) },
+              label = { Text(stringResource(R.string.explorer_mode_mine), fontSize = 12.sp) },
+              modifier = Modifier.testTag("explorer_mode_mine")
+            )
+          }
+          item {
+            FilterChip(
+              selected = explorerMode == ExplorerMode.PUBLIC,
+              onClick = { onExplorerModeChange(ExplorerMode.PUBLIC) },
+              label = { Text(stringResource(R.string.explorer_mode_public), fontSize = 12.sp) },
+              modifier = Modifier.testTag("explorer_mode_public")
+            )
+          }
+          item {
+            FilterChip(
+              selected = explorerMode == ExplorerMode.USER,
+              onClick = { onExplorerModeChange(ExplorerMode.USER) },
+              label = { Text(stringResource(R.string.explorer_mode_user), fontSize = 12.sp) },
+              modifier = Modifier.testTag("explorer_mode_user")
+            )
+          }
+        }
+      }
+
+      if (explorerMode == ExplorerMode.USER && onExplorerUsernameChange != null) {
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          OutlinedTextField(
+            value = explorerUsername,
+            onValueChange = onExplorerUsernameChange,
+            label = { Text(stringResource(R.string.explorer_username_label)) },
+            placeholder = { Text(stringResource(R.string.explorer_username_placeholder)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { onRefresh() }),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.weight(1f).testTag("explorer_username_input")
+          )
+          Button(
+            onClick = onRefresh,
+            enabled = !isFetching && explorerUsername.isNotBlank(),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.height(52.dp).testTag("explorer_fetch_user_button")
+          ) {
+            Text(stringResource(R.string.explorer_fetch_user_button), fontWeight = FontWeight.Bold)
           }
         }
       }
@@ -136,7 +236,7 @@ fun GitHubGistApiList(
                 color = MaterialTheme.colorScheme.onSurface
               )
               Text(
-                text = "Click refresh icon to retrieve directly via your token.",
+                text = "Tap refresh to query GitHub Gists live.",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp)
@@ -145,9 +245,6 @@ fun GitHubGistApiList(
           }
         }
       } else {
-        // We use a Column inside a scrollable card, or limit height to present nicely within a
-        // screen container.
-        // Let's make a beautiful responsive list layout of the top Gists
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           gists.take(10).forEach { gist ->
             val filename = gist.files?.keys?.firstOrNull() ?: "untitled"
@@ -160,11 +257,7 @@ fun GitHubGistApiList(
                 CardDefaults.cardColors(
                   containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
                 ),
-              border =
-                androidx.compose.foundation.BorderStroke(
-                  1.dp,
-                  MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                ),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
               shape = RoundedCornerShape(12.dp),
               modifier = Modifier.fillMaxWidth().testTag("remote_gist_card_${gist.id}")
             ) {
@@ -196,7 +289,6 @@ fun GitHubGistApiList(
                     )
                   }
 
-                  // Owner avatar + login
                   gist.owner?.let { owner ->
                     Row(
                       verticalAlignment = Alignment.CenterVertically,
@@ -246,14 +338,17 @@ fun GitHubGistApiList(
                   ) {
                     Box(
                       modifier =
-                        Modifier.background(ActivePurpleContainer, RoundedCornerShape(6.dp))
+                        Modifier.background(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            RoundedCornerShape(6.dp)
+                          )
                           .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                       Text(
                         text = "$totalFiles File(s)",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = DarkPurpleText
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                       )
                     }
 
@@ -265,20 +360,20 @@ fun GitHubGistApiList(
                         enabled = isForking == null,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         modifier =
-                          Modifier.height(28.dp).testTag("remote_gist_fork_button_$gistId"),
+                          Modifier.height(32.dp).testTag("remote_gist_fork_button_$gistId"),
                         shape = RoundedCornerShape(6.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ActivePurple),
+                        colors =
+                          ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary
+                          ),
                         border =
-                          androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            ActivePurple.copy(alpha = 0.5f)
-                          )
+                          BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                       ) {
                         if (isThisGistForking) {
                           CircularProgressIndicator(
                             modifier = Modifier.size(12.dp),
                             strokeWidth = 1.5.dp,
-                            color = ActivePurple
+                            color = MaterialTheme.colorScheme.primary
                           )
                         } else {
                           Row(verticalAlignment = Alignment.CenterVertically) {
@@ -292,12 +387,43 @@ fun GitHubGistApiList(
                           }
                         }
                       }
+
+                      if (onImportClick != null) {
+                        OutlinedButton(
+                          onClick = { onImportClick(gistId) },
+                          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                          modifier =
+                            Modifier.height(32.dp).testTag("remote_gist_import_button_$gistId"),
+                          shape = RoundedCornerShape(6.dp),
+                          colors =
+                            ButtonDefaults.outlinedButtonColors(
+                              contentColor = MaterialTheme.colorScheme.secondary
+                            ),
+                          border =
+                            BorderStroke(
+                              1.dp,
+                              MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+                            )
+                        ) {
+                          Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                              imageVector = Icons.Default.Download,
+                              contentDescription = stringResource(R.string.explorer_import_button),
+                              modifier = Modifier.size(12.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                              text = stringResource(R.string.explorer_import_button),
+                              fontSize = 10.sp,
+                              fontWeight = FontWeight.Bold
+                            )
+                          }
+                        }
+                      }
                     }
                   }
 
                   gist.createdAt?.let { dateStr ->
-                    // Simple substring of timestamp e.g. "2026-07-11T12:51:17Z" -> "2026-07-11
-                    // 12:51"
                     val formattedDate =
                       try {
                         if (dateStr.length >= 16) {
@@ -321,7 +447,7 @@ fun GitHubGistApiList(
 
           if (gists.size > 10) {
             Text(
-              text = "Showing top 10 Gists. View other Gists on your GitHub profile.",
+              text = "Showing top 10 Gists from current explorer feed.",
               fontSize = 10.sp,
               color = MaterialTheme.colorScheme.outline,
               modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp)

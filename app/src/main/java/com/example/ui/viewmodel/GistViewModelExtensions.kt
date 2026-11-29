@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.pref.AutoSavedDraft
 import com.example.data.local.pref.DraftFile
+import com.example.data.repository.importGistById
 import kotlinx.coroutines.launch
 
 fun GistViewModel.saveSearchQuery(query: String) {
@@ -50,8 +51,15 @@ fun GistViewModel.clearAutoSavedDraft(editingGistId: String?) {
   configPrefs.clearAutoSavedDraft(editingGistId)
 }
 
-fun GistViewModel.detectLanguage(filename: String): String {
-  return repository.detectLanguage(filename)
+fun GistViewModel.detectLanguage(filename: String, content: String? = null): String {
+  return repository.detectLanguage(filename, content)
+}
+
+fun GistViewModel.detectLanguageResult(
+  filename: String,
+  content: String? = null
+): com.example.data.repository.LanguageDetectionResult {
+  return repository.detectLanguageResult(filename, content)
 }
 
 fun GistViewModel.exportBackup(
@@ -84,4 +92,26 @@ fun GistViewModel.importBackup(
     ioDispatcher = ioDispatcher,
     onResult = onResult
   )
+}
+
+fun GistViewModel.importGistById(queryOrId: String, onResult: (Boolean, String?) -> Unit) {
+  if (isOfflineOnly.value) {
+    onResult(false, "Cannot import while in Offline-Only mode.")
+    return
+  }
+  viewModelScope.launch {
+    _isDirectImporting.value = true
+    val result = repository.importGistById(queryOrId)
+    _isDirectImporting.value = false
+    result
+      .onSuccess {
+        _statusMessage.value = "Imported gist successfully!"
+        onResult(true, null)
+      }
+      .onFailure { err ->
+        val msg = err.localizedMessage ?: err.message ?: "Failed to import Gist"
+        _errorMessage.value = msg
+        onResult(false, msg)
+      }
+  }
 }

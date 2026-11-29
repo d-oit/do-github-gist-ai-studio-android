@@ -31,11 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.ActivePurple
+import com.example.ui.theme.JetBrainsMonoFontFamily
 
 @Composable
 fun RevisionHistoryListView(
@@ -80,7 +79,7 @@ fun RevisionHistoryListView(
               Spacer(modifier = Modifier.height(2.dp))
               Text(
                 text = "Version: ${rev.version?.take(7) ?: "unknown"}",
-                fontFamily = FontFamily.Monospace,
+                fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.outline
               )
@@ -130,7 +129,7 @@ fun DetailedRevisionChangesView(
       Icon(
         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
         contentDescription = "Back",
-        tint = ActivePurple,
+        tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier.size(18.dp)
       )
       Spacer(modifier = Modifier.width(6.dp))
@@ -138,7 +137,7 @@ fun DetailedRevisionChangesView(
         text = "Back to Revisions",
         fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
-        color = ActivePurple
+        color = MaterialTheme.colorScheme.primary
       )
     }
 
@@ -176,7 +175,9 @@ fun DetailedRevisionChangesView(
           Box(
             modifier =
               Modifier.clip(RoundedCornerShape(6.dp))
-                .background(if (isSelected) ActivePurple else Color.Transparent)
+                .background(
+                  if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+                )
                 .clickable { onDiffViewModeChange(option.lowercase()) }
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center
@@ -185,7 +186,9 @@ fun DetailedRevisionChangesView(
               text = option,
               fontSize = 11.sp,
               fontWeight = FontWeight.Bold,
-              color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+              color =
+                if (isSelected) MaterialTheme.colorScheme.onPrimary
+                else MaterialTheme.colorScheme.onSurfaceVariant
             )
           }
         }
@@ -196,7 +199,7 @@ fun DetailedRevisionChangesView(
 
     if (isLoadingRevisionContent) {
       Box(modifier = Modifier.height(200.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = ActivePurple)
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
       }
     } else if (revisionContentError != null) {
       Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -262,7 +265,7 @@ fun DetailRevisionsTabSection(
         modifier = Modifier.height(200.dp).fillMaxWidth().testTag("detail_revisions_loading"),
         contentAlignment = Alignment.Center
       ) {
-        CircularProgressIndicator(color = ActivePurple)
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
       }
     } else if (historyError != null) {
       Box(

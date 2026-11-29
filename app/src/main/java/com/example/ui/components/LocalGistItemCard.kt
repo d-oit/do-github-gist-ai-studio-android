@@ -35,13 +35,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entity.GistWithFiles
-import com.example.ui.theme.ActivePurple
+import com.example.ui.theme.JetBrainsMonoFontFamily
 
 /**
  * Individual Card component representing a single local Gist, displaying its title, code snippet
@@ -155,7 +154,7 @@ fun LocalGistItemCard(
         Text(
           text = snippetText,
           fontSize = 12.sp,
-          fontFamily = FontFamily.Monospace,
+          fontFamily = JetBrainsMonoFontFamily,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 3,
           overflow = TextOverflow.Ellipsis,
@@ -240,7 +239,7 @@ fun LocalGistItemCard(
                 if (item.gist.isPinned) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
               contentDescription = "Pin",
               tint =
-                if (item.gist.isPinned) ActivePurple
+                if (item.gist.isPinned) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.size(18.dp)
             )

@@ -1016,6 +1016,44 @@ and upload SARIF to GitHub Security.
   - `./harness.sh build`
 - **Definition of done**: Users can seamlessly read, compose, and manage comments on Gists, the Comments tab renders with web parity, and all tests and quality checks pass 100% green.
 
+---
+
+## ⏱️ 55. 'Last Synced' Timestamp Indicator with Automatic Background Sync Propagation
+- **Goal**: Add a prominent 'Last Synced' label and icon at the top of the Gist list that updates automatically after a successful background sync operation driven by `GistSyncWorker` and `repository.syncStatus`.
+- **Files expected to change**: `SyncStatusBar.kt`, `HomeScreen.kt`, `GistListView.kt`, `GistListViewTest.kt`, `LastSyncedLabelTest.kt`, `TASK.md`
+- **Implementation checklist**:
+  - [x] Add public `formatLastSynced(timestamp: Long): String` timestamp helper to `SyncStatusBar.kt` returning formatted date string or "Never".
+  - [x] Enhance `HomeScreen.kt` with `last_synced_label` Row containing `Icons.Default.Sync` icon, `last_synced_timestamp` Text, and delegation to `formatLastSynced`.
+  - [x] Extend `GistListView.kt` to support `lastSyncTime: Long? = null` parameter, rendering the "Last Synced" label at the top of the list in both normal and empty states with `last_synced_label` and `last_synced_timestamp` test tags.
+  - [x] Add unit tests in `GistListViewTest.kt` verifying `lastSyncTime` rendering in both populated and empty list configurations.
+  - [x] Implement comprehensive Robolectric integration test suite `LastSyncedLabelTest.kt` verifying initial "Never" display, formatted timestamp rendering, and automatic UI update when background sync succeeds in `GistRepository`.
+  - [x] Enforce all AGENTS.md rules: no Hilt annotations, file size <= 600 LOC, spotless formatting, and clean build.
+- **Verification command(s)**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `./harness.sh test`
+  - `compile_applet`
+- **Definition of done**: The 'Last Synced' label is clearly rendered with icon at the top of the Gist list, updates automatically upon background sync completion, has complete unit and integration test coverage, and passes all checks.
+
+---
+
+## 🔄 56. WorkManager Configuration for Automatic Failed Gist Upload Queuing and Retry
+- **Goal**: Update the WorkManager configuration to automatically queue failed Gist uploads and retry them when the network connection is restored.
+- **Files expected to change**: `DoGistHubApp.kt`, `GistSyncWorker.kt`, `SyncWorker.kt`, `GistRepositoryExtensions.kt`, `NetworkConnectivityMonitor.kt`, `GistViewModelSyncExtensions.kt`, `FakeGitHubApiService.kt`, `GistSyncWorkerTest.kt`, `TASK.md`
+- **Implementation checklist**:
+  - [x] Configure WorkManager in `DoGistHubApp.kt` via `Configuration.Provider` and `WorkManager.initialize` with `GistSyncWorkerFactory` and dynamic logging levels (`DEBUG` in debug builds).
+  - [x] Enforce `Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)` and `BackoffPolicy.EXPONENTIAL` (10 seconds) across all `GistSyncWorker` and `SyncWorker` work requests to hold executions while offline.
+  - [x] Return `Result.failure(Exception(...))` in `GistRepositoryExtensions.syncWithGitHub()` when `failCount > 0` so that failed uploads are identified rather than masked as successes.
+  - [x] Update `GistSyncWorker.doWork()` and `SyncWorker.doWork()` to return `Result.retry()` on transient network failures and failed uploads, automatically queueing them for retry in WorkManager.
+  - [x] Add `GistSyncWorker.queueFailedUploadRetry(context)` and support `ExistingWorkPolicy.KEEP` in `DoGistHubApp.kt` database observer to prevent resetting active retry schedules.
+  - [x] Ensure `NetworkConnectivityMonitor.kt` triggers immediate sync with `ExistingWorkPolicy.REPLACE` when network connectivity is actively restored.
+  - [x] Add comprehensive unit and integration tests in `GistSyncWorkerTest.kt` verifying failed upload retries, network restoration recovery, and constraints.
+- **Verification command(s)**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `./harness.sh test`
+  - `compile_applet`
+- **Definition of done**: WorkManager configuration is fully updated to queue failed Gist uploads and automatically retry them when network connection is restored, supported by unit tests and clean quality checks.
 
 
 
@@ -1037,3 +1075,121 @@ and upload SARIF to GitHub Security.
 
 
 
+
+
+
+
+## Task: Test Pyramid Stabilization & Full Verification Loop (COMPLETED)
+- **Status**: Completed
+- **Changes**:
+  - Registered `androidx.core.content.FileProvider` with authority `${applicationId}.fileprovider` in `AndroidManifest.xml` for ZIP/text export and sharing intents.
+  - Linked `GistShareExportBottomSheet` and `onShare` callback in `GistDetailScreen.kt` and `GistDetailTopBar`.
+  - Added multiselect state toggling (`isMultiSelectMode`, `selectedGistIds`), `GistBulkActionBar`, and individual item checkboxes in `VaultScreen.kt`.
+  - Implemented Material 3 adaptive dual-pane layout (`AdaptiveDualPaneLayout`, `GistHubNavigationRail`, and `AdaptiveDetailPlaceholder`) in `GistHubAppScreen.kt`.
+  - Updated `strings.xml` to match test specifications for sync history status and adaptive placeholders.
+  - Removed unrequested startup auto-refresh from `GistViewModel` init block to protect hermetic test sync timestamps.
+  - Verified Spotless formatting, detekt rules, Android lint, full Robolectric unit tests (240/240 passed), Roborazzi screenshot verification, and APK debug assembly.
+- **Verification Commands**:
+  - `./harness.sh format` (Spotless formatting applied)
+  - `./harness.sh check` (Wrapper + format + detekt + lint + unit tests passed)
+  - `./harness.sh test` (Full test pyramid passed: 240/240 tests)
+  - `gradle :app:verifyRoborazziDebug` (Screenshot verification passed)
+  - `gradle :app:assembleDebug` (Debug APK assembly passed)
+
+## Task: Room Search History Table & Quick Retrieval (COMPLETED)
+- **Goal**: Implement a local database table using Room to persist user search history for Gists, allowing for quick retrieval of previous queries.
+- **Status**: Completed
+- **Changes**:
+  - Defined `SearchHistoryEntity` (`search_history` table) with `@PrimaryKey val query: String` and `timestamp: Long`.
+  - Defined `SearchHistoryDao` with `observeRecentSearchHistory(limit)`, `getRecentSearchHistory(limit)`, `insertSearchQuery`, `deleteSearchQuery`, and `clearAllSearchHistory`.
+  - Integrated `SearchHistoryDao` into `AppDatabase` (version 6) and constructor-injected into `GistRepository`.
+  - Implemented repository search history API (`searchHistory` Flow, `getRecentSearches`, `saveSearchQuery`, `deleteSearchQuery`, `clearSearchHistory`).
+  - Exposed `searchHistory` StateFlow and extension actions (`saveSearchQuery`, `deleteSearchQuery`, `clearSearchHistory`) on `GistViewModel`.
+  - Built `SearchHistoryView` displaying recent search suggestion chips (`search_history_chip_$query`), individual deletion buttons, and clear all action (`clear_all_search_history_btn`).
+  - Added interactive search submission in `HomeScreen.kt` via keyboard IME search and `submit_search_button`.
+  - Implemented unit and Robolectric UI tests in `SearchHistoryTest.kt` verifying Room DAO ordering, upsert timestamp update, repository methods, and UI interaction.
+- **Verification Commands**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `./harness.sh test`
+  - `gradle :app:assembleDebug`
+
+## Task: Heuristic Programming Language Auto-Detection & UI Integration (COMPLETED)
+- **Goal**: Add a utility function that uses heuristics to automatically detect the programming language of a gist file based on its content or filename and update the UI accordingly.
+- **Status**: Completed
+- **Changes**:
+  - Implemented multi-tier heuristic language detector in `LanguageDetector.kt` (`detectLanguage`, `detectLanguageResult`, `detectLanguageFromContent`, `getDefaultExtension`, `applySuggestedExtension`).
+  - Prioritizes filename extension first, falling back to content heuristics (shebangs for python, bash/sh/zsh, node, ruby, perl, php; markup/data tokens for XML, HTML, JSON, TOML, YAML, SQL, Markdown; and code keyword/signature heuristics for Kotlin, Java, Python, Rust, Go, TypeScript, JavaScript, Swift, C/C++, CSS).
+  - Exposed language detection APIs on `GistRepository` and `GistViewModel` extensions.
+  - Updated `CreateGistScreen.kt` file cards with dynamic real-time language detection badges (`create_gist_language_badge_$index`) and interactive quick-apply extension chips (`create_gist_apply_extension_$index`).
+  - Updated `CreateEditGistScreen.kt` with dynamic language detection badges (`create_edit_language_badge`) and quick-apply chips (`create_edit_apply_extension_chip`).
+  - Updated `DraftEditorFileCard.kt` with dynamic language badges (`editor_language_badge_$index`) and quick-apply chips (`editor_apply_extension_$index`).
+  - Added unit test suite `LanguageDetectorTest.kt` verifying all filename extensions, shebangs, markup, syntax signatures, text file fallbacks, priority rules, and extension formatting.
+  - Added interaction test `testLanguageHeuristicsDetectionAndQuickApplyExtension` in `CreateGistScreenTest.kt`.
+- **Verification Commands**:
+  - `gradle :app:testDebugUnitTest --tests "com.example.LanguageDetectorTest" --tests "com.example.CreateGistScreenTest"`
+  - `gradle spotlessApply`
+  - `compile_applet`
+
+## Task: Visual File Sync-State Indicator Component (COMPLETED)
+- **Goal**: Create a visual sync-state indicator component that shows whether a local Gist file is 'Synced', 'Pending', or 'Out-of-Sync' with GitHub, reflecting the offline-first status of the application.
+- **Status**: Completed
+- **Changes**:
+  - Defined `FileSyncStatus` enum with states `SYNCED`, `PENDING`, and `OUT_OF_SYNC`.
+  - Added resolver functions `resolveFileSyncStatus(...)` mapping Room state flags (`isLocalOnly`, `isDirty`, `isDeleted`, `hasError`) and `GistEntity`.
+  - Created `GistFileSyncStateIndicator` and `GistFileSyncStateBanner` composables with M3 styling, semantic colors, adaptive icons (`CloudDone`, `Sync`, `ErrorOutline`), and accessible touch padding.
+  - Added `fileSyncStatus` support to `GistSyncStateIndicator` for seamless backward and forward compatibility.
+  - Integrated `GistFileSyncStateIndicator` into `DetailFileItemCard.kt` (`detail_file_sync_indicator_$filename`), displaying the live offline-first sync state beside file metadata in `GistDetailScreen`.
+  - Added `GistFileSyncStateIndicator` to `GistPreviewDialog.kt` file headers.
+  - Implemented comprehensive Robolectric tests in `GistSyncStateIndicatorTest.kt` verifying status resolution logic, badge rendering for 'Synced', 'Pending', and 'Out-of-Sync', Room flag overloads, and banner representations.
+- **Verification Commands**:
+  - `gradle :app:testDebugUnitTest --tests "com.example.GistSyncStateIndicatorTest" --tests "com.example.GistDetailCopyTest"`
+  - `gradle spotlessApply`
+  - `compile_applet`
+
+## Task: Codebase Audit, Critical Bug Fixes & Unwired UI Integration (COMPLETED)
+- **Goal**: Resolve critical security, sync, and persistence bugs, wire disconnected UI features, enforce lifecycle-aware state collection and dark-mode color tokens, and remove dead/duplicate code.
+- **Status**: Completed
+- **Changes**:
+  - **Security & Search**: Persisted AES-256 fallback key in app-private `SharedPreferences` (`GistContentEncryptor.kt`), switched `GistRepository.searchLocalGists()` to filter decrypted file content, and decrypted files before upload/deduplication in `GistRepositoryExtensions.kt` and `GistRepositoryConflictExtensions.kt`.
+  - **Permissions & Network**: Declared `ACCESS_NETWORK_STATE` in `AndroidManifest.xml`, respected `isOfflineOnly()` in `NetworkConnectivityMonitor.triggerSyncIfPending`, and connected `NetworkConnectivityMonitor.isOnline` into `GistViewModel`.
+  - **Conflict Detection & Resolution**: Added `lastSyncedUpdatedAt` to `GistEntity` (DB v7), detected remote timestamp divergence before pushing dirty edits in `syncWithGitHub()`, preserved draft tags, guarded null remote IDs, and wired `ConflictResolutionDialog` inside `GistHubModalOverlays.kt`.
+  - **Sync History & Direct Import**: Passed `syncHistoryDao` into `GistRepository` from `DoGistHubApp.kt`, recorded sync events across manual/background/refresh/conflict flows, rendered `SyncHistoryView` in `SyncScreen.kt`, and wired `DirectImportDialog` to `GistHubTopAppBar` (`direct_import_button`).
+  - **Vault Bulk Actions & Polish**: Wired `GistBatchTagDialog`, `GistBatchDeleteDialog`, and `GistExportShareHelper.shareMultipleGistsZip` in `VaultScreen.kt`; added `BackHandler` to compact detail view; migrated `MainActivity`, `GistHubAppScreen`, and `ConfigScreen` to `collectAsStateWithLifecycle()`; replaced hardcoded light theme colors with `MaterialTheme.colorScheme` tokens; centralized UTC timestamps in `UtcTimeFormatter.kt`; guarded `GistDao.getGistById`/`observeGistById` against soft-deleted rows.
+  - **Dead Code Cleanup**: Removed stray `/app/applet/`, duplicate `SyncWorker.kt`, unused `CreateGistScreen.kt`/`CreateEditGistScreen.kt`, and commented out unused Firebase dependencies in `app/build.gradle.kts`.
+  - **Test Pyramid**: Extended `GistContentEncryptionTest.kt`, `GistDaoTest.kt`, `GistSyncWorkerTest.kt`, and added `WiredFeaturesAndFixesE2ETest.kt`.
+- **Verification Commands**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `./harness.sh e2e`
+  - `compile_applet`
+
+## Task: Full-Sweep UX, Feature, Intent, Material 3, Firebase AI Logic & Sync Hardening (COMPLETED)
+- **Goal**: Deliver a comprehensive upgrade across navigation/UX, GitHub Gist capabilities, Android Share & Deep Links, Material 3 typography/dark-mode polish, Firebase AI Logic code analysis, and ETag/file-diff sync hardening.
+- **Status**: Completed
+- **Changes**:
+  - **UX & Navigation Fixes**: Compact phone Gist card tap now opens full `GistDetailScreen` directly while the eye icon opens `GistPreviewDialog`; removed duplicate top-bar search toggle/field; masked GitHub PAT in `ConfigScreen` by default with an accessible `48.dp` visibility toggle (`config_token_visibility_toggle`).
+  - **GitHub Gist Features**: Implemented `GistRequestAdapterFactory` and `GistEntity.syncedFilenames` (DB v8) to emit explicit `null` JSON entries on `PATCH /gists/{id}` when files are renamed or deleted; added Public Feed & By User Explorer modes with 1-tap Room import in `GitHubGistApiList` / `SyncScreen`; added inline comment editing (`PATCH /gists/{id}/comments/{comment_id}`) in `GistCommentsView`; added "Load More" pagination (`load_more_gists_button`) in `GistListView`; added quick snippet template chips (`Kotlin`, `Python`, `Shell`, `Markdown`, `JSON`) in `DraftSnippetTemplates.kt`.
+  - **Android Share & Deep Links**: Added `launchMode="singleTop"` plus `ACTION_SEND` (`text/plain`) and `ACTION_VIEW` (`https://gist.github.com/...`) filters in `AndroidManifest.xml`, backed by security-hardened `IncomingIntentHandler` (host/scheme allowlist, URI grant flag & nested intent rejection, 200k char cap) wired through `MainActivity` -> `GistViewModel` -> `GistHubAppScreen`.
+  - **Material 3 UI, Typography & Dark Mode**: Bundled `Space Grotesk`, `Plus Jakarta Sans`, and `JetBrains Mono` in `res/font/` and wired them in `Type.kt`; migrated `HomeScreen`, `VaultScreen`, and `LocalGistsScreen` from Material 2 `pullrefresh` to Material 3 `PullToRefreshBox` and commented out unused M2 `androidx.compose.material`; replaced remaining light-only hardcoded colors with `MaterialTheme.colorScheme` tokens; enabled `decorFitsSystemWindows = false` on full-screen dialogs.
+  - **Sync Hardening & Firebase AI Logic**: Removed UI/ViewModel-triggered `GistSyncWorker` calls from `GistViewModelSyncExtensions.kt`; added `If-None-Match` ETag + `304 Not Modified` caching in `ConfigPrefs` & `GistRepositoryExplorerExtensions.kt`; provisioned Firebase AI Logic (`gemini-3.8-flash`) with App Check (`AppCheckConfig.kt`, `FirebaseGistAiAnalyzer.kt`) and automatic offline heuristic fallback (`LocalGistAiModel.kt`).
+  - **Test Pyramid**: Added `IncomingIntentHandlerTest.kt`, `GistSyncFileDiffAndEtagTest.kt`, `FullSweepUpgradeE2ETest.kt`, and expanded `GistCommentsTest.kt` and `LocalGistAiModelTest.kt`.
+- **Verification Commands**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `./harness.sh test`
+  - `compile_applet`
+
+## Task: Retrofit Client ETag Conditional Caching & Sync Optimization (COMPLETED)
+- **Goal**: Integrate RFC 9111 ETag conditional caching into the Retrofit/OkHttp client configuration to reduce network bandwidth and optimize synchronization logic across paginated lists, individual gist details, and starred feeds.
+- **Status**: Completed
+- **Changes**:
+  - **Persistent ETag Cache Store**: Created `EtagCacheStore.kt` providing lazy-loaded, thread-safe, auth-fingerprint-scoped (`SHA-256`) `ETag` and `Last-Modified` storage, mutation-triggered invalidation, and `ConditionalCacheStats` telemetry (`StateFlow`).
+  - **OkHttp Conditional Caching Interceptors**: Added `ETagConditionalCacheInterceptor.kt` (preserves explicit `If-None-Match` on raw `Response<T>` sync endpoints, applies `Cache-Control: no-cache` revalidation on standard `GET` calls so OkHttp serves cached bodies on `304 Not Modified`, and invalidates affected validators on mutating requests) and `ETagCacheControlNetworkInterceptor.kt` (ensures `ETag`/`Last-Modified` responses remain cacheable for private revalidation while strictly respecting `no-store`).
+  - **Retrofit Client Configuration**: Updated `NetworkModule.kt` and `DoGistHubApp.kt` (manual constructor injection, no Hilt) to configure an isolated 10 MB HTTP cache (`github_http_cache`), wire both ETag interceptors into `OkHttpClient`, and evict HTTP/ETag caches on logout or GitHub token change.
+  - **Sync Engine Optimization**: Added conditional `getGistWithResponse` and `getStarredGistsWithResponse` endpoints to `GitHubApiService`/`GithubGistApi`; upgraded `GistRepository`, `GistRepositoryExplorerExtensions`, `GistRepositoryExtensions`, `GistRepositoryStarredExtensions`, and `GistRepositoryConflictExtensions` to short-circuit on `304 Not Modified` across multi-page gist lists, per-gist detail fetches, and starred gists, skipping redundant body downloads and Room writes.
+  - **Test Pyramid**: Added `RetrofitETagConditionalCachingE2ETest.kt` exercising the real `NetworkModule` OkHttp + Retrofit stack against a hermetic loopback HTTP server alongside Room DB, plus updated API fakes across unit tests.
+- **Verification Commands**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `compile_applet`

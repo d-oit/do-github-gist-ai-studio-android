@@ -147,4 +147,25 @@ class GistListViewTest {
     composeTestRule.onNodeWithTag("gist_card_gist_actions").performClick()
     assertEquals("gist_actions", clickedGistId)
   }
+
+  @Test
+  fun testGistListView_displaysLastSyncedLabel_whenProvided() {
+    val items = listOf(createSampleGist("gist_synced_test"))
+    val timestamp = 1714000000000L
+
+    composeTestRule.setContent { GistListView(gists = items, lastSyncTime = timestamp) }
+
+    composeTestRule.onNodeWithTag("last_synced_label").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("last_synced_timestamp").assertIsDisplayed()
+  }
+
+  @Test
+  fun testGistListView_emptyState_displaysLastSyncedLabel_whenProvided() {
+    val timestamp = 1714000000000L
+
+    composeTestRule.setContent { GistListView(gists = emptyList(), lastSyncTime = timestamp) }
+
+    composeTestRule.onNodeWithTag("last_synced_label").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("last_synced_timestamp").assertIsDisplayed()
+  }
 }

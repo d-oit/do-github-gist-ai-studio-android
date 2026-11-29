@@ -1,7 +1,6 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
@@ -28,6 +28,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -57,9 +58,12 @@ fun GistCommentsView(
   onPostComment: (String) -> Unit,
   onDeleteComment: (Long) -> Unit,
   onRetry: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  onUpdateComment: ((Long, String) -> Unit)? = null
 ) {
   var commentInputText by remember { mutableStateOf("") }
+  var editingCommentId by remember { mutableStateOf<Long?>(null) }
+  var editingCommentBody by remember { mutableStateOf("") }
 
   Column(
     modifier = modifier.fillMaxWidth().testTag("gist_comments_view"),
@@ -179,7 +183,7 @@ fun GistCommentsView(
                 contentColor = MaterialTheme.colorScheme.errorContainer
               ),
             shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.height(36.dp).testTag("comments_retry_button")
+            modifier = Modifier.height(48.dp).testTag("comments_retry_button")
           ) {
             Text("Retry", fontSize = 12.sp, fontWeight = FontWeight.Bold)
           }
@@ -225,6 +229,12 @@ fun GistCommentsView(
 
     // Comments List
     comments.forEach { comment ->
+      val isAuthor =
+        comment.user?.login != null &&
+          comment.user.login.equals(currentUserLogin, ignoreCase = true) &&
+          comment.id != null
+      val isEditingThis = comment.id != null && editingCommentId == comment.id
+
       Card(
         modifier = Modifier.fillMaxWidth().testTag("gist_comment_item_${comment.id ?: 0}"),
         shape = RoundedCornerShape(12.dp),
@@ -265,11 +275,23 @@ fun GistCommentsView(
               }
             }
 
-            if (
-              comment.user?.login != null &&
-                comment.user.login.equals(currentUserLogin, ignoreCase = true) &&
-                comment.id != null
-            ) {
+            if (isAuthor) {
+              if (onUpdateComment != null && !isEditingThis) {
+                IconButton(
+                  onClick = {
+                    editingCommentId = comment.id
+                    editingCommentBody = comment.body.orEmpty()
+                  },
+                  modifier = Modifier.size(48.dp).testTag("edit_comment_${comment.id}")
+                ) {
+                  Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = stringResource(R.string.comments_edit_desc),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                  )
+                }
+              }
               IconButton(
                 onClick = { onDeleteComment(comment.id) },
                 modifier = Modifier.size(48.dp).testTag("delete_comment_${comment.id}")
@@ -286,8 +308,51 @@ fun GistCommentsView(
 
           Spacer(modifier = Modifier.height(12.dp))
 
-          // Body with markdown
-          MarkdownText(text = comment.body.orEmpty(), modifier = Modifier.fillMaxWidth())
+          if (isEditingThis && onUpdateComment != null) {
+            OutlinedTextField(
+              value = editingCommentBody,
+              onValueChange = { editingCommentBody = it },
+              placeholder = { Text(stringResource(R.string.comments_edit_placeholder)) },
+              modifier =
+                Modifier.fillMaxWidth().height(96.dp).testTag("edit_comment_input_${comment.id}"),
+              shape = RoundedCornerShape(8.dp)
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+              verticalAlignment = Alignment.CenterVertically
+            ) {
+              OutlinedButton(
+                onClick = {
+                  editingCommentId = null
+                  editingCommentBody = ""
+                },
+                modifier = Modifier.height(48.dp).testTag("cancel_edit_comment_${comment.id}"),
+                shape = RoundedCornerShape(8.dp)
+              ) {
+                Text(stringResource(R.string.comments_cancel_edit))
+              }
+              Button(
+                onClick = {
+                  val trimmed = editingCommentBody.trim()
+                  if (trimmed.isNotEmpty()) {
+                    onUpdateComment(comment.id, trimmed)
+                    editingCommentId = null
+                    editingCommentBody = ""
+                  }
+                },
+                enabled = editingCommentBody.isNotBlank() && !isPosting,
+                modifier = Modifier.height(48.dp).testTag("save_edit_comment_${comment.id}"),
+                shape = RoundedCornerShape(8.dp)
+              ) {
+                Text(stringResource(R.string.comments_save_edit), fontWeight = FontWeight.Bold)
+              }
+            }
+          } else {
+            // Body with markdown
+            MarkdownText(text = comment.body.orEmpty(), modifier = Modifier.fillMaxWidth())
+          }
         }
       }
     }

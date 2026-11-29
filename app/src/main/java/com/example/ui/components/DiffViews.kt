@@ -20,12 +20,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.JetBrainsMonoFontFamily
 
 private val DiffMutedGray =
   Color(0xFF8B949E) // High-contrast GitHub dark-theme gray for line numbers and helper text
@@ -77,21 +77,21 @@ fun UnifiedDiffView(oldContent: String, newContent: String) {
         ) {
           Text(
             text = line.oldLineNum?.toString() ?: "",
-            fontFamily = FontFamily.Monospace,
+            fontFamily = JetBrainsMonoFontFamily,
             fontSize = 10.sp,
             color = DiffMutedGray.copy(alpha = 0.6f),
             modifier = Modifier.width(28.dp)
           )
           Text(
             text = line.newLineNum?.toString() ?: "",
-            fontFamily = FontFamily.Monospace,
+            fontFamily = JetBrainsMonoFontFamily,
             fontSize = 10.sp,
             color = DiffMutedGray.copy(alpha = 0.6f),
             modifier = Modifier.width(28.dp)
           )
           Text(
             text = prefix,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = JetBrainsMonoFontFamily,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = textColor,
@@ -99,7 +99,7 @@ fun UnifiedDiffView(oldContent: String, newContent: String) {
           )
           Text(
             text = line.text,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = JetBrainsMonoFontFamily,
             fontSize = 11.sp,
             color = textColor,
             lineHeight = 15.sp,
@@ -188,21 +188,21 @@ fun SplitDiffView(oldContent: String, newContent: String) {
               ) {
                 Text(
                   text = row.left?.oldLineNum?.toString() ?: "",
-                  fontFamily = FontFamily.Monospace,
+                  fontFamily = JetBrainsMonoFontFamily,
                   fontSize = 10.sp,
                   color = DiffMutedGray.copy(alpha = 0.5f),
                   modifier = Modifier.width(28.dp)
                 )
                 Text(
                   text = leftPrefix,
-                  fontFamily = FontFamily.Monospace,
+                  fontFamily = JetBrainsMonoFontFamily,
                   fontSize = 11.sp,
                   color = leftTextCol,
                   modifier = Modifier.width(12.dp)
                 )
                 Text(
                   text = row.left?.text ?: "",
-                  fontFamily = FontFamily.Monospace,
+                  fontFamily = JetBrainsMonoFontFamily,
                   fontSize = 11.sp,
                   color = leftTextCol,
                   maxLines = 1,
@@ -238,21 +238,21 @@ fun SplitDiffView(oldContent: String, newContent: String) {
               ) {
                 Text(
                   text = row.right?.newLineNum?.toString() ?: "",
-                  fontFamily = FontFamily.Monospace,
+                  fontFamily = JetBrainsMonoFontFamily,
                   fontSize = 10.sp,
                   color = DiffMutedGray.copy(alpha = 0.5f),
                   modifier = Modifier.width(28.dp)
                 )
                 Text(
                   text = rightPrefix,
-                  fontFamily = FontFamily.Monospace,
+                  fontFamily = JetBrainsMonoFontFamily,
                   fontSize = 11.sp,
                   color = rightTextCol,
                   modifier = Modifier.width(12.dp)
                 )
                 Text(
                   text = row.right?.text ?: "",
-                  fontFamily = FontFamily.Monospace,
+                  fontFamily = JetBrainsMonoFontFamily,
                   fontSize = 11.sp,
                   color = rightTextCol,
                   maxLines = 1,

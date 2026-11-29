@@ -12,6 +12,9 @@ interface SearchHistoryDao {
   @Query("SELECT * FROM search_history ORDER BY timestamp DESC LIMIT :limit")
   fun observeRecentSearchHistory(limit: Int = 10): Flow<List<SearchHistoryEntity>>
 
+  @Query("SELECT * FROM search_history ORDER BY timestamp DESC LIMIT :limit")
+  suspend fun getRecentSearchHistory(limit: Int = 10): List<SearchHistoryEntity>
+
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   suspend fun insertSearchQuery(entity: SearchHistoryEntity)
 

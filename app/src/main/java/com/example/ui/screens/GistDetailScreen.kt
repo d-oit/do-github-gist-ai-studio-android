@@ -11,41 +11,25 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.CallSplit
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.ChatBubbleOutline
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -68,10 +52,12 @@ import com.example.ui.components.DetailFileItemCard
 import com.example.ui.components.DetailRevisionsTabSection
 import com.example.ui.components.DetailedCreationInfoCard
 import com.example.ui.components.GistCommentsView
+import com.example.ui.components.GistDetailBottomBar
+import com.example.ui.components.GistDetailTopBar
+import com.example.ui.components.GistShareExportBottomSheet
 import com.example.ui.components.GistSyncStateIndicator
 import com.example.ui.components.borderButtonStroke
-import com.example.ui.theme.ActivePurple
-import com.example.ui.theme.SlateBg
+import com.example.ui.util.GistExportShareHelper
 import com.example.ui.viewmodel.GistViewModel
 import com.example.ui.viewmodel.clearCommentsState
 import com.example.ui.viewmodel.clearPreviewRevisionState
@@ -80,6 +66,46 @@ import com.example.ui.viewmodel.loadComments
 import com.example.ui.viewmodel.loadGistHistory
 import com.example.ui.viewmodel.postComment
 import com.example.ui.viewmodel.selectRevision
+import com.example.ui.viewmodel.updateComment
+
+@Composable
+fun GistDetailScreen(
+  gistId: String,
+  viewModel: GistViewModel,
+  modifier: Modifier = Modifier,
+  onBack: () -> Unit = {},
+  onEdit: () -> Unit = {},
+  onDelete: () -> Unit = {},
+  onTogglePin: () -> Unit = {},
+  onToggleStar: () -> Unit = {}
+) {
+  val gists by viewModel.gists.collectAsStateWithLifecycle()
+  val item = gists.find { it.gist.id == gistId }
+
+  if (item == null) {
+    Box(
+      modifier = modifier.fillMaxSize().testTag("gist_not_found"),
+      contentAlignment = Alignment.Center
+    ) {
+      Text(
+        text = "Gist not found",
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+      )
+    }
+  } else {
+    GistDetailScreen(
+      item = item,
+      viewModel = viewModel,
+      onBack = onBack,
+      onEdit = onEdit,
+      onDelete = onDelete,
+      onTogglePin = onTogglePin,
+      onToggleStar = onToggleStar,
+      modifier = modifier
+    )
+  }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,6 +123,7 @@ fun GistDetailScreen(
 ) {
   var activeDetailTab by remember { mutableStateOf("files") }
   var diffViewMode by remember { mutableStateOf("unified") }
+  var showShareSheet by remember { mutableStateOf(false) }
 
   val historyList = viewModel?.historyList?.collectAsStateWithLifecycle()?.value
   val isLoadingHistory = viewModel?.isLoadingHistory?.collectAsStateWithLifecycle()?.value ?: false
@@ -151,147 +178,55 @@ fun GistDetailScreen(
       }
     }
 
+  if (showShareSheet) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    GistShareExportBottomSheet(
+      item = item,
+      onShareText = {
+        GistExportShareHelper.shareGistText(context, item)
+        showShareSheet = false
+      },
+      onExportZip = {
+        GistExportShareHelper.shareGistZip(context, item)
+        showShareSheet = false
+      },
+      onCopyLink = {
+        val clipboard =
+          context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+            as? android.content.ClipboardManager
+        val clip = android.content.ClipData.newPlainText("Gist Link", item.gist.htmlUrl)
+        clipboard?.setPrimaryClip(clip)
+        showShareSheet = false
+      },
+      onDismiss = { showShareSheet = false }
+    )
+  }
+
   Scaffold(
     topBar = {
-      Surface(
-        color = MaterialTheme.colorScheme.background,
-        tonalElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth().statusBarsPadding()
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack, modifier = Modifier.testTag("detail_back_button")) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onBackground
-              )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-              text = "Gist Details",
-              fontSize = 18.sp,
-              fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onBackground
-            )
+      GistDetailTopBar(
+        item = item,
+        showBackArrow = true,
+        onBack = onBack,
+        hasViewModel = viewModel != null,
+        activeDetailTab = activeDetailTab,
+        onToggleRevisions = {
+          activeDetailTab = if (activeDetailTab == "files") "revisions" else "files"
+          if (activeDetailTab == "revisions") {
+            viewModel?.selectRevision(item.gist.id, null)
           }
-
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            if (viewModel != null && !item.gist.isLocalOnly) {
-              IconButton(
-                onClick = {
-                  activeDetailTab = if (activeDetailTab == "files") "revisions" else "files"
-                  if (activeDetailTab == "revisions") {
-                    viewModel.selectRevision(item.gist.id, null)
-                  }
-                },
-                modifier = Modifier.testTag("detail_revisions_toggle_button")
-              ) {
-                Icon(
-                  imageVector = Icons.Default.History,
-                  contentDescription = "Revisions",
-                  tint =
-                    if (activeDetailTab == "revisions") ActivePurple
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                  modifier = Modifier.size(22.dp)
-                )
-              }
-            }
-            if (onFork != null) {
-              IconButton(onClick = onFork, modifier = Modifier.testTag("detail_fork_button")) {
-                if (isForking) {
-                  CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 1.5.dp,
-                    color = ActivePurple
-                  )
-                } else {
-                  Icon(
-                    imageVector = Icons.AutoMirrored.Filled.CallSplit,
-                    contentDescription = "Fork Gist",
-                    tint = ActivePurple,
-                    modifier = Modifier.size(22.dp)
-                  )
-                }
-              }
-            }
-            IconButton(onClick = onToggleStar, modifier = Modifier.testTag("detail_star_button")) {
-              Icon(
-                imageVector =
-                  if (item.gist.isStarred) Icons.Default.Star else Icons.Default.StarBorder,
-                contentDescription = "Star",
-                tint =
-                  if (item.gist.isStarred) Color(0xFFFFA000)
-                  else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-              )
-            }
-            IconButton(onClick = onTogglePin, modifier = Modifier.testTag("detail_pin_button")) {
-              Icon(
-                imageVector =
-                  if (item.gist.isPinned) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                contentDescription = "Pin",
-                tint =
-                  if (item.gist.isPinned) ActivePurple
-                  else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-              )
-            }
-          }
-        }
-      }
+        },
+        onFork = onFork,
+        isForking = isForking,
+        onToggleStar = onToggleStar,
+        onTogglePin = onTogglePin,
+        onShare = { showShareSheet = true }
+      )
     },
     bottomBar = {
-      Surface(
-        color = MaterialTheme.colorScheme.background,
-        tonalElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth().navigationBarsPadding()
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(16.dp),
-          horizontalArrangement = Arrangement.spacedBy(16.dp),
-          verticalAlignment = Alignment.CenterVertically
-        ) {
-          OutlinedButton(
-            onClick = onDelete,
-            colors =
-              ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            border =
-              androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.weight(1f).height(48.dp).testTag("detail_delete_button")
-          ) {
-            Icon(
-              imageVector = Icons.Default.Delete,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Delete", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-          }
-
-          Button(
-            onClick = onEdit,
-            colors = ButtonDefaults.buttonColors(containerColor = ActivePurple),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.weight(1f).height(48.dp).testTag("detail_edit_button")
-          ) {
-            Icon(
-              imageVector = Icons.Default.Edit,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Edit Draft", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-          }
-        }
-      }
+      GistDetailBottomBar(onDelete = onDelete, onEdit = onEdit, editButtonText = "Edit Draft")
     },
-    containerColor = SlateBg,
+    containerColor = MaterialTheme.colorScheme.background,
     modifier = modifier.fillMaxSize().testTag("gist_detail_screen")
   ) { innerPadding ->
     LazyColumn(
@@ -323,8 +258,12 @@ fun GistDetailScreen(
           modifier = Modifier.fillMaxWidth().testTag("detail_decrypted_banner"),
           shape = RoundedCornerShape(12.dp),
           border =
-            androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF81C784).copy(alpha = 0.5f)),
-          colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9))
+            androidx.compose.foundation.BorderStroke(
+              1.dp,
+              MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)
+            ),
+          colors =
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
         ) {
           Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -333,7 +272,7 @@ fun GistDetailScreen(
             Icon(
               imageVector = Icons.Default.LockOpen,
               contentDescription = "Auto-Decrypted",
-              tint = Color(0xFF2E7D32),
+              tint = MaterialTheme.colorScheme.onTertiaryContainer,
               modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -341,7 +280,7 @@ fun GistDetailScreen(
               text = "AES-256 Encrypted in Room Storage • Automatically Decrypted for Display",
               fontSize = 11.sp,
               fontWeight = FontWeight.Medium,
-              color = Color(0xFF1B5E20)
+              color = MaterialTheme.colorScheme.onTertiaryContainer
             )
           }
         }
@@ -441,11 +380,13 @@ fun GistDetailScreen(
                   modifier =
                     Modifier.clip(RoundedCornerShape(8.dp))
                       .background(
-                        if (isSelected) ActivePurple.copy(alpha = 0.15f) else Color.Transparent
+                        if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                        else Color.Transparent
                       )
                       .border(
                         1.dp,
-                        if (isSelected) ActivePurple else MaterialTheme.colorScheme.outlineVariant,
+                        if (isSelected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outlineVariant,
                         RoundedCornerShape(8.dp)
                       )
                       .clickable {
@@ -454,7 +395,7 @@ fun GistDetailScreen(
                           viewModel.selectRevision(item.gist.id, null)
                         }
                       }
-                      .padding(horizontal = 16.dp, vertical = 8.dp)
+                      .padding(horizontal = 16.dp, vertical = 10.dp)
                       .testTag("detail_tab_${tabName.lowercase()}"),
                   verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -462,7 +403,8 @@ fun GistDetailScreen(
                     imageVector = icon,
                     contentDescription = tabName,
                     tint =
-                      if (isSelected) ActivePurple else MaterialTheme.colorScheme.onSurfaceVariant,
+                      if (isSelected) MaterialTheme.colorScheme.primary
+                      else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
                   )
                   Spacer(modifier = Modifier.width(6.dp))
@@ -470,7 +412,9 @@ fun GistDetailScreen(
                     text = tabName,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (isSelected) ActivePurple else MaterialTheme.colorScheme.onSurface
+                    color =
+                      if (isSelected) MaterialTheme.colorScheme.primary
+                      else MaterialTheme.colorScheme.onSurface
                   )
                 }
               }
@@ -481,7 +425,14 @@ fun GistDetailScreen(
       when (activeDetailTab) {
         "files" -> {
           // Display all files
-          items(item.files) { file -> DetailFileItemCard(file = file) }
+          items(item.files) { file ->
+            DetailFileItemCard(
+              file = file,
+              isLocalOnly = item.gist.isLocalOnly,
+              isDirty = item.gist.isDirty,
+              isDeleted = item.gist.isDeleted
+            )
+          }
         }
         "revisions" -> {
           // Revisions tab content
@@ -512,7 +463,10 @@ fun GistDetailScreen(
               currentUserLogin = ownerLogin,
               onPostComment = { body -> viewModel?.postComment(item.gist.id, body) },
               onDeleteComment = { commentId -> viewModel?.deleteComment(item.gist.id, commentId) },
-              onRetry = { viewModel?.loadComments(item.gist.id) }
+              onRetry = { viewModel?.loadComments(item.gist.id) },
+              onUpdateComment = { commentId, body ->
+                viewModel?.updateComment(item.gist.id, commentId, body)
+              }
             )
           }
         }

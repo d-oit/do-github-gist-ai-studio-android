@@ -118,6 +118,20 @@ The schema is divided into a **one-to-many** relationship mapping one `GistEntit
 - `size`: Long (Byte size of content)
 - `content`: String (The code or text content)
 
+### `SearchHistoryEntity` (Table: `search_history`)
+- `query`: String (Primary Key; previous search query text)
+- `timestamp`: Long (Millisecond epoch timestamp when search was executed/saved)
+
+### `SyncHistoryEntity` (Table: `sync_history`)
+- `id`: Long (Primary Key; auto-generated)
+- `timestamp`: Long (Millisecond epoch timestamp of sync event)
+- `status`: String (Status label, e.g. "SUCCESS", "ERROR")
+- `message`: String (Detailed description of the sync event)
+- `syncedCount`: Int (Number of gists pushed/updated)
+- `failedCount`: Int (Number of failed items)
+- `cachedGistsCount`: Int (Total local gists present)
+- `trigger`: String (Execution trigger type, e.g. "MANUAL", "PERIODIC")
+
 ---
 
 ## 4. Visual Theming: "Clean Minimalism"

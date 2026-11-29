@@ -15,21 +15,24 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.ActivePurple
+import com.example.R
 
 @Composable
 fun GistAiAssistantCardView(
@@ -60,7 +63,7 @@ fun GistAiAssistantCardView(
         Icon(
           imageVector = Icons.Default.Bolt,
           contentDescription = "Gist AI",
-          tint = ActivePurple,
+          tint = MaterialTheme.colorScheme.primary,
           modifier = Modifier.size(22.dp)
         )
         Text(
@@ -79,10 +82,9 @@ fun GistAiAssistantCardView(
 
     Spacer(modifier = Modifier.height(4.dp))
     Text(
-      text =
-        "Uses a lightweight on-device analyzer (Simulated Local LLM) with online Gemini Flash deep support if credentials exist.",
+      text = stringResource(R.string.ai_assistant_desc),
       fontSize = 11.sp,
-      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
     )
     Spacer(modifier = Modifier.height(10.dp))
 
@@ -92,22 +94,53 @@ fun GistAiAssistantCardView(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
       ) {
-        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+        CircularProgressIndicator(
+          modifier = Modifier.size(16.dp),
+          strokeWidth = 2.dp,
+          color = MaterialTheme.colorScheme.primary
+        )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-          "Local LLM model computing metrics...",
+          text = stringResource(R.string.ai_assistant_analyzing),
           fontSize = 12.sp,
-          fontWeight = FontWeight.Medium
+          fontWeight = FontWeight.Medium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant
         )
       }
     } else if (aiAnalysis != null) {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!aiAnalysis.fallbackNotice.isNullOrBlank()) {
+          Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier.fillMaxWidth().testTag("ai_fallback_notice_banner")
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+              Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = "Fallback Notice",
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(14.dp)
+              )
+              Text(
+                text = aiAnalysis.fallbackNotice,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+              )
+            }
+          }
+        }
+
         // Summary Box
         Text(
-          text = "✨ Summary & Insights:",
+          text = "Summary & Insights:",
           fontSize = 12.sp,
           fontWeight = FontWeight.Bold,
-          color = ActivePurple
+          color = MaterialTheme.colorScheme.primary
         )
         Text(
           text = aiAnalysis.summary,
@@ -145,7 +178,7 @@ fun GistAiAssistantCardView(
               text = aiAnalysis.maintainabilityIndex,
               fontSize = 12.sp,
               fontWeight = FontWeight.Bold,
-              color = ActivePurple
+              color = MaterialTheme.colorScheme.primary
             )
           }
         }
@@ -157,17 +190,17 @@ fun GistAiAssistantCardView(
           verticalAlignment = Alignment.CenterVertically
         ) {
           Text(
-            text = "🏷️ Recommended Tags (tap to append):",
+            text = "Recommended Tags (tap to append):",
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant
           )
           TextButton(
             onClick = onAppendAllTags,
-            modifier = Modifier.height(28.dp).testTag("append_all_tags_btn"),
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+            modifier = Modifier.height(32.dp).testTag("append_all_tags_btn"),
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
           ) {
-            Text("Append All", fontSize = 11.sp, color = ActivePurple)
+            Text("Append All", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
           }
         }
         Row(
@@ -183,8 +216,8 @@ fun GistAiAssistantCardView(
                   contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
               contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-              modifier = Modifier.height(26.dp),
-              shape = RoundedCornerShape(4.dp)
+              modifier = Modifier.height(28.dp),
+              shape = RoundedCornerShape(6.dp)
             ) {
               Text(tag, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
@@ -193,7 +226,7 @@ fun GistAiAssistantCardView(
 
         // Recommendations
         Text(
-          text = "🚀 Performance & Clean Code Proposals:",
+          text = "Performance & Clean Code Proposals:",
           fontSize = 12.sp,
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -204,7 +237,12 @@ fun GistAiAssistantCardView(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.Top
           ) {
-            Text("•", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ActivePurple)
+            Text(
+              "•",
+              fontSize = 12.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.primary
+            )
             Text(proposal, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
           }
         }
@@ -226,32 +264,41 @@ fun GistAiAssistantCardView(
                 contentColor = MaterialTheme.colorScheme.onPrimary
               ),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            modifier = Modifier.fillMaxWidth().height(32.dp).testTag("apply_ai_fixes_btn"),
+            modifier = Modifier.fillMaxWidth().height(36.dp).testTag("apply_ai_fixes_btn"),
             shape = RoundedCornerShape(8.dp)
           ) {
             Text("Apply AI Fixes & Recommendations", fontSize = 11.sp, fontWeight = FontWeight.Bold)
           }
         }
 
-        Text(
-          text =
-            if (aiAnalysis.isOnlineGenerated) "Generated using Gemini 3.5-Flash Online Model"
-            else "Generated fully offline on-device",
-          fontSize = 9.sp,
-          color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-          fontWeight = FontWeight.SemiBold
-        )
+        Surface(
+          color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+          shape = RoundedCornerShape(6.dp),
+          modifier = Modifier.testTag("ai_engine_badge")
+        ) {
+          Text(
+            text = aiAnalysis.engineLabel,
+            fontSize = 10.sp,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+          )
+        }
       }
     } else {
       Button(
         onClick = onAnalyzeClick,
-        colors = ButtonDefaults.buttonColors(containerColor = ActivePurple),
+        colors =
+          ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+          ),
         shape = RoundedCornerShape(8.dp),
-        modifier = Modifier.fillMaxWidth().height(40.dp).testTag("analyze_gist_btn")
+        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("analyze_gist_btn")
       ) {
         Icon(imageVector = Icons.Default.Bolt, contentDescription = "AI")
         Spacer(modifier = Modifier.width(6.dp))
-        Text("Analyze with Gist AI", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text("Analyze with Gist AI", fontWeight = FontWeight.Bold, fontSize = 13.sp)
       }
     }
   }

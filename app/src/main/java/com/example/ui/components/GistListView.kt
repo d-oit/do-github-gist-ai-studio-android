@@ -3,11 +3,16 @@ package com.example.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -15,9 +20,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -27,9 +35,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.local.entity.GistWithFiles
 
 /**
@@ -45,6 +55,7 @@ fun GistListView(
   modifier: Modifier = Modifier,
   listState: LazyListState = rememberLazyListState(),
   errorGistIds: Set<String> = emptySet(),
+  lastSyncTime: Long? = null,
   onGistClick: (GistWithFiles) -> Unit = {},
   onTogglePin: (String) -> Unit = {},
   onToggleStar: (String) -> Unit = {},
@@ -56,21 +67,50 @@ fun GistListView(
   isRefreshing: Boolean = false,
   onRefresh: () -> Unit = {},
   onCreateDraftClick: (() -> Unit)? = null,
-  emptyContent: (@Composable () -> Unit)? = null
+  emptyContent: (@Composable () -> Unit)? = null,
+  onQuickPreview: ((GistWithFiles) -> Unit)? = null,
+  hasMorePages: Boolean = false,
+  isLoadingMore: Boolean = false,
+  onLoadMore: (() -> Unit)? = null
 ) {
   if (gists.isEmpty()) {
     if (emptyContent != null) {
       emptyContent()
     } else {
-      Box(
+      Column(
         modifier = modifier.fillMaxSize().testTag("gist_list_empty_container"),
-        contentAlignment = Alignment.Center
+        horizontalAlignment = Alignment.CenterHorizontally
       ) {
-        GistListEmptyState(
-          onFetchClick = onRefresh,
-          isRefreshing = isRefreshing,
-          onCreateDraftClick = onCreateDraftClick
-        )
+        if (lastSyncTime != null) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+              Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .testTag("last_synced_label")
+          ) {
+            Icon(
+              imageVector = Icons.Default.Sync,
+              contentDescription = "Sync status",
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(13.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+              text = "Last Synced: ${formatLastSynced(lastSyncTime)}",
+              fontSize = 11.sp,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.testTag("last_synced_timestamp")
+            )
+          }
+        }
+        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+          GistListEmptyState(
+            onFetchClick = onRefresh,
+            isRefreshing = isRefreshing,
+            onCreateDraftClick = onCreateDraftClick
+          )
+        }
       }
     }
   } else {
@@ -80,6 +120,31 @@ fun GistListView(
       verticalArrangement = Arrangement.spacedBy(12.dp),
       contentPadding = contentPadding
     ) {
+      if (lastSyncTime != null) {
+        item(key = "last_synced_header") {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+              Modifier.fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .testTag("last_synced_label")
+          ) {
+            Icon(
+              imageVector = Icons.Default.Sync,
+              contentDescription = "Sync status",
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(13.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+              text = "Last Synced: ${formatLastSynced(lastSyncTime)}",
+              fontSize = 11.sp,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.testTag("last_synced_timestamp")
+            )
+          }
+        }
+      }
       items(gists, key = { it.gist.id }) { item ->
         val hasError = errorGistIds.contains(item.gist.id)
 
@@ -167,6 +232,12 @@ fun GistListView(
                   { onSyncIndicatorClick(item) }
                 } else {
                   null
+                },
+              onQuickPreview =
+                if (onQuickPreview != null) {
+                  { onQuickPreview(item) }
+                } else {
+                  null
                 }
             )
           }
@@ -184,8 +255,44 @@ fun GistListView(
                 { onSyncIndicatorClick(item) }
               } else {
                 null
+              },
+            onQuickPreview =
+              if (onQuickPreview != null) {
+                { onQuickPreview(item) }
+              } else {
+                null
               }
           )
+        }
+      }
+
+      if (onLoadMore != null && hasMorePages) {
+        item(key = "load_more_gists_footer") {
+          OutlinedButton(
+            onClick = onLoadMore,
+            enabled = !isLoadingMore,
+            shape = RoundedCornerShape(12.dp),
+            modifier =
+              Modifier.fillMaxWidth()
+                .padding(top = 4.dp, bottom = 8.dp)
+                .height(48.dp)
+                .testTag("load_more_gists_button")
+          ) {
+            if (isLoadingMore) {
+              CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.primary
+              )
+              Spacer(modifier = Modifier.width(8.dp))
+              Text(
+                text = stringResource(R.string.loading_more_gists),
+                fontWeight = FontWeight.SemiBold
+              )
+            } else {
+              Text(text = stringResource(R.string.load_more_gists), fontWeight = FontWeight.Bold)
+            }
+          }
         }
       }
     }

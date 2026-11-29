@@ -20,49 +20,61 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.ui.components.ConfigBackupCard
 import com.example.ui.components.ConfigConnectionStatusCard
 import com.example.ui.components.ConfigThemeSelectorCard
 import com.example.ui.viewmodel.GistViewModel
 import com.example.ui.viewmodel.TokenVerificationState
+import com.example.ui.viewmodel.clearConfig
 import com.example.ui.viewmodel.exportBackup
 import com.example.ui.viewmodel.importBackup
+import com.example.ui.viewmodel.refreshGists
+import com.example.ui.viewmodel.updateAppTheme
+import com.example.ui.viewmodel.updateToken
+import com.example.ui.viewmodel.validateAndFetchProfile
 
 @Composable
 fun ConfigScreen(viewModel: GistViewModel) {
-  val token by viewModel.token.collectAsState()
-  val ownerLogin by viewModel.ownerLogin.collectAsState()
-  val ownerAvatar by viewModel.ownerAvatar.collectAsState()
-  val isRefreshing by viewModel.isRefreshing.collectAsState()
-  val isFetchingProfile by viewModel.isFetchingProfile.collectAsState()
-  val currentTheme by viewModel.appTheme.collectAsState()
+  val token by viewModel.token.collectAsStateWithLifecycle()
+  val ownerLogin by viewModel.ownerLogin.collectAsStateWithLifecycle()
+  val ownerAvatar by viewModel.ownerAvatar.collectAsStateWithLifecycle()
+  val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+  val currentTheme by viewModel.appTheme.collectAsStateWithLifecycle()
 
   val context = LocalContext.current
-  val tokenVerificationState by viewModel.tokenVerificationState.collectAsState()
+  val tokenVerificationState by viewModel.tokenVerificationState.collectAsStateWithLifecycle()
 
   LaunchedEffect(tokenVerificationState) {
     if (tokenVerificationState is TokenVerificationState.Success) {
@@ -151,6 +163,7 @@ fun ConfigScreen(viewModel: GistViewModel) {
     }
 
     item {
+      var tokenVisible by remember { mutableStateOf(false) }
       OutlinedTextField(
         value = token,
         onValueChange = { viewModel.updateToken(it) },
@@ -158,7 +171,25 @@ fun ConfigScreen(viewModel: GistViewModel) {
         placeholder = { Text(stringResource(R.string.config_token_placeholder)) },
         modifier = Modifier.fillMaxWidth().testTag("config_token_input"),
         singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+        visualTransformation =
+          if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions =
+          KeyboardOptions(imeAction = ImeAction.Next, keyboardType = KeyboardType.Password),
+        trailingIcon = {
+          IconButton(
+            onClick = { tokenVisible = !tokenVisible },
+            modifier = Modifier.size(48.dp).testTag("config_token_visibility_toggle")
+          ) {
+            Icon(
+              imageVector =
+                if (tokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+              contentDescription =
+                if (tokenVisible) stringResource(R.string.config_token_hide_desc)
+                else stringResource(R.string.config_token_show_desc),
+              tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+          }
+        },
         colors = textFieldColors,
         shape = RoundedCornerShape(12.dp)
       )
@@ -174,8 +205,8 @@ fun ConfigScreen(viewModel: GistViewModel) {
             )
           is TokenVerificationState.Success ->
             ButtonDefaults.buttonColors(
-              containerColor = Color(0xFF2E7D32), // Custom 2026 Material success green
-              contentColor = Color.White
+              containerColor = MaterialTheme.colorScheme.tertiary,
+              contentColor = MaterialTheme.colorScheme.onTertiary
             )
           is TokenVerificationState.Error ->
             ButtonDefaults.buttonColors(

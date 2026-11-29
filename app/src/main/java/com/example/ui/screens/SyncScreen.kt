@@ -37,10 +37,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entity.GistWithFiles
+import com.example.data.local.entity.SyncHistoryEntity
 import com.example.data.repository.SyncStatus
 import com.example.ui.components.GitHubGistApiList
+import com.example.ui.components.SyncHistoryView
 import com.example.ui.components.SyncStatusBar
 import com.example.ui.components.SyncStatusDashboardView
+import com.example.ui.viewmodel.ExplorerMode
 
 @Composable
 fun SyncScreen(
@@ -57,7 +60,15 @@ fun SyncScreen(
   syncStatus: SyncStatus = SyncStatus.Idle,
   isOnline: Boolean = true,
   isOfflineOnly: Boolean = false,
-  onToggleOfflineOnly: (() -> Unit)? = null
+  onToggleOfflineOnly: (() -> Unit)? = null,
+  syncHistory: List<SyncHistoryEntity> = emptyList(),
+  onClearSyncHistory: () -> Unit = {},
+  onDeleteSyncEvent: (Long) -> Unit = {},
+  explorerMode: ExplorerMode = ExplorerMode.MINE,
+  onExplorerModeChange: ((ExplorerMode) -> Unit)? = null,
+  explorerUsername: String = "",
+  onExplorerUsernameChange: ((String) -> Unit)? = null,
+  onImportClick: ((String) -> Unit)? = null
 ) {
   val unsynced =
     remember(gists) { gists.filter { it.gist.isLocalOnly || it.gist.isDirty || it.gist.isDeleted } }
@@ -222,9 +233,17 @@ fun SyncScreen(
       }
     }
 
-    Spacer(modifier = Modifier.height(32.dp))
+    Spacer(modifier = Modifier.height(24.dp))
 
-    // Direct GitHub Gists list component from GITHUB_PAT
+    SyncHistoryView(
+      history = syncHistory,
+      onClearHistory = onClearSyncHistory,
+      onDeleteEvent = onDeleteSyncEvent
+    )
+
+    Spacer(modifier = Modifier.height(24.dp))
+
+    // Direct GitHub Gists list component from GITHUB_PAT / Public / User Explorer
     GitHubGistApiList(
       gists = remoteGists,
       isFetching = isFetchingRemote,
@@ -232,6 +251,11 @@ fun SyncScreen(
       onRefresh = onRefreshRemote,
       isForking = isForking,
       onForkClick = onForkClick,
+      explorerMode = explorerMode,
+      onExplorerModeChange = onExplorerModeChange,
+      explorerUsername = explorerUsername,
+      onExplorerUsernameChange = onExplorerUsernameChange,
+      onImportClick = onImportClick,
       modifier = Modifier.padding(bottom = 24.dp)
     )
   }

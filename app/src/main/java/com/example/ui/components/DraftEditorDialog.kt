@@ -3,7 +3,6 @@ package com.example.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,25 +20,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -49,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.ui.theme.ActivePurple
 import kotlinx.coroutines.delay
 
 @Composable
@@ -171,7 +164,7 @@ fun DraftEditorDialog(
 
   Dialog(
     onDismissRequest = onDismiss,
-    properties = DialogProperties(usePlatformDefaultWidth = false)
+    properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
   ) {
     Surface(
       modifier =
@@ -187,46 +180,11 @@ fun DraftEditorDialog(
         val qualitySuggestions =
           remember(description, files) { getContentSuggestions(description, files) }
 
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically
-        ) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start
-          ) {
-            Text(
-              text = if (editingGistId == null) "New Local Draft" else "Edit Local Draft",
-              fontSize = 20.sp,
-              fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onBackground
-            )
-            if (isSavedIndicatorVisible) {
-              Spacer(modifier = Modifier.width(8.dp))
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-              ) {
-                Icon(
-                  imageVector = Icons.Default.Check,
-                  contentDescription = "Auto-saved",
-                  tint = MaterialTheme.colorScheme.primary,
-                  modifier = Modifier.size(14.dp)
-                )
-                Text(
-                  text = "Auto-saved",
-                  fontSize = 11.sp,
-                  color = MaterialTheme.colorScheme.primary,
-                  fontWeight = FontWeight.Medium
-                )
-              }
-            }
-          }
-          IconButton(onClick = onDismiss) {
-            Icon(imageVector = Icons.Default.Close, contentDescription = "Close")
-          }
-        }
+        DraftEditorHeader(
+          editingGistId = editingGistId,
+          isSavedIndicatorVisible = isSavedIndicatorVisible,
+          onDismiss = onDismiss
+        )
 
         DraftEditorAutoSaveBanner(
           showRestorePrompt = showRestorePrompt,
@@ -256,6 +214,22 @@ fun DraftEditorDialog(
           modifier = Modifier.weight(1f).fillMaxWidth(),
           verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+          if (editingGistId == null) {
+            item {
+              DraftSnippetTemplateRow(
+                onSelectTemplate = { template ->
+                  if (description.isBlank()) {
+                    description = template.defaultDescription
+                  }
+                  files = listOf(template.filename to template.content)
+                  if (tagsInput.isBlank()) {
+                    tagsInput = template.defaultTags.joinToString(", ")
+                  }
+                }
+              )
+            }
+          }
+
           // Description Input Block - Multi-line with raised height
           item {
             OutlinedTextField(
@@ -477,28 +451,14 @@ fun DraftEditorDialog(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-          TextButton(
-            onClick = onDismiss,
-            colors =
-              ButtonDefaults.textButtonColors(
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-              )
-          ) {
-            Text("Cancel")
-          }
-          Spacer(modifier = Modifier.width(12.dp))
-          Button(
-            onClick = {
-              val parsedTags = tagsInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-              onSave(description, files, isPublic, isPinned, parsedTags)
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = ActivePurple),
-            shape = RoundedCornerShape(12.dp)
-          ) {
-            Text("Save Draft", fontWeight = FontWeight.Bold)
-          }
-        }
+        DraftEditorFooterActions(
+          onDismiss = onDismiss,
+          onSave = {
+            val parsedTags = tagsInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            onSave(description, files, isPublic, isPinned, parsedTags)
+          },
+          saveButtonText = "Save Draft"
+        )
       }
     }
   }

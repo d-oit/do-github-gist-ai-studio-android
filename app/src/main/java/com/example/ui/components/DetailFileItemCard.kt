@@ -35,15 +35,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entity.GistFileEntity
+import com.example.ui.theme.JetBrainsMonoFontFamily
 
 @Composable
-fun DetailFileItemCard(file: GistFileEntity, modifier: Modifier = Modifier) {
+fun DetailFileItemCard(
+  file: GistFileEntity,
+  modifier: Modifier = Modifier,
+  isLocalOnly: Boolean = false,
+  isDirty: Boolean = false,
+  isDeleted: Boolean = false,
+  hasError: Boolean = false,
+  syncStatus: FileSyncStatus? = null
+) {
   val isMarkdown =
     file.filename.endsWith(".md", ignoreCase = true) ||
       file.filename.endsWith(".markdown", ignoreCase = true)
@@ -80,11 +88,23 @@ fun DetailFileItemCard(file: GistFileEntity, modifier: Modifier = Modifier) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
           )
-          Text(
-            text = "${file.language ?: "Plain Text"} • ${file.size} bytes",
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+          ) {
+            Text(
+              text = "${file.language ?: "Plain Text"} • ${file.size} bytes",
+              fontSize = 11.sp,
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            val resolvedStatus =
+              syncStatus ?: resolveFileSyncStatus(isLocalOnly, isDirty, isDeleted, hasError)
+            GistFileSyncStateIndicator(
+              status = resolvedStatus,
+              compact = true,
+              modifier = Modifier.testTag("detail_file_sync_indicator_${file.filename}")
+            )
+          }
         }
 
         Row(
@@ -172,7 +192,7 @@ fun DetailFileItemCard(file: GistFileEntity, modifier: Modifier = Modifier) {
                 }
               Text(
                 text = highlightedText,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 12.sp,
                 lineHeight = 16.sp
               )

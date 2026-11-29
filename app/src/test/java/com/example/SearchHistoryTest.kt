@@ -93,6 +93,18 @@ class SearchHistoryTest {
     assertEquals(2, history.size)
     assertEquals("compose", history[0].query)
     assertEquals("kotlin", history[1].query)
+
+    // Direct synchronous retrieval test
+    val directHistory = searchHistoryDao.getRecentSearchHistory(limit = 5)
+    assertEquals(2, directHistory.size)
+    assertEquals("compose", directHistory[0].query)
+
+    // Upsert behavior: querying "kotlin" again with newer timestamp moves it to top
+    searchHistoryDao.insertSearchQuery(SearchHistoryEntity(query = "kotlin", timestamp = 300L))
+    val updatedHistory = searchHistoryDao.getRecentSearchHistory(limit = 5)
+    assertEquals(2, updatedHistory.size)
+    assertEquals("kotlin", updatedHistory[0].query)
+    assertEquals("compose", updatedHistory[1].query)
   }
 
   @Test
@@ -102,6 +114,9 @@ class SearchHistoryTest {
 
     var history = repository.searchHistory.first()
     assertEquals(2, history.size)
+
+    val directSearches = repository.getRecentSearches(limit = 10)
+    assertEquals(2, directSearches.size)
 
     repository.deleteSearchQuery("algorithm")
     history = repository.searchHistory.first()

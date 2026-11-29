@@ -9,10 +9,12 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /**
  * Retrofit interface mapping to the GitHub Gist API v3 endpoints. Standard request headers (Accept,
@@ -23,11 +25,37 @@ interface GitHubApiService {
 
   @GET("gists")
   suspend fun getGists(
-    @retrofit2.http.Query("page") page: Int? = null,
-    @retrofit2.http.Query("per_page") perPage: Int? = null
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null
+  ): List<GistResponse>
+
+  @GET("gists")
+  suspend fun getGistsWithResponse(
+    @Header("If-None-Match") ifNoneMatch: String? = null,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null
+  ): Response<List<GistResponse>>
+
+  @GET("gists/public")
+  suspend fun getPublicGists(
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null
+  ): List<GistResponse>
+
+  @GET("users/{username}/gists")
+  suspend fun getUserGists(
+    @Path("username") username: String,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null
   ): List<GistResponse>
 
   @GET("gists/{id}") suspend fun getGist(@Path("id") id: String): GistResponse
+
+  @GET("gists/{id}")
+  suspend fun getGistWithResponse(
+    @Path("id") id: String,
+    @Header("If-None-Match") ifNoneMatch: String? = null
+  ): Response<GistResponse>
 
   @GET("user") suspend fun getAuthenticatedUser(): GistOwnerResponse
 
@@ -47,6 +75,19 @@ interface GitHubApiService {
 
   @DELETE("gists/{id}/star") suspend fun unstarGist(@Path("id") id: String): Response<Unit>
 
+  @GET("gists/starred")
+  suspend fun getStarredGists(
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null
+  ): List<GistResponse> = emptyList()
+
+  @GET("gists/starred")
+  suspend fun getStarredGistsWithResponse(
+    @Header("If-None-Match") ifNoneMatch: String? = null,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null
+  ): Response<List<GistResponse>>
+
   @POST("gists/{id}/forks") suspend fun forkGist(@Path("id") id: String): GistResponse
 
   @GET("gists/{id}/comments")
@@ -55,6 +96,13 @@ interface GitHubApiService {
   @POST("gists/{id}/comments")
   suspend fun createGistComment(
     @Path("id") id: String,
+    @Body request: GistCommentRequest
+  ): GistCommentResponse
+
+  @PATCH("gists/{id}/comments/{comment_id}")
+  suspend fun updateGistComment(
+    @Path("id") id: String,
+    @Path("comment_id") commentId: Long,
     @Body request: GistCommentRequest
   ): GistCommentResponse
 

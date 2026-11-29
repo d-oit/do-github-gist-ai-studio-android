@@ -216,6 +216,40 @@ class ConfigPrefs(private val context: Context) {
     prefs.edit().putBoolean("offline_only_mode", offlineOnly).apply()
   }
 
+  fun getGistsListEtag(): String? {
+    val etag = prefs.getString(KEY_GISTS_LIST_ETAG, null)
+    return if (etag.isNullOrBlank()) null else etag
+  }
+
+  fun setGistsListEtag(etag: String?) {
+    prefs.edit().putString(KEY_GISTS_LIST_ETAG, etag).apply()
+  }
+
+  fun getResourceEtag(resourceKey: String): String? {
+    val etag = prefs.getString("$PREFIX_RESOURCE_ETAG$resourceKey", null)
+    return if (etag.isNullOrBlank()) null else etag
+  }
+
+  fun setResourceEtag(resourceKey: String, etag: String?) {
+    val editor = prefs.edit()
+    val fullKey = "$PREFIX_RESOURCE_ETAG$resourceKey"
+    if (etag.isNullOrBlank()) {
+      editor.remove(fullKey)
+    } else {
+      editor.putString(fullKey, etag)
+    }
+    editor.apply()
+  }
+
+  fun clearAllEtags() {
+    val editor = prefs.edit()
+    editor.remove(KEY_GISTS_LIST_ETAG)
+    prefs.all.keys
+      .filter { key -> key.startsWith(PREFIX_RESOURCE_ETAG) }
+      .forEach { key -> editor.remove(key) }
+    editor.apply()
+  }
+
   fun clear() {
     prefs.edit().clear().apply()
     try {
@@ -250,5 +284,10 @@ class ConfigPrefs(private val context: Context) {
   fun clearAutoSavedDraft(editingGistId: String?) {
     val key = "autosave_draft_" + (editingGistId ?: "new")
     prefs.edit().remove(key).apply()
+  }
+
+  companion object {
+    private const val KEY_GISTS_LIST_ETAG = "gists_list_etag"
+    private const val PREFIX_RESOURCE_ETAG = "etag_"
   }
 }

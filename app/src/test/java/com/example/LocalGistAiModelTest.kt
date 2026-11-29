@@ -130,6 +130,8 @@ class LocalGistAiModelTest {
       LocalGistAiModel.analyzeGist(description, files, "AIzaSy_fake_invalid_key_for_testing")
 
     assertFalse(result.isOnlineGenerated)
+    assertEquals("On-Device Heuristic Engine", result.engineLabel)
+    assertNotNull(result.fallbackNotice)
     assertTrue(result.recommendedTags.contains("#Snippets"))
   }
 
@@ -141,6 +143,39 @@ class LocalGistAiModelTest {
     val result = LocalGistAiModel.analyzeGist(description, files, "")
 
     assertFalse(result.isOnlineGenerated)
+    assertEquals("On-Device Heuristic Engine", result.engineLabel)
+    assertNull(result.fallbackNotice)
     assertTrue(result.recommendedTags.contains("#Snippets"))
+  }
+
+  @Test
+  fun test_firebaseAnalyzer_parsesStructuredJsonWithNormalization() {
+    val rawJson =
+      """
+      ```json
+      {
+        "summary": "Clean Kotlin coroutine helper with structured concurrency.",
+        "complexityScore": 14,
+        "complexityLevel": "Medium",
+        "maintainabilityIndex": "Excellent",
+        "optimizationSuggestions": ["Extract dispatcher injection for testability."],
+        "recommendedTags": ["Kotlin", "#Coroutines", "#Kotlin"]
+      }
+      ```
+      """
+        .trimIndent()
+
+    val parsed = com.example.core.ai.FirebaseGistAiAnalyzer.parseStructuredJson(rawJson)
+
+    assertTrue(parsed.isOnlineGenerated)
+    assertEquals(com.example.core.ai.FirebaseGistAiAnalyzer.ENGINE_LABEL, parsed.engineLabel)
+    assertEquals(10, parsed.complexityScore)
+    assertEquals("Medium", parsed.complexityLevel)
+    assertEquals("Excellent", parsed.maintainabilityIndex)
+    assertEquals(
+      listOf("Extract dispatcher injection for testability."),
+      parsed.optimizationSuggestions
+    )
+    assertEquals(listOf("#Kotlin", "#Coroutines"), parsed.recommendedTags)
   }
 }

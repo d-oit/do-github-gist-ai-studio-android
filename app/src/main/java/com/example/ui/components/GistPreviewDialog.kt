@@ -48,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,8 +56,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.local.entity.GistWithFiles
-import com.example.ui.theme.ActivePurple
-import com.example.ui.theme.SlateBg
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.viewmodel.clearPreviewRevisionState
 import com.example.ui.viewmodel.loadGistHistory
 import com.example.ui.viewmodel.selectRevision
@@ -109,16 +107,16 @@ fun GistPreviewDialog(
 
   Dialog(
     onDismissRequest = onDismiss,
-    properties = DialogProperties(usePlatformDefaultWidth = false)
+    properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
   ) {
     Surface(
       modifier =
         Modifier.fillMaxSize()
-          .background(SlateBg)
+          .background(MaterialTheme.colorScheme.background)
           .statusBarsPadding()
           .navigationBarsPadding()
           .testTag("gist_preview_dialog"),
-      color = SlateBg
+      color = MaterialTheme.colorScheme.background
     ) {
       Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(
@@ -154,11 +152,13 @@ fun GistPreviewDialog(
                 modifier =
                   Modifier.clip(RoundedCornerShape(8.dp))
                     .background(
-                      if (isSelected) ActivePurple.copy(alpha = 0.15f) else Color.Transparent
+                      if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                      else Color.Transparent
                     )
                     .border(
                       1.dp,
-                      if (isSelected) ActivePurple else MaterialTheme.colorScheme.outlineVariant,
+                      if (isSelected) MaterialTheme.colorScheme.primary
+                      else MaterialTheme.colorScheme.outlineVariant,
                       RoundedCornerShape(8.dp)
                     )
                     .clickable {
@@ -167,14 +167,16 @@ fun GistPreviewDialog(
                         viewModel.selectRevision(item.gist.id, null)
                       }
                     }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .testTag("preview_tab_${tabName.lowercase()}"),
                 verticalAlignment = Alignment.CenterVertically
               ) {
                 Icon(
                   imageVector = icon,
                   contentDescription = tabName,
                   tint =
-                    if (isSelected) ActivePurple else MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                   modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -182,7 +184,9 @@ fun GistPreviewDialog(
                   text = tabName,
                   fontSize = 13.sp,
                   fontWeight = FontWeight.Bold,
-                  color = if (isSelected) ActivePurple else MaterialTheme.colorScheme.onSurface
+                  color =
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurface
                 )
               }
             }
@@ -235,15 +239,27 @@ fun GistPreviewDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                   ) {
-                    Text(
-                      text = file.filename,
-                      fontSize = 14.sp,
-                      fontWeight = FontWeight.Bold,
-                      color = MaterialTheme.colorScheme.primary,
-                      modifier = Modifier.weight(1f),
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                      verticalAlignment = Alignment.CenterVertically,
+                      modifier = Modifier.weight(1f)
+                    ) {
+                      Text(
+                        text = file.filename,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                      )
+                      Spacer(modifier = Modifier.width(8.dp))
+                      GistFileSyncStateIndicator(
+                        isLocalOnly = item.gist.isLocalOnly,
+                        isDirty = item.gist.isDirty,
+                        isDeleted = item.gist.isDeleted,
+                        compact = true,
+                        modifier = Modifier.testTag("preview_file_sync_indicator_${file.filename}")
+                      )
+                    }
 
                     if (isMarkdown) {
                       Row(
@@ -323,7 +339,7 @@ fun GistPreviewDialog(
                             }
                           Text(
                             text = highlightedText,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = JetBrainsMonoFontFamily,
                             fontSize = 12.sp,
                             lineHeight = 16.sp
                           )
@@ -344,7 +360,7 @@ fun GistPreviewDialog(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center
               ) {
-                CircularProgressIndicator(color = ActivePurple)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
               }
             } else if (historyError != null) {
               Box(
@@ -410,7 +426,11 @@ fun GistPreviewDialog(
 
           Button(
             onClick = onDismiss,
-            colors = ButtonDefaults.buttonColors(containerColor = ActivePurple),
+            colors =
+              ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+              ),
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.testTag("preview_done_button")
           ) {

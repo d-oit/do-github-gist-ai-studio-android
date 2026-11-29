@@ -11,6 +11,7 @@ import com.example.data.repository.GistRepository
 import com.example.data.repository.SyncStatus
 import com.example.ui.components.SyncStatusDashboardView
 import com.example.ui.viewmodel.GistViewModel
+import com.example.ui.viewmodel.toggleOfflineOnly
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -117,6 +118,10 @@ private class FakeGistDao : com.example.data.local.dao.GistDao {
 
   override suspend fun getGistById(id: String): com.example.data.local.entity.GistWithFiles? = null
 
+  override suspend fun getGistByIdIncludingDeleted(
+    id: String
+  ): com.example.data.local.entity.GistWithFiles? = null
+
   override suspend fun insertGist(gist: com.example.data.local.entity.GistEntity) {}
 
   override suspend fun insertFiles(files: List<com.example.data.local.entity.GistFileEntity>) {}
@@ -136,6 +141,9 @@ private class FakeGistDao : com.example.data.local.dao.GistDao {
     emptyList()
 
   override suspend fun getSyncedGists(): List<com.example.data.local.entity.GistWithFiles> =
+    emptyList()
+
+  override suspend fun getStarredGists(): List<com.example.data.local.entity.GistWithFiles> =
     emptyList()
 
   override suspend fun deleteAllGists() {}

@@ -12,12 +12,12 @@ fun GistViewModel.analyzeGistContent(description: String, files: List<Pair<Strin
     _aiAnalysis.value = null
     Log.d("GistViewModel", "Triggered analyzeGistContent. File count: ${files.size}")
     try {
-      val geminiKey = appConfiguration.geminiApiKeyOrNull() ?: ""
+      val allowOnline = isOnline.value && !isOfflineOnly.value
       val result =
         LocalGistAiModel.analyzeGist(
           description = description,
           files = files,
-          apiKey = geminiKey.ifBlank { null }
+          allowOnline = allowOnline
         )
       _aiAnalysis.value = result
     } catch (e: Exception) {

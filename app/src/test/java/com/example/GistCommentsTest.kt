@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -27,6 +28,7 @@ import com.example.ui.viewmodel.GistViewModel
 import com.example.ui.viewmodel.deleteComment
 import com.example.ui.viewmodel.loadComments
 import com.example.ui.viewmodel.postComment
+import com.example.ui.viewmodel.updateComment
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -244,10 +246,59 @@ class GistCommentsTest {
     assertEquals(2, viewModel.commentsList.value.size)
     assertEquals("Second reply", viewModel.commentsList.value[1].body)
 
-    // 3. Delete comment
+    // 3. Edit comment
+    viewModel.updateComment(gistId, 101L, "Edited initial comment")
+    assertEquals("Edited initial comment", viewModel.commentsList.value[0].body)
+
+    // 4. Delete comment
     viewModel.deleteComment(gistId, 101L)
     assertEquals(1, viewModel.commentsList.value.size)
     assertEquals("Second reply", viewModel.commentsList.value[0].body)
+  }
+
+  @Test
+  fun gistCommentsView_allowsEditingOwnCommentInline() {
+    val sampleComment =
+      GistCommentResponse(
+        id = 777L,
+        nodeId = "node_777",
+        url = "https://api.github.com/comments/777",
+        body = "Original comment text",
+        user = testOwner,
+        createdAt = "2026-09-29T10:00:00Z",
+        updatedAt = "2026-09-29T10:00:00Z"
+      )
+
+    var updatedId: Long? = null
+    var updatedBody = ""
+
+    composeTestRule.setContent {
+      MyApplicationTheme {
+        GistCommentsView(
+          comments = listOf(sampleComment),
+          isLoading = false,
+          errorMessage = null,
+          isPosting = false,
+          currentUserLogin = "commenter_user",
+          onPostComment = {},
+          onUpdateComment = { id, body ->
+            updatedId = id
+            updatedBody = body
+          },
+          onDeleteComment = {},
+          onRetry = {}
+        )
+      }
+    }
+
+    composeTestRule.onNodeWithTag("edit_comment_777").assertIsDisplayed().performClick()
+    composeTestRule.onNodeWithTag("edit_comment_input_777").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("edit_comment_input_777").performTextClearance()
+    composeTestRule.onNodeWithTag("edit_comment_input_777").performTextInput("Updated inline text")
+    composeTestRule.onNodeWithTag("save_edit_comment_777").performClick()
+
+    assertEquals(777L, updatedId)
+    assertEquals("Updated inline text", updatedBody)
   }
 
   @Test

@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.ActivePurple
 
 @Composable
 fun ContentQualityAssistantView(
@@ -126,7 +125,7 @@ fun ContentQualityAssistantView(
                 color =
                   when (suggestion.type) {
                     "Spelling" -> MaterialTheme.colorScheme.error
-                    "External Link" -> ActivePurple
+                    "External Link" -> MaterialTheme.colorScheme.tertiary
                     else -> MaterialTheme.colorScheme.primary
                   }
               )

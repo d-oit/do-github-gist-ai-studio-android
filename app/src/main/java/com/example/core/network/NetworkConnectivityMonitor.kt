@@ -133,13 +133,17 @@ class NetworkConnectivityMonitor(
   private fun triggerSyncIfPending(scope: CoroutineScope) {
     scope.launch(Dispatchers.IO) {
       try {
+        if (repository.configPrefs.isOfflineOnly()) {
+          Log.d(TAG, "Offline-only mode active; skipping connectivity-triggered sync.")
+          return@launch
+        }
         val unsyncedList = repository.getUnsynchronizedGists()
         if (unsyncedList.isNotEmpty()) {
           Log.d(
             TAG,
             "Internet connectivity verified. Found ${unsyncedList.size} unsynchronized Gist mutations. Triggering background sync..."
           )
-          GistSyncWorker.enqueue(context)
+          GistSyncWorker.enqueue(context, androidx.work.ExistingWorkPolicy.REPLACE)
         } else {
           Log.d(TAG, "Internet connectivity verified. No unsynchronized Gist mutations pending.")
         }

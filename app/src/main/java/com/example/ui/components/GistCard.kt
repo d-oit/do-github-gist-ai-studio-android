@@ -47,16 +47,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entity.GistWithFiles
-import com.example.ui.theme.ActivePurple
-import com.example.ui.theme.ActivePurpleContainer
-import com.example.ui.theme.DarkPurpleText
-import com.example.ui.theme.ErrorRed
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.getLanguageColor
 
 @Composable
@@ -76,7 +72,8 @@ fun GistCard(
   onDelete: () -> Unit,
   onPreview: () -> Unit,
   hasSyncError: Boolean = false,
-  onSyncIndicatorClick: (() -> Unit)? = null
+  onSyncIndicatorClick: (() -> Unit)? = null,
+  onQuickPreview: (() -> Unit)? = null
 ) {
   var isExpanded by remember { mutableStateOf(false) }
   val clipboardManager = LocalClipboardManager.current
@@ -182,7 +179,7 @@ fun GistCard(
                 if (item.gist.isPinned) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
               contentDescription = "Pin",
               tint =
-                if (item.gist.isPinned) ActivePurple
+                if (item.gist.isPinned) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.size(20.dp)
             )
@@ -205,17 +202,25 @@ fun GistCard(
           if (item.gist.isPinned) {
             Box(
               modifier =
-                Modifier.background(ActivePurpleContainer, RoundedCornerShape(8.dp))
+                Modifier.background(
+                    MaterialTheme.colorScheme.primaryContainer,
+                    RoundedCornerShape(8.dp)
+                  )
                   .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
               Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(ActivePurple))
+                Box(
+                  modifier =
+                    Modifier.size(6.dp)
+                      .clip(CircleShape)
+                      .background(MaterialTheme.colorScheme.primary)
+                )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                   text = "Pinned",
                   fontSize = 11.sp,
                   fontWeight = FontWeight.Bold,
-                  color = DarkPurpleText
+                  color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
               }
             }
@@ -224,15 +229,22 @@ fun GistCard(
           if (item.gist.isStarred) {
             Box(
               modifier =
-                Modifier.background(Color(0xFFFFF8E1), RoundedCornerShape(8.dp))
-                  .border(1.dp, Color(0xFFFFE082), RoundedCornerShape(8.dp))
+                Modifier.background(
+                    MaterialTheme.colorScheme.tertiaryContainer,
+                    RoundedCornerShape(8.dp)
+                  )
+                  .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f),
+                    RoundedCornerShape(8.dp)
+                  )
                   .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                   imageVector = Icons.Default.Star,
                   contentDescription = "Starred Badge",
-                  tint = Color(0xFFFFA000),
+                  tint = MaterialTheme.colorScheme.tertiary,
                   modifier = Modifier.size(11.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -240,7 +252,7 @@ fun GistCard(
                   text = if (item.gist.isStarredDirty) "Star Pending" else "Starred",
                   fontSize = 11.sp,
                   fontWeight = FontWeight.Bold,
-                  color = Color(0xFFE65100)
+                  color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
               }
             }
@@ -270,7 +282,7 @@ fun GistCard(
             )
           }
           IconButton(
-            onClick = onPreview,
+            onClick = { (onQuickPreview ?: onPreview).invoke() },
             modifier = Modifier.testTag("preview_button_${item.gist.id}")
           ) {
             Icon(
@@ -295,7 +307,7 @@ fun GistCard(
             Icon(
               imageVector = Icons.Default.Delete,
               contentDescription = "Delete",
-              tint = ErrorRed,
+              tint = MaterialTheme.colorScheme.error,
               modifier = Modifier.size(18.dp)
             )
           }
@@ -382,7 +394,7 @@ fun GistCard(
             ) {
               Text(
                 text = file.content.ifEmpty { "// Empty content" },
-                fontFamily = FontFamily.Monospace,
+                fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 11.5.sp,
                 lineHeight = 16.sp,
                 color = Color(0xFFC9D1D9),

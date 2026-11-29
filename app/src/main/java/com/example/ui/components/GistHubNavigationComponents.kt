@@ -1,8 +1,8 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,31 +11,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,22 +37,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.repository.SyncStatus
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun GistHubTopAppBar(
-  isSearchExpanded: Boolean,
-  onToggleSearch: () -> Unit,
-  searchQuery: String,
-  onSearchQueryChange: (String) -> Unit,
+  isSearchExpanded: Boolean = false,
+  onToggleSearch: () -> Unit = {},
+  searchQuery: String = "",
+  onSearchQueryChange: (String) -> Unit = {},
   isRefreshing: Boolean,
   onRefresh: () -> Unit,
   lastSyncTime: Long = 0L,
@@ -67,7 +61,8 @@ fun GistHubTopAppBar(
   onToggleOfflineOnly: (() -> Unit)? = null,
   token: String = "",
   ownerLogin: String = "",
-  onAuthStatusClick: (() -> Unit)? = null
+  onAuthStatusClick: (() -> Unit)? = null,
+  onDirectImportClick: (() -> Unit)? = null
 ) {
   Column(
     modifier =
@@ -110,8 +105,7 @@ fun GistHubTopAppBar(
         Column {
           Text(
             text = "do-gist-hub",
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             letterSpacing = (-0.5).sp
           )
@@ -150,14 +144,18 @@ fun GistHubTopAppBar(
           )
         }
 
-        // Search button
-        IconButton(onClick = onToggleSearch, modifier = Modifier.testTag("search_toggle")) {
-          Icon(
-            imageVector = if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search,
-            contentDescription = "Search",
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-          )
+        if (onDirectImportClick != null) {
+          IconButton(
+            onClick = onDirectImportClick,
+            modifier = Modifier.testTag("direct_import_button")
+          ) {
+            Icon(
+              imageVector = Icons.Default.Download,
+              contentDescription = "Direct Import",
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(20.dp)
+            )
+          }
         }
 
         // Refresh/Sync button
@@ -225,50 +223,6 @@ fun GistHubTopAppBar(
         }
       }
     }
-
-    val focusManager = LocalFocusManager.current
-
-    AnimatedVisibility(visible = isSearchExpanded) {
-      Column(modifier = Modifier.padding(top = 8.dp)) {
-        OutlinedTextField(
-          value = searchQuery,
-          onValueChange = onSearchQueryChange,
-          placeholder = {
-            Text("Filter by filename, description, or content...", fontSize = 13.sp)
-          },
-          modifier = Modifier.fillMaxWidth().heightIn(max = 56.dp).testTag("search_field"),
-          singleLine = true,
-          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-          keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-          colors =
-            OutlinedTextFieldDefaults.colors(
-              focusedTextColor = MaterialTheme.colorScheme.onSurface,
-              unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-              focusedPlaceholderColor =
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-              unfocusedPlaceholderColor =
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-              focusedBorderColor = MaterialTheme.colorScheme.primary,
-              unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-              focusedContainerColor = MaterialTheme.colorScheme.surface,
-              unfocusedContainerColor = MaterialTheme.colorScheme.surface
-            ),
-          shape = RoundedCornerShape(16.dp),
-          trailingIcon = {
-            if (searchQuery.isNotEmpty()) {
-              IconButton(onClick = { onSearchQueryChange("") }) {
-                Icon(
-                  imageVector = Icons.Default.Close,
-                  contentDescription = "Clear search",
-                  tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-              }
-            }
-          }
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-      }
-    }
   }
 }
 
@@ -279,7 +233,7 @@ fun GistHubBottomBar(activeTab: String, onTabSelected: (String) -> Unit) {
     color = MaterialTheme.colorScheme.surface,
     tonalElevation = 3.dp,
     border =
-      androidx.compose.foundation.BorderStroke(
+      BorderStroke(
         width = 1.dp,
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
       )
@@ -349,8 +303,7 @@ fun TabButton(
           .height(32.dp)
           .clip(RoundedCornerShape(16.dp))
           .background(
-            if (isActive) MaterialTheme.colorScheme.primaryContainer
-            else androidx.compose.ui.graphics.Color.Transparent
+            if (isActive) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
           ),
       contentAlignment = Alignment.Center
     ) {

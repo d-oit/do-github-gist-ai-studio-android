@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 # ==============================================================================
 # Do Gist Hub - Developer Coding Workflow Harness
 # ==============================================================================
@@ -111,17 +113,17 @@ case "$COMMAND" in
         ;;
     check)
         print_header "Pipeline: Static analysis, formatting & unit tests"
-        "$0" wrapper-check
+        bash "$SCRIPT_DIR/harness.sh" wrapper-check
         run_gradle spotlessCheck detekt :app:lintDebug :app:testDebugUnitTest || die "Check pipeline failed."
         print_success "Check pipeline passed (wrapper + format + detekt + lint + unit)."
         ;;
     verify)
         print_header "Pipeline: Running local verification gate"
-        "$0" wrapper-check
+        bash "$SCRIPT_DIR/harness.sh" wrapper-check
         run_gradle spotlessCheck detekt :app:lintDebug :app:testDebugUnitTest :app:assembleDebug || die "Verification pipeline failed."
         if [ -n "${CODACY_PROJECT_TOKEN:-}" ]; then
-            "$0" coverage
-            "$0" codacy
+            bash "$SCRIPT_DIR/harness.sh" coverage
+            bash "$SCRIPT_DIR/harness.sh" codacy
         fi
         print_success "Verification pipeline passed completely."
         ;;

@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Check
@@ -26,9 +25,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
-import androidx.compose.material.pullrefresh.pullRefresh
-import androidx.compose.material.pullrefresh.rememberPullRefreshState
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -42,6 +39,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +64,7 @@ import com.example.ui.components.SearchHistoryView
 import com.example.ui.viewmodel.GistSortOption
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 fun HomeScreen(
   gists: List<GistWithFiles>,
   searchQuery: String,
@@ -76,8 +76,8 @@ fun HomeScreen(
   onSortOptionChange: (GistSortOption) -> Unit = {},
   showStarredOnly: Boolean = false,
   onToggleShowStarredOnly: () -> Unit = {},
-  isRefreshing: Boolean,
-  onRefresh: () -> Unit,
+  isRefreshing: Boolean = false,
+  onRefresh: () -> Unit = {},
   onTogglePin: (String) -> Unit,
   onToggleStar: (String) -> Unit,
   onEdit: (GistWithFiles) -> Unit,
@@ -88,7 +88,11 @@ fun HomeScreen(
   onSaveSearchQuery: (String) -> Unit = {},
   onDeleteSearchQuery: (String) -> Unit = {},
   onClearSearchHistory: () -> Unit = {},
-  onCreateDraftClick: (() -> Unit)? = null
+  onCreateDraftClick: (() -> Unit)? = null,
+  onQuickPreview: ((GistWithFiles) -> Unit)? = null,
+  hasMorePages: Boolean = false,
+  isLoadingMore: Boolean = false,
+  onLoadMore: (() -> Unit)? = null
 ) {
   val filtered =
     remember(gists, searchQuery, selectedTag, sortOption, showStarredOnly) {
@@ -132,10 +136,24 @@ fun HomeScreen(
       baseList.sortedWith(comparator)
     }
 
-  val pullRefreshState = rememberPullRefreshState(refreshing = isRefreshing, onRefresh = onRefresh)
+  val pullRefreshState = rememberPullToRefreshState()
   val focusManager = LocalFocusManager.current
 
-  Box(modifier = Modifier.fillMaxSize().pullRefresh(pullRefreshState)) {
+  PullToRefreshBox(
+    isRefreshing = isRefreshing,
+    onRefresh = onRefresh,
+    state = pullRefreshState,
+    modifier = Modifier.fillMaxSize(),
+    indicator = {
+      PullToRefreshDefaults.Indicator(
+        state = pullRefreshState,
+        isRefreshing = isRefreshing,
+        modifier = Modifier.align(Alignment.TopCenter).testTag("pull_refresh_indicator"),
+        containerColor = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.primary
+      )
+    }
+  ) {
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
       // Persistent Search Bar
       OutlinedTextField(
@@ -145,12 +163,22 @@ fun HomeScreen(
           Text("Search gists by filename, content, or description...", fontSize = 13.sp)
         },
         leadingIcon = {
-          Icon(
-            imageVector = Icons.Default.Search,
-            contentDescription = "Search icon",
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-          )
+          IconButton(
+            onClick = {
+              if (searchQuery.isNotBlank()) {
+                onSaveSearchQuery(searchQuery)
+                focusManager.clearFocus()
+              }
+            },
+            modifier = Modifier.testTag("submit_search_button")
+          ) {
+            Icon(
+              imageVector = Icons.Default.Search,
+              contentDescription = "Search icon",
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(20.dp)
+            )
+          }
         },
         trailingIcon = {
           if (searchQuery.isNotEmpty()) {
@@ -267,12 +295,24 @@ fun HomeScreen(
             letterSpacing = 0.5.sp
           )
           Spacer(modifier = Modifier.height(2.dp))
-          Text(
-            text = "Last Synced: ${formatLastSynced(lastSyncTime)}",
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("last_synced_timestamp")
-          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.testTag("last_synced_label")
+          ) {
+            Icon(
+              imageVector = Icons.Default.Sync,
+              contentDescription = "Sync status",
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(13.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+              text = "Last Synced: ${formatLastSynced(lastSyncTime)}",
+              fontSize = 11.sp,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.testTag("last_synced_timestamp")
+            )
+          }
         }
         Row(
           verticalAlignment = Alignment.CenterVertically,
@@ -364,6 +404,10 @@ fun HomeScreen(
           isRefreshing = isRefreshing,
           onRefresh = onRefresh,
           onCreateDraftClick = onCreateDraftClick,
+          onQuickPreview = onQuickPreview,
+          hasMorePages = hasMorePages,
+          isLoadingMore = isLoadingMore,
+          onLoadMore = onLoadMore,
           emptyContent =
             if (filtered.isEmpty() && gists.isNotEmpty()) {
               {
@@ -431,25 +475,8 @@ fun HomeScreen(
         )
       }
     }
-
-    PullRefreshIndicator(
-      refreshing = isRefreshing,
-      state = pullRefreshState,
-      modifier = Modifier.align(Alignment.TopCenter).testTag("pull_refresh_indicator"),
-      backgroundColor = MaterialTheme.colorScheme.surface,
-      contentColor = MaterialTheme.colorScheme.primary
-    )
   }
 }
 
-private fun formatLastSynced(timestamp: Long): String {
-  if (timestamp <= 0L) return "Never"
-  return try {
-    val date = java.util.Date(timestamp)
-    val formatter =
-      java.text.SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", java.util.Locale.getDefault())
-    formatter.format(date)
-  } catch (e: Exception) {
-    "Never"
-  }
-}
+private fun formatLastSynced(timestamp: Long): String =
+  com.example.ui.components.formatLastSynced(timestamp)

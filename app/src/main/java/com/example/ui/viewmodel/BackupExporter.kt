@@ -2,15 +2,13 @@ package com.example.ui.viewmodel
 
 import android.content.Context
 import android.net.Uri
+import com.example.core.util.UtcTimeFormatter
 import com.example.data.local.entity.GistBackupFile
 import com.example.data.local.entity.GistBackupItem
 import com.example.data.local.entity.GistBackupPayload
 import com.example.data.local.entity.GistWithFiles
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,11 +60,7 @@ object BackupExporter {
             )
           }
 
-        val sdf =
-          SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
-            timeZone = java.util.TimeZone.getTimeZone("UTC")
-          }
-        val exportedAt = sdf.format(Date())
+        val exportedAt = UtcTimeFormatter.nowIsoUtc()
 
         val payload =
           GistBackupPayload(backupVersion = 1, exportedAt = exportedAt, gists = backupItems)

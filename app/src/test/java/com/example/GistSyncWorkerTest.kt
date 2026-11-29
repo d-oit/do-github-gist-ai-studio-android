@@ -13,6 +13,7 @@ import com.example.data.sync.GistSyncWorker
 import com.example.data.sync.GistSyncWorkerFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -62,7 +63,8 @@ class GistSyncWorkerTest {
       GistRepository(
         gistDao = database.gistDao(),
         apiService = fakeApiService,
-        configPrefs = configPrefs
+        configPrefs = configPrefs,
+        syncHistoryDao = database.syncHistoryDao()
       )
   }
 
@@ -174,6 +176,10 @@ class GistSyncWorkerTest {
       assertEquals(ListenableWorker.Result.success(), result)
       val unsyncedRemaining = database.gistDao().getUnsynchronizedGists()
       assertTrue(unsyncedRemaining.isEmpty())
+      val entries = database.syncHistoryDao().observeRecentSyncHistory().first()
+      assertTrue("Worker should record sync history event", entries.isNotEmpty())
+      assertEquals("BACKGROUND", entries.first().trigger)
+      assertEquals("SUCCESS", entries.first().status)
     }
 
   @Test
@@ -182,4 +188,117 @@ class GistSyncWorkerTest {
     GistSyncWorker.enqueue(context)
     GistSyncWorker.enqueuePeriodic(context)
   }
+
+  @Test
+  fun test_createSyncConstraints_requiresConnectedNetwork() {
+    val constraints = GistSyncWorker.createSyncConstraints()
+    assertEquals(androidx.work.NetworkType.CONNECTED, constraints.requiredNetworkType)
+  }
+
+  @Test
+  fun test_queueFailedUploadRetry_enqueuesWorkWithConnectedConstraint() {
+    val workManager = androidx.work.WorkManager.getInstance(context)
+    GistSyncWorker.queueFailedUploadRetry(context)
+    val workInfos = workManager.getWorkInfosForUniqueWork(GistSyncWorker.WORK_NAME).get()
+    assertNotNull(workInfos)
+    assertFalse(workInfos.isEmpty())
+  }
+
+  @Test
+  fun test_worker_doWork_retriesOnFailedUpload_whenNetworkError() =
+    runTest(testDispatcher) {
+      val draftGist =
+        com.example.data.local.entity.GistEntity(
+          id = "draft_retry_test_1",
+          description = "Retry Test Draft",
+          htmlUrl = "https://gist.github.com/draft_retry_test_1",
+          url = "https://api.github.com/gists/draft_retry_test_1",
+          createdAt = "2026-01-01T00:00:00Z",
+          updatedAt = "2026-01-01T00:00:00Z",
+          nodeId = "node_retry_1",
+          isPublic = true,
+          isPinned = false,
+          isLocalOnly = true,
+          isDirty = false,
+          ownerLogin = "testUser",
+          ownerId = 12345,
+          ownerAvatarUrl = "https://github.com/testUser.png",
+          tags = listOf("kotlin")
+        )
+      val draftFile =
+        com.example.data.local.entity.GistFileEntity(
+          fileId = "file_retry_test_1",
+          gistId = "draft_retry_test_1",
+          filename = "Retry.kt",
+          type = "text/plain",
+          language = "Kotlin",
+          rawUrl = "https://gist.github.com/raw/retry_1",
+          size = 100L,
+          content = "val x = 1"
+        )
+      database.gistDao().upsertGistWithFiles(draftGist, listOf(draftFile))
+
+      fakeApiService.shouldThrowNetworkError = true
+
+      val factory = GistSyncWorkerFactory(repository)
+      val worker =
+        TestListenableWorkerBuilder<GistSyncWorker>(context).setWorkerFactory(factory).build()
+
+      val result = worker.doWork()
+
+      assertEquals(ListenableWorker.Result.retry(), result)
+      assertTrue(repository.syncStatus.value is SyncStatus.Error)
+      // Draft should still be unsynchronized in database awaiting retry
+      val unsyncedRemaining = database.gistDao().getUnsynchronizedGists()
+      assertEquals(1, unsyncedRemaining.size)
+    }
+
+  @Test
+  fun test_worker_doWork_succeedsWhenNetworkRestoredAfterFailure() =
+    runTest(testDispatcher) {
+      val draftGist =
+        com.example.data.local.entity.GistEntity(
+          id = "draft_restore_test_2",
+          description = "Restored Test Draft",
+          htmlUrl = "https://gist.github.com/draft_restore_test_2",
+          url = "https://api.github.com/gists/draft_restore_test_2",
+          createdAt = "2026-01-01T00:00:00Z",
+          updatedAt = "2026-01-01T00:00:00Z",
+          nodeId = "node_restore_2",
+          isPublic = true,
+          isPinned = false,
+          isLocalOnly = true,
+          isDirty = false,
+          ownerLogin = "testUser",
+          ownerId = 12345,
+          ownerAvatarUrl = "https://github.com/testUser.png",
+          tags = listOf("kotlin")
+        )
+      val draftFile =
+        com.example.data.local.entity.GistFileEntity(
+          fileId = "file_restore_test_2",
+          gistId = "draft_restore_test_2",
+          filename = "Restore.kt",
+          type = "text/plain",
+          language = "Kotlin",
+          rawUrl = "https://gist.github.com/raw/restore_2",
+          size = 100L,
+          content = "val restored = true"
+        )
+      database.gistDao().upsertGistWithFiles(draftGist, listOf(draftFile))
+
+      // Simulate network restored (shouldThrowNetworkError = false)
+      fakeApiService.shouldThrowNetworkError = false
+
+      val factory = GistSyncWorkerFactory(repository)
+      val worker =
+        TestListenableWorkerBuilder<GistSyncWorker>(context).setWorkerFactory(factory).build()
+
+      val result = worker.doWork()
+
+      assertEquals(ListenableWorker.Result.success(), result)
+      assertTrue(repository.syncStatus.value is SyncStatus.Success)
+      val unsyncedRemaining = database.gistDao().getUnsynchronizedGists()
+      assertTrue(unsyncedRemaining.isEmpty())
+    }
 }

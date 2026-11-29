@@ -10,8 +10,15 @@ import com.example.data.remote.model.GistOwnerResponse
 import com.example.data.remote.model.GistResponse
 import com.example.data.repository.GistRepository
 import com.example.ui.viewmodel.GistViewModel
+import com.example.ui.viewmodel.clearConfig
 import com.example.ui.viewmodel.exportBackup
 import com.example.ui.viewmodel.forkGist
+import com.example.ui.viewmodel.saveConfig
+import com.example.ui.viewmodel.syncAll
+import com.example.ui.viewmodel.updateOwnerAvatar
+import com.example.ui.viewmodel.updateOwnerLogin
+import com.example.ui.viewmodel.updateToken
+import com.example.ui.viewmodel.validateAndFetchProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -64,7 +71,8 @@ class GistAppE2ETest {
       GistRepository(
         gistDao = database.gistDao(),
         apiService = fakeApiService,
-        configPrefs = configPrefs
+        configPrefs = configPrefs,
+        searchHistoryDao = database.searchHistoryDao()
       )
 
     viewModel =

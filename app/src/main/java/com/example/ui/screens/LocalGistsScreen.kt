@@ -16,16 +16,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
-import androidx.compose.material.pullrefresh.pullRefresh
-import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -35,6 +31,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +63,7 @@ enum class SyncFilterCategory {
  * Screen that lists all local gists stored in Room database, showing their title, snippet preview,
  * and sync status icon indicator.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocalGistsScreen(
   gists: List<GistWithFiles>,
@@ -82,11 +81,6 @@ fun LocalGistsScreen(
 ) {
   var selectedFilter by remember { mutableStateOf(SyncFilterCategory.ALL) }
   var selectedTag by remember { mutableStateOf<String?>(null) }
-
-  val pullRefreshState =
-    if (onRefresh != null) {
-      rememberPullRefreshState(refreshing = isRefreshing, onRefresh = onRefresh)
-    } else null
 
   val allAvailableTags =
     remember(gists) {
@@ -129,12 +123,7 @@ fun LocalGistsScreen(
         )
     }
 
-  Box(
-    modifier =
-      modifier
-        .fillMaxSize()
-        .then(if (pullRefreshState != null) Modifier.pullRefresh(pullRefreshState) else Modifier)
-  ) {
+  val localContent: @Composable () -> Unit = {
     Column(
       modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("local_gists_screen")
     ) {
@@ -365,16 +354,29 @@ fun LocalGistsScreen(
         }
       }
     }
+  }
 
-    if (pullRefreshState != null) {
-      PullRefreshIndicator(
-        refreshing = isRefreshing,
-        state = pullRefreshState,
-        modifier =
-          Modifier.align(Alignment.TopCenter).testTag("local_gists_pull_refresh_indicator"),
-        backgroundColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.primary
-      )
+  if (onRefresh != null) {
+    val pullRefreshState = rememberPullToRefreshState()
+    PullToRefreshBox(
+      isRefreshing = isRefreshing,
+      onRefresh = onRefresh,
+      state = pullRefreshState,
+      modifier = modifier.fillMaxSize(),
+      indicator = {
+        PullToRefreshDefaults.Indicator(
+          state = pullRefreshState,
+          isRefreshing = isRefreshing,
+          modifier =
+            Modifier.align(Alignment.TopCenter).testTag("local_gists_pull_refresh_indicator"),
+          containerColor = MaterialTheme.colorScheme.surface,
+          color = MaterialTheme.colorScheme.primary
+        )
+      }
+    ) {
+      localContent()
     }
+  } else {
+    Box(modifier = modifier.fillMaxSize()) { localContent() }
   }
 }

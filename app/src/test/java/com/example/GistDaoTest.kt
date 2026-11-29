@@ -227,4 +227,35 @@ class GistDaoTest {
     assertEquals(1, descResults.size)
     assertEquals("gist-1", descResults[0].gist.id)
   }
+
+  @Test
+  fun softDeletedGistsAreExcludedFromByIdQueries() = runBlocking {
+    val dao = db.gistDao()
+    val deletedGist =
+      GistEntity(
+        id = "deleted-id",
+        description = "Soft Deleted",
+        isPublic = true,
+        createdAt = "2026-08-03T10:00:00Z",
+        updatedAt = "2026-08-03T10:00:00Z",
+        ownerLogin = "test-user",
+        ownerAvatarUrl = "",
+        htmlUrl = "",
+        url = "",
+        nodeId = "node-del",
+        isPinned = false,
+        isLocalOnly = false,
+        isDirty = false,
+        isDeleted = true,
+        isStarred = false,
+        isStarredDirty = false,
+        tags = emptyList(),
+        ownerId = 1
+      )
+    dao.insertGist(deletedGist)
+
+    assertEquals(null, dao.getGistById("deleted-id"))
+    assertEquals(null, dao.observeGistById("deleted-id").first())
+    assertNotNull(dao.getGistByIdIncludingDeleted("deleted-id"))
+  }
 }

@@ -46,9 +46,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.ActivePurple
-import com.example.ui.theme.ActivePurpleContainer
-import com.example.ui.theme.DarkPurpleText
 
 /** Unified sealed interface representing data fetching state. */
 sealed interface DataLoadingState<out T> {
@@ -91,8 +88,8 @@ fun LoadingFeedbackBar(
     modifier = modifier
   ) {
     Surface(
-      color = ActivePurpleContainer,
-      contentColor = DarkPurpleText,
+      color = MaterialTheme.colorScheme.primaryContainer,
+      contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
       tonalElevation = 6.dp,
       shadowElevation = 4.dp,
       modifier = Modifier.fillMaxWidth().testTag("loading_feedback_bar")
@@ -107,14 +104,14 @@ fun LoadingFeedbackBar(
             CircularProgressIndicator(
               modifier = Modifier.size(16.dp).testTag("loading_feedback_bar_spinner"),
               strokeWidth = 2.dp,
-              color = ActivePurple
+              color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
               text = message,
               fontSize = 12.sp,
               fontWeight = FontWeight.SemiBold,
-              color = DarkPurpleText,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
               modifier = Modifier.testTag("loading_feedback_bar_message")
@@ -129,7 +126,7 @@ fun LoadingFeedbackBar(
               Icon(
                 imageVector = Icons.Default.Close,
                 contentDescription = "Dismiss loading feedback",
-                tint = DarkPurpleText,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(16.dp)
               )
             }
@@ -137,8 +134,8 @@ fun LoadingFeedbackBar(
         }
         LinearProgressIndicator(
           modifier = Modifier.fillMaxWidth().height(2.dp),
-          color = ActivePurple,
-          trackColor = ActivePurpleContainer
+          color = MaterialTheme.colorScheme.primary,
+          trackColor = MaterialTheme.colorScheme.primaryContainer
         )
       }
     }
@@ -184,7 +181,7 @@ fun LoadingFeedbackOverlay(
             modifier =
               Modifier.size(64.dp)
                 .background(
-                  color = ActivePurpleContainer.copy(alpha = 0.5f),
+                  color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                   shape = RoundedCornerShape(32.dp)
                 ),
             contentAlignment = Alignment.Center
@@ -193,14 +190,14 @@ fun LoadingFeedbackOverlay(
               CircularProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.size(40.dp).testTag("loading_feedback_overlay_progress"),
-                color = ActivePurple,
-                trackColor = ActivePurpleContainer
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.primaryContainer
               )
             } else {
               CircularProgressIndicator(
                 modifier = Modifier.size(40.dp).testTag("loading_feedback_overlay_spinner"),
                 strokeWidth = 3.dp,
-                color = ActivePurple
+                color = MaterialTheme.colorScheme.primary
               )
             }
           }
@@ -296,7 +293,7 @@ fun SkeletonLoadingItem(modifier: Modifier = Modifier) {
             Modifier.width(60.dp)
               .height(20.dp)
               .clip(RoundedCornerShape(6.dp))
-              .background(ActivePurpleContainer.copy(alpha = 0.4f))
+              .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
         )
         Box(
           modifier =
@@ -376,7 +373,7 @@ private fun DefaultEmptyStateView(
       modifier =
         Modifier.size(72.dp)
           .background(
-            color = ActivePurpleContainer.copy(alpha = 0.4f),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
             shape = RoundedCornerShape(36.dp)
           ),
       contentAlignment = Alignment.Center
@@ -384,7 +381,7 @@ private fun DefaultEmptyStateView(
       Icon(
         imageVector = Icons.Default.CloudSync,
         contentDescription = "Empty Data",
-        tint = ActivePurple,
+        tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier.size(36.dp)
       )
     }
@@ -408,7 +405,11 @@ private fun DefaultEmptyStateView(
       Spacer(modifier = Modifier.height(20.dp))
       Button(
         onClick = emptyState.onAction,
-        colors = ButtonDefaults.buttonColors(containerColor = ActivePurple),
+        colors =
+          ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+          ),
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.testTag("loading_feedback_empty_action_btn")
       ) {

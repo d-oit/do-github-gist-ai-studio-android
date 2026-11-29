@@ -41,4 +41,111 @@
     <string name="comments_submit_button">Comment</string>
     <string name="comments_posting">Posting comment...</string>
     <string name="comments_delete_desc">Delete comment</string>
+
+    <!-- Conflict Resolution Dialog -->
+    <string name="conflict_dialog_title">Resolve Synchronization Conflict</string>
+    <string name="conflict_dialog_desc">Remote changes conflict with your local offline modifications. Choose how you would like to resolve this conflict.</string>
+    <string name="conflict_view_unified">Unified Diff</string>
+    <string name="conflict_view_split">Split Diff</string>
+    <string name="conflict_keep_local">Keep Local Edits</string>
+    <string name="conflict_accept_remote">Accept Remote Changes</string>
+    <string name="conflict_save_copy">Save Local as Copy</string>
+    <string name="conflict_dismiss">Dismiss</string>
+
+    <!-- Delete Confirmation Dialog -->
+    <string name="delete_dialog_title">Delete Gist</string>
+    <string name="delete_dialog_message">Are you sure you want to delete this Gist? This action cannot be undone.</string>
+    <string name="delete_dialog_confirm">Delete</string>
+    <string name="delete_dialog_cancel">Cancel</string>
+
+    <!-- Direct Import Dialog -->
+    <string name="import_gist_dialog_title">Import Gist</string>
+    <string name="import_gist_dialog_desc">Enter a GitHub Gist ID or URL to import and view locally.</string>
+    <string name="import_gist_input_label">Gist ID or URL</string>
+    <string name="import_gist_input_placeholder">e.g. 6cad326836d38bd3a7ae or URL</string>
+    <string name="import_gist_paste_btn">Paste from Clipboard</string>
+    <string name="import_gist_invalid_id">Invalid Gist ID or URL format</string>
+    <string name="import_gist_cancel_btn">Cancel</string>
+    <string name="import_gist_submit_btn">Import</string>
+
+    <!-- Gist Bulk Action Components -->
+    <string name="bulk_deselect_all">Deselect All</string>
+    <string name="bulk_select_all">Select All</string>
+    <string name="bulk_selected_count">%d selected</string>
+    <string name="bulk_action_pin">Pin / Unpin</string>
+    <string name="bulk_action_star">Star / Unstar</string>
+    <string name="bulk_action_tag">Add Tag</string>
+    <string name="bulk_action_export">Export Selected</string>
+    <string name="bulk_action_delete">Delete Selected</string>
+    <string name="bulk_exit">Exit Selection Mode</string>
+    <string name="bulk_tag_dialog_title">Add Tag to Selected</string>
+    <string name="bulk_tag_dialog_desc">Enter tag name to apply to all selected Gists:</string>
+    <string name="bulk_tag_placeholder">Tag name...</string>
+    <string name="bulk_tag_confirm">Apply Tag</string>
+    <string name="bulk_delete_dialog_title">Delete Selected Gists</string>
+    <string name="bulk_delete_dialog_message">Are you sure you want to delete the selected Gists?</string>
+
+    <!-- Adaptive Layout Navigation & Placeholder -->
+    <string name="nav_home">Home</string>
+    <string name="nav_vault">Vault</string>
+    <string name="nav_sync">Sync</string>
+    <string name="nav_config">Settings</string>
+    <string name="adaptive_no_gist_selected">No Gist Selected</string>
+    <string name="adaptive_no_gist_desc">Select a Gist snippet from the left pane to view files, code diffs, revisions, and discussion comments.</string>
+
+    <!-- Share & Export Bottom Sheet -->
+    <string name="share_dialog_title">Share &amp; Export Gist</string>
+    <string name="share_close">Close</string>
+    <string name="share_text_title">Share as Text</string>
+    <string name="share_text_desc">Share content and link via messaging or email</string>
+    <string name="share_zip_title">Export as ZIP</string>
+    <string name="share_zip_desc">Save all Gist files packed in a ZIP archive</string>
+    <string name="share_copy_link">Copy Gist URL</string>
+
+    <!-- Sync History View -->
+    <string name="sync_history_title">Sync History</string>
+    <string name="sync_history_subtitle">Audit log of all background and manual synchronizations</string>
+    <string name="sync_history_clear_button">Clear History</string>
+    <string name="sync_history_filter_all">All</string>
+    <string name="sync_history_filter_success">Success</string>
+    <string name="sync_history_filter_failed">Failed</string>
+    <string name="sync_history_empty_title">No Sync History</string>
+    <string name="sync_history_empty_desc">Sync history events will appear here as synchronizations occur.</string>
+    <string name="sync_history_status_success">SUCCESS</string>
+    <string name="sync_history_status_failure">FAILED</string>
+    <string name="sync_history_delete_item_desc">Delete history item</string>
+    <string name="sync_history_cached_label">Cached:</string>
+    <string name="sync_history_synced_label">Synced:</string>
+    <string name="sync_history_failed_label">Failed:</string>
+    <string name="sync_history_trigger_label">Trigger:</string>
+
+    <!-- PAT Visibility Toggle -->
+    <string name="config_token_show_desc">Show token</string>
+    <string name="config_token_hide_desc">Hide token</string>
+
+    <!-- Inline Comment Editing -->
+    <string name="comments_edit_desc">Edit comment</string>
+    <string name="comments_save_edit">Save</string>
+    <string name="comments_cancel_edit">Cancel</string>
+    <string name="comments_edit_placeholder">Update your comment...</string>
+
+    <!-- Explorer Modes & Import -->
+    <string name="explorer_mode_mine">My Gists</string>
+    <string name="explorer_mode_public">Public Feed</string>
+    <string name="explorer_mode_user">By User</string>
+    <string name="explorer_username_label">GitHub Username</string>
+    <string name="explorer_username_placeholder">e.g. octocat</string>
+    <string name="explorer_fetch_user_button">Fetch</string>
+    <string name="explorer_import_button">Import</string>
+
+    <!-- Pagination -->
+    <string name="load_more_gists">Load More from GitHub</string>
+    <string name="loading_more_gists">Loading more Gists...</string>
+
+    <!-- Draft Snippet Templates -->
+    <string name="draft_templates_label">Quick Starter Templates</string>
+
+    <!-- Firebase AI Logic Assistant -->
+    <string name="ai_assistant_desc">Powered by Gemini via Firebase AI Logic with automatic on-device heuristic fallback when offline.</string>
+    <string name="ai_assistant_analyzing">Analyzing snippet with Gist AI...</string>
 </resources>

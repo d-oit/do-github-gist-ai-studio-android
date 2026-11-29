@@ -22,5 +22,7 @@ data class GistEntity(
   val tags: List<String> = emptyList(),
   val ownerLogin: String,
   val ownerId: Int,
-  val ownerAvatarUrl: String
+  val ownerAvatarUrl: String,
+  val lastSyncedUpdatedAt: String = "",
+  val syncedFilenames: List<String> = emptyList()
 )

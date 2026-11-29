@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.repository.deleteGistComment
 import com.example.data.repository.fetchGistComments
 import com.example.data.repository.postGistComment
+import com.example.data.repository.updateGistComment
 import kotlinx.coroutines.launch
 
 fun GistViewModel.loadComments(gistId: String) {
@@ -30,6 +31,30 @@ fun GistViewModel.postComment(gistId: String, body: String, onComplete: () -> Un
         onComplete()
       }
       .onFailure { error -> _commentsError.value = error.message ?: "Failed to post comment" }
+    _isPostingComment.value = false
+  }
+}
+
+fun GistViewModel.updateComment(
+  gistId: String,
+  commentId: Long,
+  body: String,
+  onComplete: () -> Unit = {}
+) {
+  if (body.isBlank()) return
+  viewModelScope.launch {
+    _isPostingComment.value = true
+    _commentsError.value = null
+    val result = repository.updateGistComment(gistId, commentId, body)
+    result
+      .onSuccess { updated ->
+        _commentsList.value =
+          _commentsList.value.map { existing ->
+            if (existing.id == commentId) updated else existing
+          }
+        onComplete()
+      }
+      .onFailure { error -> _commentsError.value = error.message ?: "Failed to update comment" }
     _isPostingComment.value = false
   }
 }

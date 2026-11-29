@@ -17,6 +17,9 @@ class DoGistHubApp : Application(), Configuration.Provider {
     get() =
       Configuration.Builder()
         .setWorkerFactory(com.example.data.sync.GistSyncWorkerFactory(repository))
+        .setMinimumLoggingLevel(
+          if (com.example.BuildConfig.DEBUG) android.util.Log.DEBUG else android.util.Log.ERROR
+        )
         .build()
 
   lateinit var configPrefs: ConfigPrefs
@@ -32,6 +35,12 @@ class DoGistHubApp : Application(), Configuration.Provider {
     private set
 
   lateinit var networkConnectivityMonitor: com.example.core.network.NetworkConnectivityMonitor
+    private set
+
+  lateinit var etagCacheStore: com.example.data.remote.cache.EtagCacheStore
+    private set
+
+  lateinit var httpCache: okhttp3.Cache
     private set
 
   override fun onCreate() {
@@ -72,7 +81,9 @@ class DoGistHubApp : Application(), Configuration.Provider {
 
     val moshi = NetworkModule.provideMoshi()
     val authInterceptor = com.example.data.remote.interceptor.GitHubAuthInterceptor(configPrefs)
-    val okHttp = NetworkModule.provideOkHttpClient(authInterceptor, this)
+    etagCacheStore = NetworkModule.provideEtagCacheStore(this)
+    httpCache = NetworkModule.provideHttpCache(this)
+    val okHttp = NetworkModule.provideOkHttpClient(authInterceptor, this, etagCacheStore, httpCache)
     val retrofit = NetworkModule.provideRetrofit(okHttp, moshi)
     val apiService = NetworkModule.provideGitHubApiService(retrofit)
 
@@ -83,15 +94,15 @@ class DoGistHubApp : Application(), Configuration.Provider {
         apiService = apiService,
         configPrefs = configPrefs,
         searchHistoryDao = database.searchHistoryDao(),
-        contentEncryptor = contentEncryptor
+        contentEncryptor = contentEncryptor,
+        syncHistoryDao = database.syncHistoryDao(),
+        etagCacheStore = etagCacheStore,
+        httpCache = httpCache
       )
 
     // Initialize custom WorkManager configuration with GistSyncWorkerFactory
     try {
-      val syncWorkerFactory = com.example.data.sync.GistSyncWorkerFactory(repository)
-      val workConfig =
-        androidx.work.Configuration.Builder().setWorkerFactory(syncWorkerFactory).build()
-      androidx.work.WorkManager.initialize(this, workConfig)
+      androidx.work.WorkManager.initialize(this, workManagerConfiguration)
     } catch (e: IllegalStateException) {
       // WorkManager is already initialized (e.g. in Robolectric unit tests)
     }
@@ -106,7 +117,10 @@ class DoGistHubApp : Application(), Configuration.Provider {
       try {
         repository.unsynchronizedGists.collect { unsynced ->
           if (unsynced.isNotEmpty() && !configPrefs.isOfflineOnly()) {
-            com.example.data.sync.GistSyncWorker.enqueue(this@DoGistHubApp)
+            com.example.data.sync.GistSyncWorker.enqueue(
+              this@DoGistHubApp,
+              androidx.work.ExistingWorkPolicy.KEEP
+            )
           }
         }
       } catch (e: Exception) {
