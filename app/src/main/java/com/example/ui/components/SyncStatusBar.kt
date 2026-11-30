@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.repository.SyncStatus
@@ -151,7 +152,11 @@ fun SyncStatusBar(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween
   ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Start) {
+    Row(
+      modifier = Modifier.weight(1f).padding(end = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.Start
+    ) {
       Icon(
         imageVector = Icons.Default.Sync,
         contentDescription = "Last Synced Icon",
@@ -164,6 +169,9 @@ fun SyncStatusBar(
         fontSize = 11.sp,
         fontWeight = FontWeight.Medium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier.testTag("last_synced_text")
       )
     }
@@ -194,7 +202,14 @@ fun SyncStatusBar(
           )
           Spacer(modifier = Modifier.width(4.dp))
         }
-        Text(text = statusText, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = statusFg)
+        Text(
+          text = statusText,
+          fontSize = 10.sp,
+          fontWeight = FontWeight.Bold,
+          color = statusFg,
+          maxLines = 1,
+          softWrap = false
+        )
       }
     }
   }

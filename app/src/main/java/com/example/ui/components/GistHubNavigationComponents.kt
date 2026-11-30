@@ -77,6 +77,7 @@ fun GistHubTopAppBar(
       horizontalArrangement = Arrangement.SpaceBetween
     ) {
       Row(
+        modifier = Modifier.weight(1f).padding(end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
       ) {
@@ -102,32 +103,28 @@ fun GistHubTopAppBar(
           )
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
           Text(
             text = "do-gist-hub",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
-            letterSpacing = (-0.5).sp
+            letterSpacing = (-0.5).sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("top_bar_title")
           )
           Text(
             text = "offline-first sync",
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
           )
         }
       }
 
       Row(verticalAlignment = Alignment.CenterVertically) {
-        if (onAuthStatusClick != null) {
-          AuthStatusIndicatorChip(
-            token = token,
-            ownerLogin = ownerLogin,
-            onClick = onAuthStatusClick,
-            modifier = Modifier.padding(end = 4.dp)
-          )
-        }
-
         // Global Offline-Only Mode Toggle
         IconButton(
           onClick = { onToggleOfflineOnly?.invoke() },
@@ -178,14 +175,25 @@ fun GistHubTopAppBar(
       }
     }
 
-    Spacer(modifier = Modifier.height(6.dp))
+    Spacer(modifier = Modifier.height(if (onAuthStatusClick != null) 2.dp else 6.dp))
 
-    // Last Synced Status Bar
-    SyncStatusBar(
-      lastSyncTime = lastSyncTime,
-      syncStatus = syncStatus,
-      isOfflineOnly = isOfflineOnly
-    )
+    // Account Badge & Last Synced Status Row
+    Row(
+      modifier = Modifier.fillMaxWidth().testTag("top_bar_status_row"),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+      if (onAuthStatusClick != null) {
+        AuthStatusIndicatorChip(token = token, ownerLogin = ownerLogin, onClick = onAuthStatusClick)
+      }
+
+      SyncStatusBar(
+        lastSyncTime = lastSyncTime,
+        syncStatus = syncStatus,
+        isOfflineOnly = isOfflineOnly,
+        modifier = Modifier.weight(1f)
+      )
+    }
 
     AnimatedVisibility(visible = isOfflineOnly) {
       Surface(

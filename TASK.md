@@ -1193,3 +1193,18 @@ and upload SARIF to GitHub Security.
   - `./harness.sh format`
   - `./harness.sh check`
   - `compile_applet`
+
+## Task: Top App Bar User Badge Overlap Fix & Compact Header Polish (COMPLETED)
+- **Goal**: Resolve the user auth badge overlapping `"do-gist-hub"` in `GistHubTopAppBar` and the crowded/clipped `"Recently Updated"` sort button in `HomeScreen` on compact phone widths.
+- **Status**: Completed
+- **Changes**:
+  - **Top App Bar Layout (`GistHubNavigationComponents.kt`)**: Weighted the left brand row (`Modifier.weight(1f)`) with single-line ellipsis truncation, kept the top row dedicated to brand + action buttons, and moved `AuthStatusIndicatorChip` into the status row alongside `SyncStatusBar` (`Modifier.weight(1f)`) with `8.dp` spacing so the badge never collides with the title or icons.
+  - **Auth Status Chip (`AuthStatusDialog.kt`)**: Added an accessible `48.dp x 48.dp` minimum touch target container around the pill surface, capped max chip width (`140.dp`), and enforced single-line `TextOverflow.Ellipsis` for long usernames.
+  - **Sync Status Bar (`SyncStatusBar.kt`)**: Added `Modifier.weight(1f)` and single-line ellipsis on the `"Last Synced"` text row so it never collides with the status pill at compact widths.
+  - **Home Screen Header (`HomeScreen.kt`)**: Split the `"Local Cache & Sync Status"` / `[N Items]` / `"Last Synced"` / `sort_menu_button` row into two clean, balanced rows and replaced the tight `.height(32.dp)` on `sort_menu_button` with `heightIn(min = 36.dp)` and single-line non-wrapping text so `"Recently Updated"` never clips vertically.
+  - **UI Tests (`AuthStatusDialogTest.kt`)**: Added compact-width (`360.dp`) Robolectric Compose bounding-box tests asserting zero overlap between `top_bar_title`, `auth_status_chip`, `offline_only_toggle`, and `sync_status_bar` for both short and long usernames.
+- **Verification Commands**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `compile_applet`
+

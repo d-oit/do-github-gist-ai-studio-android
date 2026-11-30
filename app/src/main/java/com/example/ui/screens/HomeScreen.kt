@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,6 +56,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entity.GistWithFiles
@@ -281,43 +283,25 @@ fun HomeScreen(
         }
       }
 
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+      Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
       ) {
-        Column {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically
+        ) {
           Text(
             text = "Local Cache & Sync Status",
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
-            letterSpacing = 0.5.sp
+            letterSpacing = 0.5.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(end = 8.dp)
           )
-          Spacer(modifier = Modifier.height(2.dp))
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.testTag("last_synced_label")
-          ) {
-            Icon(
-              imageVector = Icons.Default.Sync,
-              contentDescription = "Sync status",
-              tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(13.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-              text = "Last Synced: ${formatLastSynced(lastSyncTime)}",
-              fontSize = 11.sp,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.testTag("last_synced_timestamp")
-            )
-          }
-        }
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
           Box(
             modifier =
               Modifier.background(
@@ -330,7 +314,36 @@ fun HomeScreen(
               text = "${filtered.size} Items",
               fontSize = 11.sp,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onPrimaryContainer
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
+              maxLines = 1,
+              softWrap = false
+            )
+          }
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f).padding(end = 8.dp).testTag("last_synced_label")
+          ) {
+            Icon(
+              imageVector = Icons.Default.Sync,
+              contentDescription = "Sync status",
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(13.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+              text = "Last Synced: ${formatLastSynced(lastSyncTime)}",
+              fontSize = 11.sp,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.testTag("last_synced_timestamp")
             )
           }
 
@@ -345,8 +358,8 @@ fun HomeScreen(
                   1.dp,
                   MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 ),
-              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-              modifier = Modifier.height(32.dp).testTag("sort_menu_button")
+              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+              modifier = Modifier.heightIn(min = 36.dp).testTag("sort_menu_button")
             ) {
               Icon(
                 imageVector = Icons.AutoMirrored.Filled.Sort,
@@ -354,7 +367,14 @@ fun HomeScreen(
                 modifier = Modifier.size(14.dp)
               )
               Spacer(modifier = Modifier.width(4.dp))
-              Text(text = sortOption.label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+              Text(
+                text = sortOption.label,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+              )
             }
 
             DropdownMenu(

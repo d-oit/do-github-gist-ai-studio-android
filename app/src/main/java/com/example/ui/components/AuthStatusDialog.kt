@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,9 +51,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.viewmodel.TokenVerificationState
+
+private const val AUTH_CHIP_MIN_TOUCH_TARGET_DP = 48
+private const val AUTH_CHIP_MAX_WIDTH_DP = 140
+private const val AUTH_CHIP_CORNER_RADIUS_DP = 16
+private const val AUTH_CHIP_HORIZONTAL_PADDING_DP = 10
+private const val AUTH_CHIP_VERTICAL_PADDING_DP = 5
+private const val AUTH_CHIP_ITEM_SPACING_DP = 6
+private const val AUTH_CHIP_DOT_SIZE_DP = 8
+private const val AUTH_CHIP_ICON_SIZE_DP = 14
+private const val AUTH_CHIP_BG_ALPHA = 0.12f
+private const val AUTH_CHIP_BORDER_ALPHA = 0.4f
 
 /** Clickable status badge/chip displaying PAT authentication state. */
 @Composable
@@ -72,29 +86,57 @@ fun AuthStatusIndicatorChip(
       "No PAT"
     }
 
-  Surface(
+  Box(
     modifier =
       modifier
-        .clip(RoundedCornerShape(16.dp))
+        .defaultMinSize(
+          minWidth = AUTH_CHIP_MIN_TOUCH_TARGET_DP.dp,
+          minHeight = AUTH_CHIP_MIN_TOUCH_TARGET_DP.dp
+        )
+        .widthIn(max = AUTH_CHIP_MAX_WIDTH_DP.dp)
+        .clip(RoundedCornerShape(AUTH_CHIP_CORNER_RADIUS_DP.dp))
         .clickable(onClick = onClick)
         .testTag("auth_status_chip"),
-    shape = RoundedCornerShape(16.dp),
-    color = statusColor.copy(alpha = 0.12f),
-    border = androidx.compose.foundation.BorderStroke(1.dp, statusColor.copy(alpha = 0.4f))
+    contentAlignment = Alignment.Center
   ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp)
+    Surface(
+      shape = RoundedCornerShape(AUTH_CHIP_CORNER_RADIUS_DP.dp),
+      color = statusColor.copy(alpha = AUTH_CHIP_BG_ALPHA),
+      border =
+        androidx.compose.foundation.BorderStroke(
+          1.dp,
+          statusColor.copy(alpha = AUTH_CHIP_BORDER_ALPHA)
+        )
     ) {
-      Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(statusColor))
-      Icon(
-        imageVector = if (isAuthenticated) Icons.Default.Key else Icons.Default.KeyOff,
-        contentDescription = "Auth Status",
-        tint = statusColor,
-        modifier = Modifier.size(14.dp)
-      )
-      Text(text = labelText, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = statusColor)
+      Row(
+        modifier =
+          Modifier.padding(
+            horizontal = AUTH_CHIP_HORIZONTAL_PADDING_DP.dp,
+            vertical = AUTH_CHIP_VERTICAL_PADDING_DP.dp
+          ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AUTH_CHIP_ITEM_SPACING_DP.dp)
+      ) {
+        Box(
+          modifier =
+            Modifier.size(AUTH_CHIP_DOT_SIZE_DP.dp).clip(CircleShape).background(statusColor)
+        )
+        Icon(
+          imageVector = if (isAuthenticated) Icons.Default.Key else Icons.Default.KeyOff,
+          contentDescription = "Auth Status",
+          tint = statusColor,
+          modifier = Modifier.size(AUTH_CHIP_ICON_SIZE_DP.dp)
+        )
+        Text(
+          text = labelText,
+          fontSize = 11.sp,
+          fontWeight = FontWeight.Bold,
+          color = statusColor,
+          maxLines = 1,
+          softWrap = false,
+          overflow = TextOverflow.Ellipsis
+        )
+      }
     }
   }
 }
