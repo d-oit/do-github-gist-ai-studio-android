@@ -36,7 +36,7 @@ data class DraftEditorOverlayState(
   val isPublic: Boolean,
   val isPinned: Boolean,
   val tags: List<String>,
-  val sessionNonce: Long = 0L
+  val sessionNonce: Long = 0L,
 )
 
 @Composable
@@ -63,7 +63,7 @@ fun GistHubModalOverlays(
   onDismissDirectImport: () -> Unit,
   activeConflict: ConflictGistData?,
   isResolvingConflict: Boolean,
-  isForking: String?
+  isForking: String?,
 ) {
   if (editorState.show) {
     key(editorState.editingGistId, editorState.sessionNonce) {
@@ -90,7 +90,7 @@ fun GistHubModalOverlays(
             filesList,
             isPub,
             isPin,
-            tagList
+            tagList,
           )
         },
         onLoadAutoSave = { viewModel.getAutoSavedDraft(editorState.editingGistId) },
@@ -103,7 +103,7 @@ fun GistHubModalOverlays(
               files = filesList,
               isPublic = isPublic,
               isPinned = isPinned,
-              tags = tags
+              tags = tags,
             )
           } else {
             viewModel.updateGist(
@@ -112,11 +112,11 @@ fun GistHubModalOverlays(
               files = filesList,
               isPublic = isPublic,
               isPinned = isPinned,
-              tags = tags
+              tags = tags,
             )
           }
           onDismissEditor()
-        }
+        },
       )
     }
   }
@@ -126,7 +126,7 @@ fun GistHubModalOverlays(
       show = true,
       item = previewGist,
       viewModel = viewModel,
-      onDismiss = onDismissPreview
+      onDismiss = onDismissPreview,
     )
   }
 
@@ -134,7 +134,7 @@ fun GistHubModalOverlays(
     DirectImportDialog(
       isImporting = isDirectImporting,
       onDismiss = onDismissDirectImport,
-      onImport = onDirectImport
+      onImport = onDirectImport,
     )
   }
 
@@ -143,7 +143,7 @@ fun GistHubModalOverlays(
       conflict = activeConflict,
       isResolving = isResolvingConflict,
       onResolve = { strategy: ConflictResolutionStrategy -> viewModel.resolveConflict(strategy) },
-      onDismiss = { viewModel.dismissConflict() }
+      onDismiss = { viewModel.dismissConflict() },
     )
   }
 
@@ -155,7 +155,7 @@ fun GistHubModalOverlays(
           text = "Delete Gist",
           fontWeight = FontWeight.Bold,
           fontSize = 18.sp,
-          color = MaterialTheme.colorScheme.onSurface
+          color = MaterialTheme.colorScheme.onSurface,
         )
       },
       text = {
@@ -163,36 +163,36 @@ fun GistHubModalOverlays(
           text =
             "Are you sure you want to delete this Gist? This action cannot be undone and will permanently remove it.",
           fontSize = 14.sp,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       },
       confirmButton = {
         TextButton(
           onClick = { onConfirmDelete(gistIdToDelete) },
-          modifier = Modifier.testTag("delete_confirm_confirm")
+          modifier = Modifier.testTag("delete_confirm_confirm"),
         ) {
           Text(
             text = "Delete",
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.error
+            color = MaterialTheme.colorScheme.error,
           )
         }
       },
       dismissButton = {
         TextButton(
           onClick = onDismissDelete,
-          modifier = Modifier.testTag("delete_confirm_cancel")
+          modifier = Modifier.testTag("delete_confirm_cancel"),
         ) {
           Text(
             text = "Cancel",
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       },
       containerColor = MaterialTheme.colorScheme.surface,
       shape = RoundedCornerShape(28.dp),
-      modifier = Modifier.testTag("delete_confirm_dialog")
+      modifier = Modifier.testTag("delete_confirm_dialog"),
     )
   }
 
@@ -206,19 +206,19 @@ fun GistHubModalOverlays(
       onUpdateToken = { viewModel.updateToken(it) },
       onVerifyToken = { viewModel.validateAndFetchProfile() },
       onClearToken = { viewModel.clearConfig() },
-      onDismiss = onDismissAuthDialog
+      onDismiss = onDismissAuthDialog,
     )
   }
 
   LoadingFeedbackOverlay(
     isLoading = isFetchingProfile,
     title = "Verifying Token",
-    message = "Retrieving user profile and authorization scopes from GitHub..."
+    message = "Retrieving user profile and authorization scopes from GitHub...",
   )
 
   LoadingFeedbackOverlay(
     isLoading = isForking != null,
     title = "Forking Gist",
-    message = "Duplicating Gist to your account and saving local copy..."
+    message = "Duplicating Gist to your account and saving local copy...",
   )
 }

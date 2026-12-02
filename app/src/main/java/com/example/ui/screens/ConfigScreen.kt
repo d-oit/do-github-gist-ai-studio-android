@@ -52,8 +52,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.ui.components.ConfigBackgroundSyncCard
 import com.example.ui.components.ConfigBackupCard
 import com.example.ui.components.ConfigConnectionStatusCard
+import com.example.ui.components.ConfigPaginationCard
 import com.example.ui.components.ConfigThemeSelectorCard
 import com.example.ui.viewmodel.GistViewModel
 import com.example.ui.viewmodel.TokenVerificationState
@@ -61,7 +63,11 @@ import com.example.ui.viewmodel.clearConfig
 import com.example.ui.viewmodel.exportBackup
 import com.example.ui.viewmodel.importBackup
 import com.example.ui.viewmodel.refreshGists
+import com.example.ui.viewmodel.setPeriodicSyncEnabled
+import com.example.ui.viewmodel.setWifiOnlySync
 import com.example.ui.viewmodel.updateAppTheme
+import com.example.ui.viewmodel.updateGistsPerPage
+import com.example.ui.viewmodel.updatePeriodicSyncInterval
 import com.example.ui.viewmodel.updateToken
 import com.example.ui.viewmodel.validateAndFetchProfile
 
@@ -72,6 +78,12 @@ fun ConfigScreen(viewModel: GistViewModel) {
   val ownerAvatar by viewModel.ownerAvatar.collectAsStateWithLifecycle()
   val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
   val currentTheme by viewModel.appTheme.collectAsStateWithLifecycle()
+  val gistsPerPage by viewModel.gistsPerPage.collectAsStateWithLifecycle()
+  val isPeriodicSyncEnabled by viewModel.periodicSyncEnabled.collectAsStateWithLifecycle()
+  val periodicSyncIntervalMinutes by
+    viewModel.periodicSyncIntervalMinutes.collectAsStateWithLifecycle()
+  val isWifiOnlySync by viewModel.wifiOnlySync.collectAsStateWithLifecycle()
+  val isOfflineOnly by viewModel.isOfflineOnly.collectAsStateWithLifecycle()
 
   val context = LocalContext.current
   val tokenVerificationState by viewModel.tokenVerificationState.collectAsStateWithLifecycle()
@@ -96,7 +108,7 @@ fun ConfigScreen(viewModel: GistViewModel) {
       focusedBorderColor = MaterialTheme.colorScheme.primary,
       unfocusedBorderColor = MaterialTheme.colorScheme.outline,
       focusedContainerColor = MaterialTheme.colorScheme.surface,
-      unfocusedContainerColor = MaterialTheme.colorScheme.surface
+      unfocusedContainerColor = MaterialTheme.colorScheme.surface,
     )
 
   val exportLauncher =
@@ -112,7 +124,7 @@ fun ConfigScreen(viewModel: GistViewModel) {
             Toast.makeText(
                 context,
                 context.getString(R.string.backup_failed, msg),
-                Toast.LENGTH_LONG
+                Toast.LENGTH_LONG,
               )
               .show()
           }
@@ -128,14 +140,14 @@ fun ConfigScreen(viewModel: GistViewModel) {
             Toast.makeText(
                 context,
                 context.getString(R.string.backup_import_success, count),
-                Toast.LENGTH_SHORT
+                Toast.LENGTH_SHORT,
               )
               .show()
           } else {
             Toast.makeText(
                 context,
                 context.getString(R.string.backup_import_failed, msg),
-                Toast.LENGTH_LONG
+                Toast.LENGTH_LONG,
               )
               .show()
           }
@@ -145,20 +157,20 @@ fun ConfigScreen(viewModel: GistViewModel) {
 
   LazyColumn(
     modifier = Modifier.fillMaxSize().padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(16.dp)
+    verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
     item {
       Text(
         text = stringResource(R.string.config_credentials_title),
         fontSize = 18.sp,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onBackground
+        color = MaterialTheme.colorScheme.onBackground,
       )
       Text(
         text = stringResource(R.string.config_credentials_desc),
         fontSize = 12.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp)
+        modifier = Modifier.padding(top = 4.dp),
       )
     }
 
@@ -178,7 +190,7 @@ fun ConfigScreen(viewModel: GistViewModel) {
         trailingIcon = {
           IconButton(
             onClick = { tokenVisible = !tokenVisible },
-            modifier = Modifier.size(48.dp).testTag("config_token_visibility_toggle")
+            modifier = Modifier.size(48.dp).testTag("config_token_visibility_toggle"),
           ) {
             Icon(
               imageVector =
@@ -186,12 +198,12 @@ fun ConfigScreen(viewModel: GistViewModel) {
               contentDescription =
                 if (tokenVisible) stringResource(R.string.config_token_hide_desc)
                 else stringResource(R.string.config_token_show_desc),
-              tint = MaterialTheme.colorScheme.onSurfaceVariant
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         },
         colors = textFieldColors,
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(12.dp),
       )
     }
 
@@ -201,22 +213,22 @@ fun ConfigScreen(viewModel: GistViewModel) {
           is TokenVerificationState.Verifying ->
             ButtonDefaults.buttonColors(
               containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-              contentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f)
+              contentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
             )
           is TokenVerificationState.Success ->
             ButtonDefaults.buttonColors(
               containerColor = MaterialTheme.colorScheme.tertiary,
-              contentColor = MaterialTheme.colorScheme.onTertiary
+              contentColor = MaterialTheme.colorScheme.onTertiary,
             )
           is TokenVerificationState.Error ->
             ButtonDefaults.buttonColors(
               containerColor = MaterialTheme.colorScheme.error,
-              contentColor = MaterialTheme.colorScheme.onError
+              contentColor = MaterialTheme.colorScheme.onError,
             )
           else ->
             ButtonDefaults.buttonColors(
               containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary
+              contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         }
 
@@ -244,25 +256,25 @@ fun ConfigScreen(viewModel: GistViewModel) {
           tokenVerificationState !is TokenVerificationState.Verifying && token.trim().isNotEmpty(),
         colors = buttonColors,
         shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("config_verify_button")
+        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("config_verify_button"),
       ) {
         if (tokenVerificationState is TokenVerificationState.Verifying) {
           CircularProgressIndicator(
             modifier = Modifier.size(24.dp),
             color = MaterialTheme.colorScheme.onPrimary,
-            strokeWidth = 2.5.dp
+            strokeWidth = 2.5.dp,
           )
           Spacer(modifier = Modifier.width(8.dp))
           Text(buttonText, fontWeight = FontWeight.Bold)
         } else {
           Row(
             horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
           ) {
             Icon(
               imageVector = buttonIcon,
               contentDescription = buttonText,
-              modifier = Modifier.size(18.dp)
+              modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(buttonText, fontWeight = FontWeight.Bold)
@@ -280,7 +292,7 @@ fun ConfigScreen(viewModel: GistViewModel) {
         modifier = Modifier.fillMaxWidth().testTag("config_username_input"),
         singleLine = true,
         colors = textFieldColors,
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(12.dp),
       )
     }
 
@@ -294,7 +306,7 @@ fun ConfigScreen(viewModel: GistViewModel) {
         modifier = Modifier.fillMaxWidth().testTag("config_avatar_input"),
         singleLine = true,
         colors = textFieldColors,
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(12.dp),
       )
     }
 
@@ -307,19 +319,19 @@ fun ConfigScreen(viewModel: GistViewModel) {
         colors =
           ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
           ),
         shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("config_clear_button")
+        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("config_clear_button"),
       ) {
         Row(
           horizontalArrangement = Arrangement.Center,
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           Icon(
             imageVector = Icons.Default.Delete,
             contentDescription = stringResource(R.string.config_disconnect_desc),
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(18.dp),
           )
           Spacer(modifier = Modifier.width(8.dp))
           Text(stringResource(R.string.config_disconnect_button), fontWeight = FontWeight.Bold)
@@ -330,14 +342,33 @@ fun ConfigScreen(viewModel: GistViewModel) {
     item {
       ConfigThemeSelectorCard(
         currentTheme = currentTheme,
-        onThemeChange = { viewModel.updateAppTheme(it) }
+        onThemeChange = { viewModel.updateAppTheme(it) },
+      )
+    }
+
+    item {
+      ConfigBackgroundSyncCard(
+        isPeriodicSyncEnabled = isPeriodicSyncEnabled,
+        intervalMinutes = periodicSyncIntervalMinutes,
+        isWifiOnly = isWifiOnlySync,
+        isOfflineOnly = isOfflineOnly,
+        onPeriodicSyncEnabledChange = { viewModel.setPeriodicSyncEnabled(it) },
+        onIntervalChange = { viewModel.updatePeriodicSyncInterval(it) },
+        onWifiOnlyChange = { viewModel.setWifiOnlySync(it) },
+      )
+    }
+
+    item {
+      ConfigPaginationCard(
+        selectedPerPage = gistsPerPage,
+        onPerPageChange = { viewModel.updateGistsPerPage(it) },
       )
     }
 
     item {
       ConfigBackupCard(
         onExport = { exportLauncher.launch("dogisthub_backup.json") },
-        onImport = { importLauncher.launch("application/json") }
+        onImport = { importLauncher.launch("application/json") },
       )
     }
 
@@ -345,7 +376,7 @@ fun ConfigScreen(viewModel: GistViewModel) {
       ConfigConnectionStatusCard(
         token = token,
         isRefreshing = isRefreshing,
-        onTestConnection = { viewModel.refreshGists(context) }
+        onTestConnection = { viewModel.refreshGists(context) },
       )
     }
   }

@@ -4,6 +4,7 @@ import com.example.data.remote.api.GitHubApiService
 import com.example.data.remote.model.GistCommentRequest
 import com.example.data.remote.model.GistCommentResponse
 import com.example.data.remote.model.GistFileResponse
+import com.example.data.remote.model.GistHistoryResponse
 import com.example.data.remote.model.GistOwnerResponse
 import com.example.data.remote.model.GistRequest
 import com.example.data.remote.model.GistResponse
@@ -35,7 +36,7 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
   override suspend fun getGistsWithResponse(
     ifNoneMatch: String?,
     page: Int?,
-    perPage: Int?
+    perPage: Int?,
   ): Response<List<GistResponse>> {
     checkOffline()
     return Response.success(gistsList.toList())
@@ -46,14 +47,27 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
     return gistsList.filter { it.isPublic == true }
   }
 
+  override suspend fun getPublicGistsWithResponse(
+    ifNoneMatch: String?,
+    page: Int?,
+    perPage: Int?,
+  ): Response<List<GistResponse>> = Response.success(getPublicGists(page, perPage))
+
   override suspend fun getUserGists(
     username: String,
     page: Int?,
-    perPage: Int?
+    perPage: Int?,
   ): List<GistResponse> {
     checkOffline()
     return gistsList.filter { it.owner?.login.equals(username, ignoreCase = true) }
   }
+
+  override suspend fun getUserGistsWithResponse(
+    username: String,
+    ifNoneMatch: String?,
+    page: Int?,
+    perPage: Int?,
+  ): Response<List<GistResponse>> = Response.success(getUserGists(username, page, perPage))
 
   override suspend fun getGist(id: String): GistResponse {
     checkOffline()
@@ -62,9 +76,18 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
 
   override suspend fun getGistWithResponse(
     id: String,
-    ifNoneMatch: String?
+    ifNoneMatch: String?,
   ): Response<GistResponse> {
     return Response.success(getGist(id))
+  }
+
+  override suspend fun getGistCommitsWithResponse(
+    id: String,
+    page: Int?,
+    perPage: Int?,
+  ): Response<List<GistHistoryResponse>> {
+    checkOffline()
+    return Response.success(getGist(id).history.orEmpty())
   }
 
   override suspend fun getGistRevision(id: String, sha: String): GistResponse {
@@ -98,9 +121,9 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
               language = "Kotlin",
               rawUrl = "https://gist.github.com/raw/remote_gist/" + name,
               size = fileReq?.content?.length?.toLong() ?: 0L,
-              content = fileReq?.content
+              content = fileReq?.content,
             )
-          }
+          },
       )
     gistsList.add(newGist)
     return newGist
@@ -127,9 +150,9 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
               language = "Kotlin",
               rawUrl = "https://gist.github.com/raw/$id/$name",
               size = fileReq?.content?.length?.toLong() ?: 0L,
-              content = fileReq?.content
+              content = fileReq?.content,
             )
-          }
+          },
       )
     gistsList.removeAll { it.id == id }
     gistsList.add(updatedGist)
@@ -173,7 +196,7 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
   override suspend fun getStarredGistsWithResponse(
     ifNoneMatch: String?,
     page: Int?,
-    perPage: Int?
+    perPage: Int?,
   ): Response<List<GistResponse>> {
     return Response.success(getStarredGists(page, perPage))
   }
@@ -186,7 +209,7 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
       original.copy(
         id = newId,
         htmlUrl = "https://gist.github.com/testUser/$newId",
-        url = "https://api.github.com/gists/$newId"
+        url = "https://api.github.com/gists/$newId",
       )
     gistsList.add(forked)
     return forked
@@ -199,9 +222,16 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
     return commentsMap[id] ?: emptyList()
   }
 
+  override suspend fun getGistCommentsWithResponse(
+    id: String,
+    ifNoneMatch: String?,
+    page: Int?,
+    perPage: Int?,
+  ): Response<List<GistCommentResponse>> = Response.success(getGistComments(id))
+
   override suspend fun createGistComment(
     id: String,
-    request: GistCommentRequest
+    request: GistCommentRequest,
   ): GistCommentResponse {
     checkOffline()
     val comment =
@@ -212,7 +242,7 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
         body = request.body,
         user = defaultOwner,
         createdAt = "2026-09-29T12:00:00Z",
-        updatedAt = "2026-09-29T12:00:00Z"
+        updatedAt = "2026-09-29T12:00:00Z",
       )
     commentsMap.getOrPut(id) { mutableListOf() }.add(comment)
     return comment
@@ -221,7 +251,7 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
   override suspend fun updateGistComment(
     id: String,
     commentId: Long,
-    request: GistCommentRequest
+    request: GistCommentRequest,
   ): GistCommentResponse {
     checkOffline()
     val list = commentsMap.getOrPut(id) { mutableListOf() }
@@ -236,7 +266,7 @@ class OfflineSimulatingGitHubApiService : GitHubApiService {
           body = request.body,
           user = defaultOwner,
           createdAt = "2026-09-29T12:00:00Z",
-          updatedAt = "2026-09-30T12:00:00Z"
+          updatedAt = "2026-09-30T12:00:00Z",
         )
     if (idx >= 0) list[idx] = updated else list.add(updated)
     return updated

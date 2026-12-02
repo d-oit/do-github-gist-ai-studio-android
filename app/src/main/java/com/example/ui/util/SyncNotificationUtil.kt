@@ -14,7 +14,7 @@ object SyncNotificationUtil {
   suspend fun showSyncStatusSnackbar(
     snackbarHostState: SnackbarHostState,
     syncStatus: SyncStatus,
-    onDismiss: () -> Unit = {}
+    onDismiss: () -> Unit = {},
   ): SnackbarResult? {
     val result =
       when (syncStatus) {
@@ -28,7 +28,7 @@ object SyncNotificationUtil {
           snackbarHostState.showSnackbar(
             message = message,
             duration = SnackbarDuration.Short,
-            withDismissAction = true
+            withDismissAction = true,
           )
         }
         is SyncStatus.Error -> {
@@ -41,7 +41,7 @@ object SyncNotificationUtil {
           snackbarHostState.showSnackbar(
             message = errorMessage,
             duration = SnackbarDuration.Long,
-            withDismissAction = true
+            withDismissAction = true,
           )
         }
         else -> null

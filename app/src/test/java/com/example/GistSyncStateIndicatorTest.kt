@@ -31,23 +31,28 @@ class GistSyncStateIndicatorTest {
   fun testResolveGistSyncStateLogic() {
     assertEquals(
       GistSyncState.LOCAL_ONLY,
-      resolveGistSyncState(isLocalOnly = true, isDirty = false, isDeleted = false)
+      resolveGistSyncState(isLocalOnly = true, isDirty = false, isDeleted = false),
     )
     assertEquals(
       GistSyncState.DIRTY,
-      resolveGistSyncState(isLocalOnly = false, isDirty = true, isDeleted = false)
+      resolveGistSyncState(isLocalOnly = false, isDirty = true, isDeleted = false),
     )
     assertEquals(
       GistSyncState.PENDING_DELETE,
-      resolveGistSyncState(isLocalOnly = false, isDirty = false, isDeleted = true)
+      resolveGistSyncState(isLocalOnly = false, isDirty = false, isDeleted = true),
     )
     assertEquals(
       GistSyncState.SYNCED,
-      resolveGistSyncState(isLocalOnly = false, isDirty = false, isDeleted = false)
+      resolveGistSyncState(isLocalOnly = false, isDirty = false, isDeleted = false),
     )
     assertEquals(
       GistSyncState.ERROR,
-      resolveGistSyncState(isLocalOnly = false, isDirty = false, isDeleted = false, hasError = true)
+      resolveGistSyncState(
+        isLocalOnly = false,
+        isDirty = false,
+        isDeleted = false,
+        hasError = true,
+      ),
     )
   }
 
@@ -55,15 +60,15 @@ class GistSyncStateIndicatorTest {
   fun testResolveSyncStatusTypeLogic() {
     assertEquals(
       SyncStatusType.SYNCED,
-      resolveSyncStatusType(isLocalOnly = false, isDirty = false, isDeleted = false)
+      resolveSyncStatusType(isLocalOnly = false, isDirty = false, isDeleted = false),
     )
     assertEquals(
       SyncStatusType.PENDING,
-      resolveSyncStatusType(isLocalOnly = true, isDirty = false, isDeleted = false)
+      resolveSyncStatusType(isLocalOnly = true, isDirty = false, isDeleted = false),
     )
     assertEquals(
       SyncStatusType.PENDING,
-      resolveSyncStatusType(isLocalOnly = false, isDirty = true, isDeleted = false)
+      resolveSyncStatusType(isLocalOnly = false, isDirty = true, isDeleted = false),
     )
     assertEquals(
       SyncStatusType.ERROR,
@@ -71,8 +76,8 @@ class GistSyncStateIndicatorTest {
         isLocalOnly = false,
         isDirty = false,
         isDeleted = false,
-        hasError = true
-      )
+        hasError = true,
+      ),
     )
   }
 
@@ -103,7 +108,7 @@ class GistSyncStateIndicatorTest {
         isLocalOnly = false,
         isDirty = false,
         isDeleted = false,
-        compact = true
+        compact = true,
       )
     }
 
@@ -119,7 +124,7 @@ class GistSyncStateIndicatorTest {
         isDirty = false,
         isDeleted = false,
         hasError = true,
-        compact = true
+        compact = true,
       )
     }
 
@@ -163,19 +168,19 @@ class GistSyncStateIndicatorTest {
   fun testResolveFileSyncStatusLogic() {
     assertEquals(
       FileSyncStatus.SYNCED,
-      resolveFileSyncStatus(isLocalOnly = false, isDirty = false, isDeleted = false)
+      resolveFileSyncStatus(isLocalOnly = false, isDirty = false, isDeleted = false),
     )
     assertEquals(
       FileSyncStatus.PENDING,
-      resolveFileSyncStatus(isLocalOnly = true, isDirty = false, isDeleted = false)
+      resolveFileSyncStatus(isLocalOnly = true, isDirty = false, isDeleted = false),
     )
     assertEquals(
       FileSyncStatus.PENDING,
-      resolveFileSyncStatus(isLocalOnly = false, isDirty = true, isDeleted = false)
+      resolveFileSyncStatus(isLocalOnly = false, isDirty = true, isDeleted = false),
     )
     assertEquals(
       FileSyncStatus.PENDING,
-      resolveFileSyncStatus(isLocalOnly = false, isDirty = false, isDeleted = true)
+      resolveFileSyncStatus(isLocalOnly = false, isDirty = false, isDeleted = true),
     )
     assertEquals(
       FileSyncStatus.OUT_OF_SYNC,
@@ -183,8 +188,8 @@ class GistSyncStateIndicatorTest {
         isLocalOnly = false,
         isDirty = false,
         isDeleted = false,
-        hasError = true
-      )
+        hasError = true,
+      ),
     )
   }
 

@@ -47,16 +47,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entity.GistWithFiles
+import com.example.data.local.search.GistFullTextSearchEngine
+import com.example.data.local.search.SearchScope
 import com.example.ui.components.GistListEmptyState
 import com.example.ui.components.GistSyncState
 import com.example.ui.components.LocalGistItemCard
+import com.example.ui.components.SearchScopeBar
 import com.example.ui.components.resolveGistSyncState
 
 enum class SyncFilterCategory {
   ALL,
   LOCAL_ONLY,
   UNPUSHED,
-  SYNCED
+  SYNCED,
 }
 
 /**
@@ -77,10 +80,11 @@ fun LocalGistsScreen(
   onCreateDraftClick: (() -> Unit)? = null,
   isRefreshing: Boolean = false,
   onRefresh: (() -> Unit)? = null,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   var selectedFilter by remember { mutableStateOf(SyncFilterCategory.ALL) }
   var selectedTag by remember { mutableStateOf<String?>(null) }
+  var searchScope by remember { mutableStateOf(SearchScope.ALL) }
 
   val allAvailableTags =
     remember(gists) {
@@ -88,39 +92,33 @@ fun LocalGistsScreen(
     }
 
   val filteredGists =
-    remember(gists, searchQuery, selectedFilter, selectedTag) {
-      gists
-        .filter { item ->
-          val syncState =
-            resolveGistSyncState(item.gist.isLocalOnly, item.gist.isDirty, item.gist.isDeleted)
-          when (selectedFilter) {
-            SyncFilterCategory.ALL -> true
-            SyncFilterCategory.LOCAL_ONLY -> syncState == GistSyncState.LOCAL_ONLY
-            SyncFilterCategory.UNPUSHED ->
-              syncState == GistSyncState.DIRTY || syncState == GistSyncState.LOCAL_ONLY
-            SyncFilterCategory.SYNCED -> syncState == GistSyncState.SYNCED
+    remember(gists, searchQuery, searchScope, selectedFilter, selectedTag) {
+      val matched =
+        gists
+          .filter { item ->
+            val syncState =
+              resolveGistSyncState(item.gist.isLocalOnly, item.gist.isDirty, item.gist.isDeleted)
+            when (selectedFilter) {
+              SyncFilterCategory.ALL -> true
+              SyncFilterCategory.LOCAL_ONLY -> syncState == GistSyncState.LOCAL_ONLY
+              SyncFilterCategory.UNPUSHED ->
+                syncState == GistSyncState.DIRTY || syncState == GistSyncState.LOCAL_ONLY
+              SyncFilterCategory.SYNCED -> syncState == GistSyncState.SYNCED
+            }
           }
-        }
-        .filter { item -> if (selectedTag == null) true else item.gist.tags.contains(selectedTag) }
-        .filter { item ->
-          if (searchQuery.isBlank()) true
-          else {
-            val title = item.gist.description ?: ""
-            val matchesTitle = title.contains(searchQuery, ignoreCase = true)
-            val matchesFiles =
-              item.files.any { file ->
-                file.filename.contains(searchQuery, ignoreCase = true) ||
-                  file.content.contains(searchQuery, ignoreCase = true)
-              }
-            val matchesTags =
-              item.gist.tags.any { tag -> tag.contains(searchQuery, ignoreCase = true) }
-            matchesTitle || matchesFiles || matchesTags
+          .filter { item ->
+            if (selectedTag == null) true else item.gist.tags.contains(selectedTag)
           }
-        }
-        .sortedWith(
+          .filter { item -> GistFullTextSearchEngine.matchesGist(item, searchQuery, searchScope) }
+
+      if (searchQuery.isNotBlank()) {
+        GistFullTextSearchEngine.rankSearchResults(matched, searchQuery, searchScope)
+      } else {
+        matched.sortedWith(
           compareByDescending<GistWithFiles> { it.gist.isPinned }
             .thenByDescending { it.gist.updatedAt }
         )
+      }
     }
 
   val localContent: @Composable () -> Unit = {
@@ -131,21 +129,21 @@ fun LocalGistsScreen(
       Row(
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           Icon(
             imageVector = Icons.Default.Storage,
             contentDescription = "Local Storage",
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(20.dp),
           )
           Spacer(modifier = Modifier.width(8.dp))
           Text(
             text = "Local Gists Repository",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = MaterialTheme.colorScheme.onBackground,
           )
         }
 
@@ -153,12 +151,12 @@ fun LocalGistsScreen(
           if (onCreateDraftClick != null) {
             IconButton(
               onClick = onCreateDraftClick,
-              modifier = Modifier.testTag("create_local_draft_button")
+              modifier = Modifier.testTag("create_local_draft_button"),
             ) {
               Icon(
                 imageVector = Icons.Default.Add,
                 contentDescription = "Create Draft",
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
               )
             }
             Spacer(modifier = Modifier.width(4.dp))
@@ -168,7 +166,7 @@ fun LocalGistsScreen(
             modifier =
               Modifier.background(
                   MaterialTheme.colorScheme.primaryContainer,
-                  RoundedCornerShape(12.dp)
+                  RoundedCornerShape(12.dp),
                 )
                 .padding(horizontal = 10.dp, vertical = 4.dp)
                 .testTag("local_gists_count_badge")
@@ -177,7 +175,7 @@ fun LocalGistsScreen(
               text = "${filteredGists.size} Local",
               fontSize = 12.sp,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onPrimaryContainer
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
           }
         }
@@ -192,19 +190,19 @@ fun LocalGistsScreen(
           Icon(
             imageVector = Icons.Default.Search,
             contentDescription = "Search",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         },
         trailingIcon = {
           if (searchQuery.isNotEmpty()) {
             IconButton(
               onClick = { onSearchQueryChange("") },
-              modifier = Modifier.testTag("clear_local_search_button")
+              modifier = Modifier.testTag("clear_local_search_button"),
             ) {
               Icon(
                 imageVector = Icons.Default.Close,
                 contentDescription = "Clear search",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
           }
@@ -219,14 +217,23 @@ fun LocalGistsScreen(
             unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
             focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
-          )
+          ),
       )
+
+      if (searchQuery.isNotBlank()) {
+        SearchScopeBar(
+          selectedScope = searchScope,
+          onScopeSelected = { searchScope = it },
+          matchCount = filteredGists.size,
+          modifier = Modifier.padding(top = 4.dp),
+        )
+      }
 
       // Sync state filter chips
       LazyRow(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         item {
           FilterChip(
@@ -234,7 +241,7 @@ fun LocalGistsScreen(
             onClick = { selectedFilter = SyncFilterCategory.ALL },
             label = { Text("All (${gists.size})") },
             colors = FilterChipDefaults.filterChipColors(),
-            modifier = Modifier.testTag("filter_chip_all")
+            modifier = Modifier.testTag("filter_chip_all"),
           )
         }
         item {
@@ -243,7 +250,7 @@ fun LocalGistsScreen(
             onClick = { selectedFilter = SyncFilterCategory.LOCAL_ONLY },
             label = { Text("Local Only") },
             colors = FilterChipDefaults.filterChipColors(),
-            modifier = Modifier.testTag("filter_chip_local_only")
+            modifier = Modifier.testTag("filter_chip_local_only"),
           )
         }
         item {
@@ -252,7 +259,7 @@ fun LocalGistsScreen(
             onClick = { selectedFilter = SyncFilterCategory.UNPUSHED },
             label = { Text("Unpushed Edits") },
             colors = FilterChipDefaults.filterChipColors(),
-            modifier = Modifier.testTag("filter_chip_unpushed")
+            modifier = Modifier.testTag("filter_chip_unpushed"),
           )
         }
         item {
@@ -261,7 +268,7 @@ fun LocalGistsScreen(
             onClick = { selectedFilter = SyncFilterCategory.SYNCED },
             label = { Text("Synced") },
             colors = FilterChipDefaults.filterChipColors(),
-            modifier = Modifier.testTag("filter_chip_synced")
+            modifier = Modifier.testTag("filter_chip_synced"),
           )
         }
       }
@@ -270,14 +277,14 @@ fun LocalGistsScreen(
         LazyRow(
           modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("tag_filter_row"),
           horizontalArrangement = Arrangement.spacedBy(6.dp),
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           item {
             FilterChip(
               selected = selectedTag == null,
               onClick = { selectedTag = null },
               label = { Text("All Tags") },
-              modifier = Modifier.testTag("tag_filter_chip_all")
+              modifier = Modifier.testTag("tag_filter_chip_all"),
             )
           }
           items(allAvailableTags) { tag ->
@@ -285,7 +292,7 @@ fun LocalGistsScreen(
               selected = selectedTag == tag,
               onClick = { selectedTag = if (selectedTag == tag) null else tag },
               label = { Text("#$tag") },
-              modifier = Modifier.testTag("tag_filter_chip_$tag")
+              modifier = Modifier.testTag("tag_filter_chip_$tag"),
             )
           }
         }
@@ -298,39 +305,39 @@ fun LocalGistsScreen(
         if (gists.isEmpty()) {
           Box(
             modifier = Modifier.fillMaxSize().padding(16.dp),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
           ) {
             GistListEmptyState(
               onFetchClick = { onRefresh?.invoke() },
               isRefreshing = isRefreshing,
-              onCreateDraftClick = onCreateDraftClick
+              onCreateDraftClick = onCreateDraftClick,
             )
           }
         } else {
           Box(
             modifier = Modifier.fillMaxSize().padding(32.dp),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
               Icon(
                 imageVector = Icons.Default.Code,
                 contentDescription = "No Local Gists",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(48.dp),
               )
               Spacer(modifier = Modifier.height(12.dp))
               Text(
                 text = "No matching local gists",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Spacer(modifier = Modifier.height(4.dp))
               Text(
                 text = "No gists match your search query or sync filters.",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
               )
             }
           }
@@ -338,7 +345,7 @@ fun LocalGistsScreen(
       } else {
         LazyColumn(
           modifier = Modifier.fillMaxSize().testTag("local_gists_list"),
-          verticalArrangement = Arrangement.spacedBy(12.dp)
+          verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
           items(filteredGists, key = { it.gist.id }) { item ->
             LocalGistItemCard(
@@ -347,7 +354,9 @@ fun LocalGistsScreen(
               onToggleStar = { onToggleStar(item.gist.id) },
               onEdit = { onEdit(item) },
               onDelete = { onDelete(item.gist.id) },
-              onPreview = { onPreview(item) }
+              onPreview = { onPreview(item) },
+              searchQuery = searchQuery,
+              searchScope = searchScope,
             )
           }
           item { Spacer(modifier = Modifier.height(80.dp)) }
@@ -370,9 +379,9 @@ fun LocalGistsScreen(
           modifier =
             Modifier.align(Alignment.TopCenter).testTag("local_gists_pull_refresh_indicator"),
           containerColor = MaterialTheme.colorScheme.surface,
-          color = MaterialTheme.colorScheme.primary
+          color = MaterialTheme.colorScheme.primary,
         )
-      }
+      },
     ) {
       localContent()
     }

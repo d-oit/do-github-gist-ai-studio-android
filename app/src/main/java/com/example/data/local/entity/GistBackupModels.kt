@@ -8,7 +8,7 @@ data class GistBackupFile(
   val content: String,
   val type: String,
   val language: String?,
-  val size: Long
+  val size: Long,
 )
 
 @JsonClass(generateAdapter = true)
@@ -29,12 +29,12 @@ data class GistBackupItem(
   val ownerLogin: String,
   val ownerId: Int,
   val ownerAvatarUrl: String,
-  val files: List<GistBackupFile>
+  val files: List<GistBackupFile>,
 )
 
 @JsonClass(generateAdapter = true)
 data class GistBackupPayload(
   val backupVersion: Int = 1,
   val exportedAt: String,
-  val gists: List<GistBackupItem>
+  val gists: List<GistBackupItem>,
 )

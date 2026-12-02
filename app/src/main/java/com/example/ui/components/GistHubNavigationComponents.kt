@@ -62,7 +62,7 @@ fun GistHubTopAppBar(
   token: String = "",
   ownerLogin: String = "",
   onAuthStatusClick: (() -> Unit)? = null,
-  onDirectImportClick: (() -> Unit)? = null
+  onDirectImportClick: (() -> Unit)? = null,
 ) {
   Column(
     modifier =
@@ -74,12 +74,12 @@ fun GistHubTopAppBar(
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween
+      horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Row(
         modifier = Modifier.weight(1f).padding(end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start
+        horizontalArrangement = Arrangement.Start,
       ) {
         // Logo / Icon
         Box(
@@ -93,13 +93,13 @@ fun GistHubTopAppBar(
                       listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
                   )
               ),
-          contentAlignment = Alignment.Center
+          contentAlignment = Alignment.Center,
         ) {
           Icon(
             imageVector = Icons.Default.Code,
             contentDescription = "Gist Logo",
             tint = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(24.dp),
           )
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -111,7 +111,7 @@ fun GistHubTopAppBar(
             letterSpacing = (-0.5).sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.testTag("top_bar_title")
+            modifier = Modifier.testTag("top_bar_title"),
           )
           Text(
             text = "offline-first sync",
@@ -119,7 +119,7 @@ fun GistHubTopAppBar(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
           )
         }
       }
@@ -128,7 +128,7 @@ fun GistHubTopAppBar(
         // Global Offline-Only Mode Toggle
         IconButton(
           onClick = { onToggleOfflineOnly?.invoke() },
-          modifier = Modifier.testTag("offline_only_toggle")
+          modifier = Modifier.testTag("offline_only_toggle"),
         ) {
           Icon(
             imageVector = Icons.Default.CloudOff,
@@ -137,20 +137,20 @@ fun GistHubTopAppBar(
             tint =
               if (isOfflineOnly) MaterialTheme.colorScheme.error
               else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(20.dp),
           )
         }
 
         if (onDirectImportClick != null) {
           IconButton(
             onClick = onDirectImportClick,
-            modifier = Modifier.testTag("direct_import_button")
+            modifier = Modifier.testTag("direct_import_button"),
           ) {
             Icon(
               imageVector = Icons.Default.Download,
               contentDescription = "Direct Import",
               tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(20.dp)
+              modifier = Modifier.size(20.dp),
             )
           }
         }
@@ -161,14 +161,14 @@ fun GistHubTopAppBar(
             CircularProgressIndicator(
               modifier = Modifier.size(20.dp),
               strokeWidth = 2.dp,
-              color = MaterialTheme.colorScheme.primary
+              color = MaterialTheme.colorScheme.primary,
             )
           } else {
             Icon(
               imageVector = Icons.Default.Refresh,
               contentDescription = "Refresh",
               tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(20.dp)
+              modifier = Modifier.size(20.dp),
             )
           }
         }
@@ -181,7 +181,7 @@ fun GistHubTopAppBar(
     Row(
       modifier = Modifier.fillMaxWidth().testTag("top_bar_status_row"),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp)
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       if (onAuthStatusClick != null) {
         AuthStatusIndicatorChip(token = token, ownerLogin = ownerLogin, onClick = onAuthStatusClick)
@@ -191,7 +191,7 @@ fun GistHubTopAppBar(
         lastSyncTime = lastSyncTime,
         syncStatus = syncStatus,
         isOfflineOnly = isOfflineOnly,
-        modifier = Modifier.weight(1f)
+        modifier = Modifier.weight(1f),
       )
     }
 
@@ -199,26 +199,26 @@ fun GistHubTopAppBar(
       Surface(
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.errorContainer,
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("top_bar_offline_banner")
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("top_bar_offline_banner"),
       ) {
         Row(
           modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween
+          horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
               imageVector = Icons.Default.CloudOff,
               contentDescription = null,
               tint = MaterialTheme.colorScheme.onErrorContainer,
-              modifier = Modifier.size(16.dp)
+              modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
               text = "OFFLINE-ONLY MODE (Sync Paused)",
               fontSize = 11.sp,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onErrorContainer
+              color = MaterialTheme.colorScheme.onErrorContainer,
             )
           }
           Text(
@@ -226,7 +226,7 @@ fun GistHubTopAppBar(
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.clickable { onToggleOfflineOnly?.invoke() }
+            modifier = Modifier.clickable { onToggleOfflineOnly?.invoke() },
           )
         }
       }
@@ -243,8 +243,8 @@ fun GistHubBottomBar(activeTab: String, onTabSelected: (String) -> Unit) {
     border =
       BorderStroke(
         width = 1.dp,
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-      )
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+      ),
   ) {
     Row(
       modifier =
@@ -253,35 +253,35 @@ fun GistHubBottomBar(activeTab: String, onTabSelected: (String) -> Unit) {
           .height(72.dp)
           .padding(horizontal = 8.dp, vertical = 6.dp),
       horizontalArrangement = Arrangement.SpaceAround,
-      verticalAlignment = Alignment.CenterVertically
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       TabButton(
         label = "Home",
         icon = Icons.Default.Home,
         isActive = activeTab == "home",
         onClick = { onTabSelected("home") },
-        modifier = Modifier.testTag("tab_home")
+        modifier = Modifier.testTag("tab_home"),
       )
       TabButton(
         label = "Vault",
         icon = Icons.Default.FolderOpen,
         isActive = activeTab == "vault",
         onClick = { onTabSelected("vault") },
-        modifier = Modifier.testTag("tab_vault")
+        modifier = Modifier.testTag("tab_vault"),
       )
       TabButton(
         label = "Sync",
         icon = Icons.Default.Sync,
         isActive = activeTab == "sync",
         onClick = { onTabSelected("sync") },
-        modifier = Modifier.testTag("tab_sync")
+        modifier = Modifier.testTag("tab_sync"),
       )
       TabButton(
         label = "Config",
         icon = Icons.Default.Settings,
         isActive = activeTab == "config",
         onClick = { onTabSelected("config") },
-        modifier = Modifier.testTag("tab_config")
+        modifier = Modifier.testTag("tab_config"),
       )
     }
   }
@@ -293,7 +293,7 @@ fun TabButton(
   icon: ImageVector,
   isActive: Boolean,
   onClick: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   Column(
     modifier =
@@ -303,7 +303,7 @@ fun TabButton(
         .clickable(onClick = onClick)
         .padding(vertical = 4.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center
+    verticalArrangement = Arrangement.Center,
   ) {
     Box(
       modifier =
@@ -313,7 +313,7 @@ fun TabButton(
           .background(
             if (isActive) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
           ),
-      contentAlignment = Alignment.Center
+      contentAlignment = Alignment.Center,
     ) {
       Icon(
         imageVector = icon,
@@ -321,7 +321,7 @@ fun TabButton(
         tint =
           if (isActive) MaterialTheme.colorScheme.onPrimaryContainer
           else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(22.dp)
+        modifier = Modifier.size(22.dp),
       )
     }
     Spacer(modifier = Modifier.height(4.dp))
@@ -333,7 +333,7 @@ fun TabButton(
         if (isActive) MaterialTheme.colorScheme.onSurface
         else MaterialTheme.colorScheme.onSurfaceVariant,
       maxLines = 1,
-      overflow = TextOverflow.Ellipsis
+      overflow = TextOverflow.Ellipsis,
     )
   }
 }

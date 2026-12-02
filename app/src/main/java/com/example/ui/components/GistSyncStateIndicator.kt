@@ -44,7 +44,7 @@ enum class GistSyncState {
   PENDING_DELETE,
   PENDING,
   SYNCED,
-  ERROR
+  ERROR,
 }
 
 /** Unified 3-state sync status: synced, pending, or error. */
@@ -52,14 +52,14 @@ enum class SyncStatusType {
   SYNCED,
   PENDING,
   ERROR,
-  OUT_OF_SYNC
+  OUT_OF_SYNC,
 }
 
 /** 3-state sync status for local Gist files reflecting offline-first status. */
 enum class FileSyncStatus {
   SYNCED,
   PENDING,
-  OUT_OF_SYNC
+  OUT_OF_SYNC,
 }
 
 /**
@@ -69,7 +69,7 @@ fun resolveGistSyncState(
   isLocalOnly: Boolean,
   isDirty: Boolean,
   isDeleted: Boolean = false,
-  hasError: Boolean = false
+  hasError: Boolean = false,
 ): GistSyncState {
   return when {
     hasError -> GistSyncState.ERROR
@@ -85,7 +85,7 @@ fun resolveSyncStatusType(
   isLocalOnly: Boolean,
   isDirty: Boolean,
   isDeleted: Boolean = false,
-  hasError: Boolean = false
+  hasError: Boolean = false,
 ): SyncStatusType {
   return when {
     hasError -> SyncStatusType.ERROR
@@ -99,7 +99,7 @@ fun resolveFileSyncStatus(
   isLocalOnly: Boolean,
   isDirty: Boolean,
   isDeleted: Boolean = false,
-  hasError: Boolean = false
+  hasError: Boolean = false,
 ): FileSyncStatus {
   return when {
     hasError -> FileSyncStatus.OUT_OF_SYNC
@@ -115,7 +115,7 @@ fun resolveFileSyncStatus(gist: GistEntity?, hasError: Boolean = false): FileSyn
     isLocalOnly = gist.isLocalOnly,
     isDirty = gist.isDirty,
     isDeleted = gist.isDeleted,
-    hasError = hasError
+    hasError = hasError,
   )
 }
 
@@ -130,7 +130,7 @@ data class SyncStateVisuals(
   val containerColor: Color,
   val borderColor: Color,
   val contentColor: Color,
-  val testTagSuffix: String
+  val testTagSuffix: String,
 )
 
 @Composable
@@ -144,7 +144,7 @@ fun getSyncStateVisuals(state: GistSyncState): SyncStateVisuals {
         containerColor = LightPinkContainer,
         borderColor = Color(0xFFF2B8B5),
         contentColor = DarkRedText,
-        testTagSuffix = "local_only"
+        testTagSuffix = "local_only",
       )
     GistSyncState.DIRTY ->
       SyncStateVisuals(
@@ -154,7 +154,7 @@ fun getSyncStateVisuals(state: GistSyncState): SyncStateVisuals {
         containerColor = Color(0xFFFFF3E0),
         borderColor = Color(0xFFFFE082),
         contentColor = Color(0xFFE65100),
-        testTagSuffix = "dirty"
+        testTagSuffix = "dirty",
       )
     GistSyncState.PENDING ->
       SyncStateVisuals(
@@ -164,7 +164,7 @@ fun getSyncStateVisuals(state: GistSyncState): SyncStateVisuals {
         containerColor = Color(0xFFFFF3E0),
         borderColor = Color(0xFFFFE082),
         contentColor = Color(0xFFE65100),
-        testTagSuffix = "pending"
+        testTagSuffix = "pending",
       )
     GistSyncState.PENDING_DELETE ->
       SyncStateVisuals(
@@ -174,7 +174,7 @@ fun getSyncStateVisuals(state: GistSyncState): SyncStateVisuals {
         containerColor = MaterialTheme.colorScheme.errorContainer,
         borderColor = MaterialTheme.colorScheme.error,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        testTagSuffix = "deleted"
+        testTagSuffix = "deleted",
       )
     GistSyncState.ERROR ->
       SyncStateVisuals(
@@ -184,7 +184,7 @@ fun getSyncStateVisuals(state: GistSyncState): SyncStateVisuals {
         containerColor = Color(0xFFFFEBEE),
         borderColor = Color(0xFFEF9A9A),
         contentColor = Color(0xFFC62828),
-        testTagSuffix = "error"
+        testTagSuffix = "error",
       )
     GistSyncState.SYNCED ->
       SyncStateVisuals(
@@ -194,7 +194,7 @@ fun getSyncStateVisuals(state: GistSyncState): SyncStateVisuals {
         containerColor = Color(0xFFE8F5E9),
         borderColor = Color(0xFFA5D6A7),
         contentColor = Color(0xFF2E7D32),
-        testTagSuffix = "synced"
+        testTagSuffix = "synced",
       )
   }
 }
@@ -213,14 +213,14 @@ fun GistSyncStateIndicator(
   fileSyncStatus: FileSyncStatus? = null,
   modifier: Modifier = Modifier,
   compact: Boolean = true,
-  onClick: (() -> Unit)? = null
+  onClick: (() -> Unit)? = null,
 ) {
   if (fileSyncStatus != null) {
     GistFileSyncStateIndicator(
       status = fileSyncStatus,
       modifier = modifier,
       compact = compact,
-      onClick = onClick
+      onClick = onClick,
     )
     return
   }
@@ -256,14 +256,14 @@ fun GistSyncStateIndicator(
           imageVector = visuals.icon,
           contentDescription = visuals.title,
           tint = visuals.contentColor,
-          modifier = Modifier.size(12.dp)
+          modifier = Modifier.size(12.dp),
         )
         Spacer(modifier = Modifier.width(4.dp))
         Text(
           text = visuals.title,
           fontSize = 11.sp,
           fontWeight = FontWeight.Bold,
-          color = visuals.contentColor
+          color = visuals.contentColor,
         )
       }
     }
@@ -282,7 +282,7 @@ fun GistSyncStateIndicator(
 fun SyncStatusIcon(
   status: SyncStatusType,
   modifier: Modifier = Modifier,
-  contentDescription: String? = null
+  contentDescription: String? = null,
 ) {
   val (icon, tint) =
     when (status) {
@@ -295,7 +295,7 @@ fun SyncStatusIcon(
     imageVector = icon,
     contentDescription = contentDescription ?: status.name.lowercase(),
     tint = tint,
-    modifier = modifier.size(16.dp).testTag("sync_status_icon_${status.name.lowercase()}")
+    modifier = modifier.size(16.dp).testTag("sync_status_icon_${status.name.lowercase()}"),
   )
 }
 
@@ -304,13 +304,13 @@ fun SyncStatusIcon(
 fun SyncStatusChip(
   status: SyncStatusType,
   modifier: Modifier = Modifier,
-  onClick: (() -> Unit)? = null
+  onClick: (() -> Unit)? = null,
 ) {
   GistSyncStateIndicator(
     statusType = status,
     modifier = modifier,
     compact = true,
-    onClick = onClick
+    onClick = onClick,
   )
 }
 
@@ -322,7 +322,7 @@ fun SyncStatusChip(
 fun GistSyncStateBanner(
   syncState: GistSyncState,
   modifier: Modifier = Modifier,
-  showDescription: Boolean = true
+  showDescription: Boolean = true,
 ) {
   val visuals = getSyncStateVisuals(syncState)
 
@@ -330,12 +330,12 @@ fun GistSyncStateBanner(
     modifier = modifier.fillMaxWidth().testTag("gist_sync_state_banner_${visuals.testTagSuffix}"),
     colors = CardDefaults.cardColors(containerColor = visuals.containerColor),
     border = androidx.compose.foundation.BorderStroke(1.dp, visuals.borderColor),
-    shape = RoundedCornerShape(12.dp)
+    shape = RoundedCornerShape(12.dp),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(12.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.Start
+      horizontalArrangement = Arrangement.Start,
     ) {
       Box(
         modifier =
@@ -346,7 +346,7 @@ fun GistSyncStateBanner(
           imageVector = visuals.icon,
           contentDescription = null,
           tint = visuals.contentColor,
-          modifier = Modifier.size(20.dp)
+          modifier = Modifier.size(20.dp),
         )
       }
       Spacer(modifier = Modifier.width(12.dp))
@@ -355,13 +355,13 @@ fun GistSyncStateBanner(
           text = visuals.title,
           fontSize = 13.sp,
           fontWeight = FontWeight.Bold,
-          color = visuals.contentColor
+          color = visuals.contentColor,
         )
         if (showDescription) {
           Text(
             text = visuals.description,
             fontSize = 11.sp,
-            color = visuals.contentColor.copy(alpha = 0.8f)
+            color = visuals.contentColor.copy(alpha = 0.8f),
           )
         }
       }
@@ -377,7 +377,7 @@ data class FileSyncVisuals(
   val containerColor: Color,
   val borderColor: Color,
   val contentColor: Color,
-  val testTagSuffix: String
+  val testTagSuffix: String,
 )
 
 @Composable
@@ -391,7 +391,7 @@ fun getFileSyncVisuals(status: FileSyncStatus): FileSyncVisuals {
         containerColor = Color(0xFFE8F5E9),
         borderColor = Color(0xFFA5D6A7),
         contentColor = Color(0xFF2E7D32),
-        testTagSuffix = "synced"
+        testTagSuffix = "synced",
       )
     FileSyncStatus.PENDING ->
       FileSyncVisuals(
@@ -401,7 +401,7 @@ fun getFileSyncVisuals(status: FileSyncStatus): FileSyncVisuals {
         containerColor = Color(0xFFFFF3E0),
         borderColor = Color(0xFFFFE082),
         contentColor = Color(0xFFE65100),
-        testTagSuffix = "pending"
+        testTagSuffix = "pending",
       )
     FileSyncStatus.OUT_OF_SYNC ->
       FileSyncVisuals(
@@ -411,7 +411,7 @@ fun getFileSyncVisuals(status: FileSyncStatus): FileSyncVisuals {
         containerColor = Color(0xFFFFEBEE),
         borderColor = Color(0xFFEF9A9A),
         contentColor = Color(0xFFC62828),
-        testTagSuffix = "out_of_sync"
+        testTagSuffix = "out_of_sync",
       )
   }
 }
@@ -426,7 +426,7 @@ fun GistFileSyncStateIndicator(
   modifier: Modifier = Modifier,
   compact: Boolean = true,
   showIcon: Boolean = true,
-  onClick: (() -> Unit)? = null
+  onClick: (() -> Unit)? = null,
 ) {
   val visuals = getFileSyncVisuals(status)
   val rootModifier =
@@ -449,7 +449,7 @@ fun GistFileSyncStateIndicator(
             imageVector = visuals.icon,
             contentDescription = visuals.label,
             tint = visuals.contentColor,
-            modifier = Modifier.size(11.dp)
+            modifier = Modifier.size(11.dp),
           )
           Spacer(modifier = Modifier.width(3.dp))
         }
@@ -457,7 +457,7 @@ fun GistFileSyncStateIndicator(
           text = visuals.label,
           fontSize = 10.sp,
           fontWeight = FontWeight.Bold,
-          color = visuals.contentColor
+          color = visuals.contentColor,
         )
       }
     }
@@ -476,7 +476,7 @@ fun GistFileSyncStateIndicator(
   modifier: Modifier = Modifier,
   compact: Boolean = true,
   showIcon: Boolean = true,
-  onClick: (() -> Unit)? = null
+  onClick: (() -> Unit)? = null,
 ) {
   val status = resolveFileSyncStatus(isLocalOnly, isDirty, isDeleted, hasError)
   GistFileSyncStateIndicator(
@@ -484,7 +484,7 @@ fun GistFileSyncStateIndicator(
     modifier = modifier,
     compact = compact,
     showIcon = showIcon,
-    onClick = onClick
+    onClick = onClick,
   )
 }
 
@@ -496,18 +496,18 @@ fun GistFileSyncStateIndicator(
 fun GistFileSyncStateBanner(
   status: FileSyncStatus,
   modifier: Modifier = Modifier,
-  showDescription: Boolean = true
+  showDescription: Boolean = true,
 ) {
   val visuals = getFileSyncVisuals(status)
   Card(
     modifier = modifier.fillMaxWidth().testTag("file_sync_banner_${visuals.testTagSuffix}"),
     colors = CardDefaults.cardColors(containerColor = visuals.containerColor),
     border = androidx.compose.foundation.BorderStroke(1.dp, visuals.borderColor),
-    shape = RoundedCornerShape(8.dp)
+    shape = RoundedCornerShape(8.dp),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(10.dp),
-      verticalAlignment = Alignment.CenterVertically
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       Box(
         modifier =
@@ -518,7 +518,7 @@ fun GistFileSyncStateBanner(
           imageVector = visuals.icon,
           contentDescription = visuals.label,
           tint = visuals.contentColor,
-          modifier = Modifier.size(16.dp)
+          modifier = Modifier.size(16.dp),
         )
       }
       Spacer(modifier = Modifier.width(10.dp))
@@ -527,13 +527,13 @@ fun GistFileSyncStateBanner(
           text = visuals.label,
           fontSize = 12.sp,
           fontWeight = FontWeight.Bold,
-          color = visuals.contentColor
+          color = visuals.contentColor,
         )
         if (showDescription) {
           Text(
             text = visuals.description,
             fontSize = 11.sp,
-            color = visuals.contentColor.copy(alpha = 0.85f)
+            color = visuals.contentColor.copy(alpha = 0.85f),
           )
         }
       }

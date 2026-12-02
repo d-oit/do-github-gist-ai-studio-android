@@ -39,7 +39,7 @@ class LocalGistsScreenTest {
           isStarred = false,
           ownerLogin = "user1",
           ownerId = 100,
-          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/100"
+          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/100",
         ),
       files =
         listOf(
@@ -51,9 +51,9 @@ class LocalGistsScreenTest {
             language = "Kotlin",
             rawUrl = "https://gist.githubusercontent.com/raw/1",
             size = 100L,
-            content = "fun main() {\n  println(\"Hello World\")\n}"
+            content = "fun main() {\n  println(\"Hello World\")\n}",
           )
-        )
+        ),
     )
 
   private val sampleGist2 =
@@ -75,7 +75,7 @@ class LocalGistsScreenTest {
           isStarred = true,
           ownerLogin = "user2",
           ownerId = 200,
-          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/200"
+          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/200",
         ),
       files =
         listOf(
@@ -87,9 +87,9 @@ class LocalGistsScreenTest {
             language = "Kotlin",
             rawUrl = "https://gist.githubusercontent.com/raw/2",
             size = 200L,
-            content = "class Utils {\n  fun calculate() = 42\n}"
+            content = "class Utils {\n  fun calculate() = 42\n}",
           )
-        )
+        ),
     )
 
   @Test
@@ -103,7 +103,7 @@ class LocalGistsScreenTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -142,7 +142,7 @@ class LocalGistsScreenTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -169,7 +169,7 @@ class LocalGistsScreenTest {
         onToggleStar = {},
         onEdit = { editedGistId = it.gist.id },
         onDelete = { deletedGistId = it },
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -197,7 +197,7 @@ class LocalGistsScreenTest {
         onDelete = {},
         onPreview = {},
         isRefreshing = true,
-        onRefresh = {}
+        onRefresh = {},
       )
     }
 

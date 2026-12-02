@@ -18,16 +18,16 @@ class SyntaxHighlighterTest {
   fun test_highlight_kotlin_file() {
     val code =
       """
-            package com.example
-            @Volatile
-            class MyClass {
-                // This is a comment
-                val number = 42
-                fun test() {
-                    val str = "Hello"
-                }
-            }
-        """
+      package com.example
+      @Volatile
+      class MyClass {
+          // This is a comment
+          val number = 42
+          fun test() {
+              val str = "Hello"
+          }
+      }
+      """
         .trimIndent()
 
     val annotated = SyntaxHighlighter.highlight(code, "test.kt")
@@ -63,12 +63,12 @@ class SyntaxHighlighterTest {
   fun test_highlight_json_file() {
     val json =
       """
-            {
-                "id": 123,
-                "name": "Gist",
-                "is_public": true
-            }
-        """
+      {
+          "id": 123,
+          "name": "Gist",
+          "is_public": true
+      }
+      """
         .trimIndent()
 
     val annotated = SyntaxHighlighter.highlight(json, "test.json")
@@ -94,11 +94,11 @@ class SyntaxHighlighterTest {
   fun test_highlight_xml_file() {
     val xml =
       """
-            <gist id="123">
-                <!-- This is XML comment -->
-                <file name="test.kt" />
-            </gist>
-        """
+      <gist id="123">
+          <!-- This is XML comment -->
+          <file name="test.kt" />
+      </gist>
+      """
         .trimIndent()
 
     val annotated = SyntaxHighlighter.highlight(xml, "test.xml")

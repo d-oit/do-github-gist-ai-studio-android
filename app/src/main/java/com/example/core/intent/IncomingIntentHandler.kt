@@ -9,7 +9,7 @@ sealed interface IncomingAppAction {
   data class CreateDraftFromShare(
     val description: String,
     val filename: String,
-    val content: String
+    val content: String,
   ) : IncomingAppAction
 
   data class OpenOrImportGist(val gistId: String) : IncomingAppAction
@@ -76,7 +76,7 @@ object IncomingIntentHandler {
     return IncomingAppAction.CreateDraftFromShare(
       description = description,
       filename = filename,
-      content = sanitizedContent
+      content = sanitizedContent,
     )
   }
 

@@ -21,13 +21,13 @@ class LocalGistAiModelTest {
       listOf(
         "MainScreen.kt" to
           """
-        package com.example
-        import androidx.compose.runtime.Composable
-        @Composable
-        fun MainScreen() {
-          // compose view code
-        }
-      """
+          package com.example
+          import androidx.compose.runtime.Composable
+          @Composable
+          fun MainScreen() {
+            // compose view code
+          }
+          """
             .trimIndent()
       )
 
@@ -47,14 +47,14 @@ class LocalGistAiModelTest {
       listOf(
         "Screen.kt" to
           """
-        package com.example
-        import androidx.compose.runtime.Composable
-        import androidx.compose.runtime.mutableStateOf
-        @Composable
-        fun Screen() {
-          val state = mutableStateOf("bad")
-        }
-      """
+          package com.example
+          import androidx.compose.runtime.Composable
+          import androidx.compose.runtime.mutableStateOf
+          @Composable
+          fun Screen() {
+            val state = mutableStateOf("bad")
+          }
+          """
             .trimIndent()
       )
 
@@ -74,8 +74,8 @@ class LocalGistAiModelTest {
       listOf(
         "config.py" to
           """
-        API_KEY = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"
-      """
+          API_KEY = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"
+          """
             .trimIndent()
       )
 
@@ -93,11 +93,11 @@ class LocalGistAiModelTest {
       listOf(
         "Helper.kt" to
           """
-        fun helper() {
-          println("I am printing some debug logs")
-          Log.d("Helper", "debug message")
-        }
-      """
+          fun helper() {
+            println("I am printing some debug logs")
+            Log.d("Helper", "debug message")
+          }
+          """
             .trimIndent()
       )
 
@@ -174,7 +174,7 @@ class LocalGistAiModelTest {
     assertEquals("Excellent", parsed.maintainabilityIndex)
     assertEquals(
       listOf("Extract dispatcher injection for testability."),
-      parsed.optimizationSuggestions
+      parsed.optimizationSuggestions,
     )
     assertEquals(listOf("#Kotlin", "#Coroutines"), parsed.recommendedTags)
   }

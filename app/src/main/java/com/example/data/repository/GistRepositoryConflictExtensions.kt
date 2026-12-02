@@ -7,7 +7,7 @@ import java.util.UUID
 
 suspend fun GistRepository.resolveConflict(
   conflict: ConflictGistData,
-  strategy: ConflictResolutionStrategy
+  strategy: ConflictResolutionStrategy,
 ): Result<Unit> {
   return try {
     when (strategy) {
@@ -21,7 +21,7 @@ suspend fun GistRepository.resolveConflict(
           GistRequest(
             description = conflict.localGist.gist.description,
             isPublic = conflict.localGist.gist.isPublic,
-            files = fileRequests
+            files = fileRequests,
           )
         val response = apiService.updateGist(conflict.localGist.gist.id, request)
         saveResponseToDb(
@@ -31,7 +31,7 @@ suspend fun GistRepository.resolveConflict(
           isDirty = false,
           isStarred = conflict.localGist.gist.isStarred,
           isStarredDirty = false,
-          overrideTags = conflict.localGist.gist.tags
+          overrideTags = conflict.localGist.gist.tags,
         )
         invalidateListEtags(gistId = conflict.localGist.gist.id)
         setActiveConflict(null)
@@ -39,7 +39,7 @@ suspend fun GistRepository.resolveConflict(
           status = "SUCCESS",
           message = "Conflict resolved: kept local version",
           syncedCount = 1,
-          trigger = "CONFLICT_RESOLUTION"
+          trigger = "CONFLICT_RESOLUTION",
         )
         Result.success(Unit)
       }
@@ -52,14 +52,14 @@ suspend fun GistRepository.resolveConflict(
           isDirty = false,
           isStarred = conflict.localGist.gist.isStarred,
           isStarredDirty = false,
-          overrideTags = conflict.localGist.gist.tags
+          overrideTags = conflict.localGist.gist.tags,
         )
         setActiveConflict(null)
         recordSyncEvent(
           status = "SUCCESS",
           message = "Conflict resolved: accepted remote version",
           syncedCount = 1,
-          trigger = "CONFLICT_RESOLUTION"
+          trigger = "CONFLICT_RESOLUTION",
         )
         Result.success(Unit)
       }
@@ -73,7 +73,7 @@ suspend fun GistRepository.resolveConflict(
             description = copyDescription,
             isLocalOnly = true,
             isDirty = false,
-            lastSyncedUpdatedAt = ""
+            lastSyncedUpdatedAt = "",
           )
         val copyFiles =
           conflict.localGist.files.map { file ->
@@ -86,7 +86,7 @@ suspend fun GistRepository.resolveConflict(
               language = file.language,
               rawUrl = "",
               size = plain.length.toLong(),
-              content = encryptContent(plain)
+              content = encryptContent(plain),
             )
           }
         gistDao.upsertGistWithFiles(copyGistEntity, copyFiles)
@@ -99,14 +99,14 @@ suspend fun GistRepository.resolveConflict(
           isDirty = false,
           isStarred = conflict.localGist.gist.isStarred,
           isStarredDirty = false,
-          overrideTags = conflict.localGist.gist.tags
+          overrideTags = conflict.localGist.gist.tags,
         )
         setActiveConflict(null)
         recordSyncEvent(
           status = "SUCCESS",
           message = "Conflict resolved: saved local copy and accepted remote",
           syncedCount = 1,
-          trigger = "CONFLICT_RESOLUTION"
+          trigger = "CONFLICT_RESOLUTION",
         )
         Result.success(Unit)
       }

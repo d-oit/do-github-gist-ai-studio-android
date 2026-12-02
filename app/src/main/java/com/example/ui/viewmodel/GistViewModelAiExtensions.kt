@@ -17,7 +17,7 @@ fun GistViewModel.analyzeGistContent(description: String, files: List<Pair<Strin
         LocalGistAiModel.analyzeGist(
           description = description,
           files = files,
-          allowOnline = allowOnline
+          allowOnline = allowOnline,
         )
       _aiAnalysis.value = result
     } catch (e: Exception) {

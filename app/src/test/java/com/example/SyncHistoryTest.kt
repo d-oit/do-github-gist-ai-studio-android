@@ -45,7 +45,7 @@ class SyncHistoryTest {
         apiService = fakeApiService,
         configPrefs = configPrefs,
         searchHistoryDao = database.searchHistoryDao(),
-        syncHistoryDao = syncHistoryDao
+        syncHistoryDao = syncHistoryDao,
       )
   }
 
@@ -64,7 +64,7 @@ class SyncHistoryTest {
         syncedCount = 3,
         failedCount = 0,
         cachedGistsCount = 5,
-        trigger = "MANUAL"
+        trigger = "MANUAL",
       )
     val id = syncHistoryDao.insertSyncEvent(event)
     assertTrue(id > 0)
@@ -85,7 +85,7 @@ class SyncHistoryTest {
       syncedCount = 0,
       failedCount = 2,
       cachedCount = 4,
-      trigger = "BACKGROUND"
+      trigger = "BACKGROUND",
     )
 
     val history = repository.syncHistory.first()
@@ -104,7 +104,7 @@ class SyncHistoryTest {
           timestamp = 1000L,
           status = "SUCCESS",
           message = "Event 1",
-          cachedGistsCount = 2
+          cachedGistsCount = 2,
         )
       )
     val id2 =
@@ -113,7 +113,7 @@ class SyncHistoryTest {
           timestamp = 2000L,
           status = "SUCCESS",
           message = "Event 2",
-          cachedGistsCount = 2
+          cachedGistsCount = 2,
         )
       )
 

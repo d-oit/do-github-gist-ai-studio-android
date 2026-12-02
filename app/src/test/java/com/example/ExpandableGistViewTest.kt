@@ -39,7 +39,7 @@ class ExpandableGistViewTest {
           isDirty = false,
           ownerLogin = "testuser",
           ownerId = 1,
-          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1"
+          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1",
         ),
       files =
         listOf(
@@ -51,9 +51,9 @@ class ExpandableGistViewTest {
             language = "Kotlin",
             rawUrl = "https://gist.githubusercontent.com/main.kt",
             size = 120,
-            content = "fun main() { println(\"Decrypted Secret Code\") }"
+            content = "fun main() { println(\"Decrypted Secret Code\") }",
           )
-        )
+        ),
     )
 
   @Test
@@ -65,7 +65,7 @@ class ExpandableGistViewTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -99,7 +99,7 @@ class ExpandableGistViewTest {
         onEdit = {},
         onDelete = {},
         onTogglePin = {},
-        onToggleStar = {}
+        onToggleStar = {},
       )
     }
 

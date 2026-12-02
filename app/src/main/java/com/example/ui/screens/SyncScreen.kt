@@ -68,27 +68,37 @@ fun SyncScreen(
   onExplorerModeChange: ((ExplorerMode) -> Unit)? = null,
   explorerUsername: String = "",
   onExplorerUsernameChange: ((String) -> Unit)? = null,
-  onImportClick: ((String) -> Unit)? = null
+  onImportClick: ((String) -> Unit)? = null,
+  explorerPage: Int = 1,
+  explorerHasMorePages: Boolean = false,
+  isLoadingMoreRemote: Boolean = false,
+  onLoadMoreRemote: (() -> Unit)? = null,
+  pendingCommentsCount: Int = 0,
 ) {
   val unsynced =
-    remember(gists) { gists.filter { it.gist.isLocalOnly || it.gist.isDirty || it.gist.isDeleted } }
+    remember(gists) {
+      gists.filter {
+        it.gist.isLocalOnly || it.gist.isDirty || it.gist.isDeleted || it.gist.isStarredDirty
+      }
+    }
+  val totalPendingCount = unsynced.size + pendingCommentsCount
   val scrollState = rememberScrollState()
 
   Column(
     modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Top
+    verticalArrangement = Arrangement.Top,
   ) {
     // Status Bar
     SyncStatusBar(
       lastSyncTime = lastSyncTime,
       syncStatus = syncStatus,
-      isOfflineOnly = isOfflineOnly
+      isOfflineOnly = isOfflineOnly,
     )
 
     Spacer(modifier = Modifier.height(16.dp))
 
-    // Synchronization Dashboard for locally modified Gists
+    // Synchronization Dashboard for locally modified Gists and Comments
     SyncStatusDashboardView(
       gists = gists,
       isSyncing = isSyncing,
@@ -97,7 +107,8 @@ fun SyncScreen(
       lastSyncTime = lastSyncTime,
       syncStatus = syncStatus,
       isOfflineOnly = isOfflineOnly,
-      onToggleOfflineOnly = onToggleOfflineOnly
+      onToggleOfflineOnly = onToggleOfflineOnly,
+      pendingCommentsCount = pendingCommentsCount,
     )
 
     // Local state card
@@ -107,39 +118,39 @@ fun SyncScreen(
         Modifier.size(100.dp)
           .clip(CircleShape)
           .background(MaterialTheme.colorScheme.primaryContainer),
-      contentAlignment = Alignment.Center
+      contentAlignment = Alignment.Center,
     ) {
       Icon(
         imageVector =
-          if (unsynced.isEmpty()) Icons.Default.CloudDone else Icons.Default.CloudUpload,
+          if (totalPendingCount == 0) Icons.Default.CloudDone else Icons.Default.CloudUpload,
         contentDescription = "Sync state",
         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.size(48.dp)
+        modifier = Modifier.size(48.dp),
       )
     }
 
     Spacer(modifier = Modifier.height(24.dp))
 
     Text(
-      text = if (unsynced.isEmpty()) "All Gists Synchronized" else "Offline Changes Pending",
+      text = if (totalPendingCount == 0) "All Gists Synchronized" else "Offline Changes Pending",
       fontSize = 20.sp,
       fontWeight = FontWeight.Bold,
-      color = MaterialTheme.colorScheme.onBackground
+      color = MaterialTheme.colorScheme.onBackground,
     )
 
     Spacer(modifier = Modifier.height(8.dp))
 
     Text(
       text =
-        if (unsynced.isEmpty()) {
+        if (totalPendingCount == 0) {
           "Your local repository matches your cloud profile perfectly."
         } else {
-          "You have ${unsynced.size} unsaved changes waiting to be pushed online."
+          "You have $totalPendingCount unsaved changes waiting to be pushed online."
         },
       fontSize = 14.sp,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-      modifier = Modifier.padding(horizontal = 24.dp)
+      modifier = Modifier.padding(horizontal = 24.dp),
     )
 
     if (unsynced.isNotEmpty()) {
@@ -150,7 +161,7 @@ fun SyncScreen(
           Modifier.fillMaxWidth()
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surface,
       ) {
         Column(modifier = Modifier.padding(12.dp)) {
           Text(
@@ -158,13 +169,13 @@ fun SyncScreen(
             fontWeight = FontWeight.Bold,
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.padding(bottom = 8.dp),
           )
           unsynced.forEach { item ->
             Row(
               modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
               horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically
+              verticalAlignment = Alignment.CenterVertically,
             ) {
               Text(
                 text = item.files.firstOrNull()?.filename ?: "untitled",
@@ -173,7 +184,7 @@ fun SyncScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
               )
               Box(
                 modifier =
@@ -181,9 +192,11 @@ fun SyncScreen(
                       when {
                         item.gist.isDeleted -> MaterialTheme.colorScheme.errorContainer
                         item.gist.isLocalOnly -> MaterialTheme.colorScheme.error
+                        item.gist.isStarredDirty && !item.gist.isDirty ->
+                          MaterialTheme.colorScheme.tertiaryContainer
                         else -> MaterialTheme.colorScheme.primaryContainer
                       },
-                      RoundedCornerShape(6.dp)
+                      RoundedCornerShape(6.dp),
                     )
                     .padding(horizontal = 6.dp, vertical = 2.dp)
               ) {
@@ -192,6 +205,9 @@ fun SyncScreen(
                     when {
                       item.gist.isDeleted -> "Delete"
                       item.gist.isLocalOnly -> "Draft"
+                      item.gist.isDirty -> "Dirty"
+                      item.gist.isStarredDirty && item.gist.isStarred -> "Star Pending"
+                      item.gist.isStarredDirty -> "Unstar Pending"
                       else -> "Dirty"
                     },
                   fontSize = 10.sp,
@@ -200,8 +216,10 @@ fun SyncScreen(
                     when {
                       item.gist.isDeleted -> MaterialTheme.colorScheme.onErrorContainer
                       item.gist.isLocalOnly -> MaterialTheme.colorScheme.onError
+                      item.gist.isStarredDirty && !item.gist.isDirty ->
+                        MaterialTheme.colorScheme.onTertiaryContainer
                       else -> MaterialTheme.colorScheme.onPrimaryContainer
-                    }
+                    },
                 )
               }
             }
@@ -214,19 +232,19 @@ fun SyncScreen(
 
     Button(
       onClick = onSyncClick,
-      enabled = !isSyncing && unsynced.isNotEmpty(),
+      enabled = !isSyncing && totalPendingCount > 0,
       colors =
         ButtonDefaults.buttonColors(
           containerColor = MaterialTheme.colorScheme.primary,
-          contentColor = MaterialTheme.colorScheme.onPrimary
+          contentColor = MaterialTheme.colorScheme.onPrimary,
         ),
       shape = RoundedCornerShape(12.dp),
-      modifier = Modifier.fillMaxWidth().height(48.dp).testTag("sync_submit_button")
+      modifier = Modifier.fillMaxWidth().height(48.dp).testTag("sync_submit_button"),
     ) {
       if (isSyncing) {
         CircularProgressIndicator(
           modifier = Modifier.size(24.dp),
-          color = MaterialTheme.colorScheme.onPrimary
+          color = MaterialTheme.colorScheme.onPrimary,
         )
       } else {
         Text("Sync with GitHub", fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -238,7 +256,7 @@ fun SyncScreen(
     SyncHistoryView(
       history = syncHistory,
       onClearHistory = onClearSyncHistory,
-      onDeleteEvent = onDeleteSyncEvent
+      onDeleteEvent = onDeleteSyncEvent,
     )
 
     Spacer(modifier = Modifier.height(24.dp))
@@ -256,7 +274,11 @@ fun SyncScreen(
       explorerUsername = explorerUsername,
       onExplorerUsernameChange = onExplorerUsernameChange,
       onImportClick = onImportClick,
-      modifier = Modifier.padding(bottom = 24.dp)
+      explorerPage = explorerPage,
+      hasMorePages = explorerHasMorePages,
+      isLoadingMore = isLoadingMoreRemote,
+      onLoadMore = onLoadMoreRemote,
+      modifier = Modifier.padding(bottom = 24.dp),
     )
   }
 }

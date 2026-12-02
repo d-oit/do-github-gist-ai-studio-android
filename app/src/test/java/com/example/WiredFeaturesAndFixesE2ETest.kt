@@ -91,7 +91,7 @@ class WiredFeaturesAndFixesE2ETest {
         configPrefs = configPrefs,
         searchHistoryDao = database.searchHistoryDao(),
         contentEncryptor = GistContentEncryptor(context),
-        syncHistoryDao = database.syncHistoryDao()
+        syncHistoryDao = database.syncHistoryDao(),
       )
     viewModel =
       GistViewModel(
@@ -100,7 +100,7 @@ class WiredFeaturesAndFixesE2ETest {
         appConfiguration =
           object : AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = null
-          }
+          },
       )
   }
 
@@ -135,15 +135,15 @@ class WiredFeaturesAndFixesE2ETest {
                   language = "Kotlin",
                   rawUrl = "",
                   size = 10L,
-                  content = "val v = 1"
+                  content = "val v = 1",
                 )
-            )
+            ),
         )
       repository.saveResponseToDb(
         response = initialRemote,
         isPinned = false,
         isLocalOnly = false,
-        isDirty = false
+        isDirty = false,
       )
 
       // 1. User edits locally offline
@@ -153,7 +153,7 @@ class WiredFeaturesAndFixesE2ETest {
         files = listOf("main.kt" to "val v = 2 // local"),
         isPublic = true,
         isPinned = false,
-        tags = listOf("kotlin")
+        tags = listOf("kotlin"),
       )
 
       // 2. Meanwhile remote Gist was modified on GitHub with a newer updatedAt
@@ -170,9 +170,9 @@ class WiredFeaturesAndFixesE2ETest {
                   language = "Kotlin",
                   rawUrl = "",
                   size = 20L,
-                  content = "val v = 99 // remote"
+                  content = "val v = 99 // remote",
                 )
-            )
+            ),
         )
       )
 
@@ -226,9 +226,9 @@ class WiredFeaturesAndFixesE2ETest {
                   language = "Python",
                   rawUrl = "",
                   size = 14L,
-                  content = "print('hello')"
+                  content = "print('hello')",
                 )
-            )
+            ),
         )
       )
 
@@ -259,7 +259,7 @@ class WiredFeaturesAndFixesE2ETest {
         description = "History Draft",
         files = listOf("history.kt" to "val h = 1"),
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
 
       val result = repository.syncWithGitHub(trigger = "MANUAL")
@@ -292,7 +292,7 @@ class WiredFeaturesAndFixesE2ETest {
           description = "Bulk Target Draft",
           files = listOf("bulk.kt" to "val b = 1"),
           isPublic = false,
-          isPinned = false
+          isPinned = false,
         )
 
       composeTestRule.setContent { MyApplicationTheme { GistHubAppScreen(viewModel) } }
@@ -319,7 +319,7 @@ class WiredFeaturesAndFixesE2ETest {
       assertNotNull(taggedGist)
       assertTrue(
         "Tag should be applied via bulk dialog",
-        taggedGist!!.gist.tags.contains("archived")
+        taggedGist!!.gist.tags.contains("archived"),
       )
 
       // Bulk Delete via GistBatchDeleteDialog confirmation
@@ -331,7 +331,7 @@ class WiredFeaturesAndFixesE2ETest {
 
       assertNull(
         "Draft should be deleted after confirming bulk delete",
-        repository.getGist(draftId)
+        repository.getGist(draftId),
       )
       composeTestRule.onNodeWithText("No offline changes or local drafts.").assertIsDisplayed()
     }

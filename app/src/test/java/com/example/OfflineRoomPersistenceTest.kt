@@ -47,7 +47,7 @@ class OfflineRoomPersistenceTest {
         gistDao = db.gistDao(),
         apiService = fakeApi,
         configPrefs = configPrefs,
-        contentEncryptor = encryptor
+        contentEncryptor = encryptor,
       )
   }
 
@@ -68,7 +68,7 @@ class OfflineRoomPersistenceTest {
         files = listOf("offline_main.kt" to "fun offline() = true"),
         isPublic = false,
         isPinned = true,
-        tags = listOf("offline", "room", "kotlin")
+        tags = listOf("offline", "room", "kotlin"),
       )
 
     // Verify draft was created and persisted in local Room DB
@@ -105,7 +105,7 @@ class OfflineRoomPersistenceTest {
         tags = listOf("cached", "offline"),
         ownerLogin = "testuser",
         ownerId = 1,
-        ownerAvatarUrl = ""
+        ownerAvatarUrl = "",
       )
     val syncedFile =
       GistFileEntity(
@@ -116,7 +116,7 @@ class OfflineRoomPersistenceTest {
         language = "Kotlin",
         rawUrl = "",
         size = 20,
-        content = repository.encryptContent("val cached = true")
+        content = repository.encryptContent("val cached = true"),
       )
 
     db.gistDao().upsertGistWithFiles(syncedEntity, listOf(syncedFile))
@@ -129,7 +129,7 @@ class OfflineRoomPersistenceTest {
     val fetchResult = repository.fetchFromRemote()
     assertTrue(
       "fetchFromRemote should fail gracefully when network is unavailable",
-      fetchResult.isFailure
+      fetchResult.isFailure,
     )
 
     // Verify local Room data is still completely accessible offline
@@ -147,7 +147,7 @@ class OfflineRoomPersistenceTest {
         description = "Original Description",
         files = listOf("code.kt" to "val v1 = 1"),
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
 
     // Edit local draft offline
@@ -157,7 +157,7 @@ class OfflineRoomPersistenceTest {
       files = listOf("code.kt" to "val v2 = 2"),
       isPublic = true,
       isPinned = true,
-      tags = listOf("updated", "offline")
+      tags = listOf("updated", "offline"),
     )
 
     // Retrieve updated entry from Room DB
@@ -174,7 +174,7 @@ class OfflineRoomPersistenceTest {
       files = listOf("db.kt" to "class AppDatabase"),
       isPublic = false,
       isPinned = false,
-      tags = listOf("architecture", "database")
+      tags = listOf("architecture", "database"),
     )
 
     repository.createLocalDraft(
@@ -182,7 +182,7 @@ class OfflineRoomPersistenceTest {
       files = listOf("Theme.kt" to "MaterialTheme"),
       isPublic = false,
       isPinned = false,
-      tags = listOf("ui", "compose")
+      tags = listOf("ui", "compose"),
     )
 
     val dbSearchFlow = repository.searchLocalGists("Database")

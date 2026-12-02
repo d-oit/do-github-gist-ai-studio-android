@@ -37,13 +37,13 @@ fun UserAvatarPlaceholder(login: String, size: androidx.compose.ui.unit.Dp = 36.
   Box(
     modifier =
       Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-    contentAlignment = Alignment.Center
+    contentAlignment = Alignment.Center,
   ) {
     Text(
       text = initial,
       color = MaterialTheme.colorScheme.onPrimaryContainer,
       fontWeight = FontWeight.Bold,
-      fontSize = (size.value * 0.45f).sp
+      fontSize = (size.value * 0.45f).sp,
     )
   }
 }
@@ -70,13 +70,13 @@ fun DetailedCreationInfoCard(item: GistWithFiles) {
     colors =
       CardDefaults.cardColors(
         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f)
-      )
+      ),
   ) {
     Column(modifier = Modifier.padding(16.dp)) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
       ) {
         UserAvatarPlaceholder(login = item.gist.ownerLogin, size = 40.dp)
         Spacer(modifier = Modifier.width(12.dp))
@@ -85,12 +85,12 @@ fun DetailedCreationInfoCard(item: GistWithFiles) {
             text = "@${item.gist.ownerLogin}",
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
           )
           Text(
             text = if (item.gist.isPublic) "Public Gist" else "Secret Gist",
             fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
@@ -106,7 +106,7 @@ fun DetailedCreationInfoCard(item: GistWithFiles) {
             formatGistDate(item.gist.createdAt),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
           )
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -115,7 +115,7 @@ fun DetailedCreationInfoCard(item: GistWithFiles) {
             formatGistDate(item.gist.updatedAt),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
           )
         }
         if (item.gist.htmlUrl.isNotEmpty()) {
@@ -135,7 +135,7 @@ fun DetailedCreationInfoCard(item: GistWithFiles) {
                 .testTag("detail_web_url_row")
                 .padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
           ) {
             Text("Web URL", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
@@ -145,7 +145,7 @@ fun DetailedCreationInfoCard(item: GistWithFiles) {
               color = MaterialTheme.colorScheme.primary,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
-              modifier = Modifier.weight(1f, fill = false).padding(start = 16.dp)
+              modifier = Modifier.weight(1f, fill = false).padding(start = 16.dp),
             )
           }
         }

@@ -28,7 +28,7 @@ class SyncNotificationUtilTest {
       SyncNotificationUtil.showSyncStatusSnackbar(
         snackbarHostState = hostState,
         syncStatus = status,
-        onDismiss = { dismissed = true }
+        onDismiss = { dismissed = true },
       )
     }
     yield()
@@ -49,7 +49,7 @@ class SyncNotificationUtilTest {
       SyncNotificationUtil.showSyncStatusSnackbar(
         snackbarHostState = hostState,
         syncStatus = status,
-        onDismiss = { dismissed = true }
+        onDismiss = { dismissed = true },
       )
     }
     yield()

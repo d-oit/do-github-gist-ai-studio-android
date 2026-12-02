@@ -15,7 +15,7 @@ data class GistAiAnalysis(
   val recommendedTags: List<String>,
   val isOnlineGenerated: Boolean,
   val engineLabel: String = "On-Device Heuristic Engine",
-  val fallbackNotice: String? = null
+  val fallbackNotice: String? = null,
 )
 
 object LocalGistAiModel {
@@ -30,7 +30,7 @@ object LocalGistAiModel {
   suspend fun analyzeGist(
     description: String,
     files: List<Pair<String, String>>,
-    allowOnline: Boolean = true
+    allowOnline: Boolean = true,
   ): GistAiAnalysis =
     withContext(Dispatchers.IO) {
       Log.d(TAG, "Starting Gist AI analysis. Files: ${files.size}, allowOnline: $allowOnline")
@@ -69,7 +69,7 @@ object LocalGistAiModel {
   suspend fun analyzeGist(
     description: String,
     files: List<Pair<String, String>>,
-    apiKey: String?
+    apiKey: String?,
   ): GistAiAnalysis = analyzeGist(description, files, allowOnline = !apiKey.isNullOrBlank())
 
   /**
@@ -104,7 +104,7 @@ object LocalGistAiModel {
         "catch",
         "filter",
         "map {",
-        "forEach"
+        "forEach",
       )
 
     var totalBranchCount = 0
@@ -194,7 +194,7 @@ object LocalGistAiModel {
           "secret =",
           "ghp_",
           "api_key:",
-          "password:"
+          "password:",
         )
       secretPatterns.forEach { pattern ->
         if (lowerContent.contains(pattern)) {
@@ -231,15 +231,14 @@ object LocalGistAiModel {
       }
 
     // Maintainability index
-    val commentLines =
-      files.sumOf { (_, content) ->
-        content.lines().count {
-          it.trim().startsWith("//") ||
-            it.trim().startsWith("#") ||
-            it.trim().startsWith("/*") ||
-            it.trim().startsWith("*")
-        }
+    val commentLines = files.sumOf { (_, content) ->
+      content.lines().count {
+        it.trim().startsWith("//") ||
+          it.trim().startsWith("#") ||
+          it.trim().startsWith("/*") ||
+          it.trim().startsWith("*")
       }
+    }
     val commentRatio = if (totalLoc > 0) commentLines.toFloat() / totalLoc else 0f
     val maintainabilityIndex =
       when {
@@ -272,10 +271,9 @@ object LocalGistAiModel {
     } else {
       val nonExtensionSpecialNames =
         setOf("makefile", "dockerfile", "license", "jenkinsfile", "vagrantfile", "readme")
-      val hasFileWithoutExtension =
-        files.any { (name, _) ->
-          !name.contains(".") && !nonExtensionSpecialNames.contains(name.lowercase())
-        }
+      val hasFileWithoutExtension = files.any { (name, _) ->
+        !name.contains(".") && !nonExtensionSpecialNames.contains(name.lowercase())
+      }
       if (hasFileWithoutExtension) {
         optims.add(
           "Syntax Highlighting: Some files do not have an extension. GitHub Gist supports any name, but adding a standard file extension ensures proper color formatting and syntax rendering."
@@ -301,7 +299,7 @@ object LocalGistAiModel {
       optimizationSuggestions = optims,
       recommendedTags = tags.toList(),
       isOnlineGenerated = false,
-      engineLabel = OFFLINE_ENGINE_LABEL
+      engineLabel = OFFLINE_ENGINE_LABEL,
     )
   }
 }

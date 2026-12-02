@@ -31,7 +31,7 @@ fun GistViewModel.saveAutoSavedDraft(
   files: List<Pair<String, String>>,
   isPublic: Boolean,
   isPinned: Boolean,
-  tags: List<String>
+  tags: List<String>,
 ) {
   val draftFiles = files.map { DraftFile(it.first, it.second) }
   val draft =
@@ -42,7 +42,7 @@ fun GistViewModel.saveAutoSavedDraft(
       isPublic = isPublic,
       isPinned = isPinned,
       tags = tags,
-      timestamp = System.currentTimeMillis()
+      timestamp = System.currentTimeMillis(),
     )
   configPrefs.saveAutoSavedDraft(draft)
 }
@@ -57,7 +57,7 @@ fun GistViewModel.detectLanguage(filename: String, content: String? = null): Str
 
 fun GistViewModel.detectLanguageResult(
   filename: String,
-  content: String? = null
+  content: String? = null,
 ): com.example.data.repository.LanguageDetectionResult {
   return repository.detectLanguageResult(filename, content)
 }
@@ -66,7 +66,7 @@ fun GistViewModel.exportBackup(
   context: Context,
   uri: Uri,
   ioDispatcher: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.IO,
-  onResult: (Boolean, String) -> Unit
+  onResult: (Boolean, String) -> Unit,
 ) {
   BackupExporter.exportBackup(
     scope = viewModelScope,
@@ -74,7 +74,7 @@ fun GistViewModel.exportBackup(
     context = context,
     uri = uri,
     ioDispatcher = ioDispatcher,
-    onResult = onResult
+    onResult = onResult,
   )
 }
 
@@ -82,7 +82,7 @@ fun GistViewModel.importBackup(
   context: Context,
   uri: Uri,
   ioDispatcher: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.IO,
-  onResult: (Boolean, String, Int) -> Unit
+  onResult: (Boolean, String, Int) -> Unit,
 ) {
   BackupImporter.importBackup(
     scope = viewModelScope,
@@ -90,7 +90,7 @@ fun GistViewModel.importBackup(
     context = context,
     uri = uri,
     ioDispatcher = ioDispatcher,
-    onResult = onResult
+    onResult = onResult,
   )
 }
 

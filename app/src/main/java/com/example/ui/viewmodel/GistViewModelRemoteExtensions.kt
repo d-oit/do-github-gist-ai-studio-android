@@ -1,8 +1,10 @@
 package com.example.ui.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import com.example.data.repository.fetchPublicGists
-import com.example.data.repository.fetchUserGists
+import com.example.data.remote.api.GitHubPagination
+import com.example.data.repository.fetchGistsDirectlyPaginated
+import com.example.data.repository.fetchPublicGistsPaginated
+import com.example.data.repository.fetchUserGistsPaginated
 import kotlinx.coroutines.launch
 
 fun GistViewModel.forkGist(id: String) {
@@ -18,7 +20,7 @@ fun GistViewModel.forkGist(id: String) {
         repository.updateSyncStatus(
           com.example.data.repository.SyncStatus.Success(
             "Successfully forked and saved locally!",
-            System.currentTimeMillis()
+            System.currentTimeMillis(),
           )
         )
         fetchRemoteGistsDirectly()
@@ -36,6 +38,8 @@ fun GistViewModel.forkGist(id: String) {
 fun GistViewModel.setExplorerMode(mode: ExplorerMode) {
   _explorerMode.value = mode
   _remoteError.value = null
+  _explorerPage.value = GitHubPagination.MIN_PAGE
+  _explorerHasMorePages.value = false
   if (mode != ExplorerMode.USER || _explorerUsername.value.isNotBlank()) {
     fetchRemoteGistsDirectly()
   }
@@ -53,17 +57,73 @@ fun GistViewModel.fetchRemoteGistsDirectly() {
   viewModelScope.launch {
     _isFetchingRemote.value = true
     _remoteError.value = null
+    val perPage = _gistsPerPage.value
     val result =
       when (_explorerMode.value) {
-        ExplorerMode.MINE -> repository.fetchGistsDirectly()
-        ExplorerMode.PUBLIC -> repository.fetchPublicGists()
-        ExplorerMode.USER -> repository.fetchUserGists(_explorerUsername.value)
+        ExplorerMode.MINE ->
+          repository.fetchGistsDirectlyPaginated(
+            page = GitHubPagination.MIN_PAGE,
+            perPage = perPage,
+          )
+        ExplorerMode.PUBLIC ->
+          repository.fetchPublicGistsPaginated(page = GitHubPagination.MIN_PAGE, perPage = perPage)
+        ExplorerMode.USER ->
+          repository.fetchUserGistsPaginated(
+            username = _explorerUsername.value,
+            page = GitHubPagination.MIN_PAGE,
+            perPage = perPage,
+          )
       }
     result
-      .onSuccess { list -> _remoteGists.value = list }
+      .onSuccess { paged ->
+        _remoteGists.value = paged.items
+        _explorerPage.value = paged.page
+        _explorerHasMorePages.value = paged.hasMorePages
+      }
       .onFailure { error ->
         _remoteError.value = error.localizedMessage ?: error.message ?: "Unknown error"
       }
     _isFetchingRemote.value = false
+  }
+}
+
+fun GistViewModel.loadMoreRemoteGists() {
+  if (
+    isOfflineOnly.value ||
+      _isFetchingRemote.value ||
+      _isLoadingMoreRemote.value ||
+      !_explorerHasMorePages.value
+  ) {
+    return
+  }
+  viewModelScope.launch {
+    _isLoadingMoreRemote.value = true
+    _remoteError.value = null
+    val nextPage = _explorerPage.value + 1
+    val perPage = _gistsPerPage.value
+    val result =
+      when (_explorerMode.value) {
+        ExplorerMode.MINE ->
+          repository.fetchGistsDirectlyPaginated(page = nextPage, perPage = perPage)
+        ExplorerMode.PUBLIC ->
+          repository.fetchPublicGistsPaginated(page = nextPage, perPage = perPage)
+        ExplorerMode.USER ->
+          repository.fetchUserGistsPaginated(
+            username = _explorerUsername.value,
+            page = nextPage,
+            perPage = perPage,
+          )
+      }
+    result
+      .onSuccess { paged ->
+        val merged = (_remoteGists.value + paged.items).distinctBy { it.id ?: it.hashCode() }
+        _remoteGists.value = merged
+        _explorerPage.value = paged.page
+        _explorerHasMorePages.value = paged.hasMorePages
+      }
+      .onFailure { error ->
+        _remoteError.value = error.localizedMessage ?: error.message ?: "Unknown error"
+      }
+    _isLoadingMoreRemote.value = false
   }
 }

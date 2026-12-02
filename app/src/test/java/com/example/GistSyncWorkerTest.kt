@@ -64,7 +64,7 @@ class GistSyncWorkerTest {
         gistDao = database.gistDao(),
         apiService = fakeApiService,
         configPrefs = configPrefs,
-        syncHistoryDao = database.syncHistoryDao()
+        syncHistoryDao = database.syncHistoryDao(),
       )
   }
 
@@ -152,7 +152,7 @@ class GistSyncWorkerTest {
           ownerLogin = "testUser",
           ownerId = 12345,
           ownerAvatarUrl = "https://github.com/testUser.png",
-          tags = listOf("kotlin")
+          tags = listOf("kotlin"),
         )
       val draftFile =
         com.example.data.local.entity.GistFileEntity(
@@ -163,7 +163,7 @@ class GistSyncWorkerTest {
           language = "Kotlin",
           rawUrl = "https://gist.github.com/raw/123",
           size = 100L,
-          content = "fun main() {}"
+          content = "fun main() {}",
         )
       database.gistDao().upsertGistWithFiles(draftGist, listOf(draftFile))
 
@@ -223,7 +223,7 @@ class GistSyncWorkerTest {
           ownerLogin = "testUser",
           ownerId = 12345,
           ownerAvatarUrl = "https://github.com/testUser.png",
-          tags = listOf("kotlin")
+          tags = listOf("kotlin"),
         )
       val draftFile =
         com.example.data.local.entity.GistFileEntity(
@@ -234,7 +234,7 @@ class GistSyncWorkerTest {
           language = "Kotlin",
           rawUrl = "https://gist.github.com/raw/retry_1",
           size = 100L,
-          content = "val x = 1"
+          content = "val x = 1",
         )
       database.gistDao().upsertGistWithFiles(draftGist, listOf(draftFile))
 
@@ -272,7 +272,7 @@ class GistSyncWorkerTest {
           ownerLogin = "testUser",
           ownerId = 12345,
           ownerAvatarUrl = "https://github.com/testUser.png",
-          tags = listOf("kotlin")
+          tags = listOf("kotlin"),
         )
       val draftFile =
         com.example.data.local.entity.GistFileEntity(
@@ -283,7 +283,7 @@ class GistSyncWorkerTest {
           language = "Kotlin",
           rawUrl = "https://gist.github.com/raw/restore_2",
           size = 100L,
-          content = "val restored = true"
+          content = "val restored = true",
         )
       database.gistDao().upsertGistWithFiles(draftGist, listOf(draftFile))
 
@@ -301,4 +301,100 @@ class GistSyncWorkerTest {
       val unsyncedRemaining = database.gistDao().getUnsynchronizedGists()
       assertTrue(unsyncedRemaining.isEmpty())
     }
+
+  @Test
+  fun test_worker_doWork_periodicInputData_recordsPeriodicTrigger() =
+    runTest(testDispatcher) {
+      val factory = GistSyncWorkerFactory(repository)
+      val worker =
+        TestListenableWorkerBuilder<GistSyncWorker>(context)
+          .setWorkerFactory(factory)
+          .setInputData(
+            androidx.work.workDataOf(
+              GistSyncWorker.KEY_SYNC_TRIGGER to GistSyncWorker.TRIGGER_PERIODIC
+            )
+          )
+          .build()
+
+      val result = worker.doWork()
+
+      assertEquals(ListenableWorker.Result.success(), result)
+      val entries = database.syncHistoryDao().observeRecentSyncHistory().first()
+      assertTrue("Periodic run should record sync history", entries.isNotEmpty())
+      assertEquals(GistSyncWorker.TRIGGER_PERIODIC, entries.first().trigger)
+    }
+
+  @Test
+  fun test_worker_doWork_returnsFailureWhenMaxRetryAttemptsReached() =
+    runTest(testDispatcher) {
+      repository.createLocalDraft(
+        description = "Max Retry Draft",
+        files = listOf("MaxRetry.kt" to "val retry = 5"),
+        isPublic = true,
+        isPinned = false,
+      )
+      fakeApiService.shouldThrowNetworkError = true
+
+      val factory = GistSyncWorkerFactory(repository)
+      val worker =
+        TestListenableWorkerBuilder<GistSyncWorker>(context)
+          .setWorkerFactory(factory)
+          .setRunAttemptCount(GistSyncWorker.MAX_RETRY_ATTEMPTS)
+          .build()
+
+      val result = worker.doWork()
+
+      assertEquals(ListenableWorker.Result.failure(), result)
+      assertEquals(1, database.gistDao().getUnsynchronizedGists().size)
+    }
+
+  @Test
+  fun test_worker_doWork_skipsWhenOfflineOnlyModeEnabled() =
+    runTest(testDispatcher) {
+      configPrefs.setOfflineOnly(true)
+      repository.createLocalDraft(
+        description = "Offline Paused Draft",
+        files = listOf("Paused.kt" to "val paused = true"),
+        isPublic = true,
+        isPinned = false,
+      )
+
+      val factory = GistSyncWorkerFactory(repository)
+      val worker =
+        TestListenableWorkerBuilder<GistSyncWorker>(context).setWorkerFactory(factory).build()
+
+      val result = worker.doWork()
+
+      assertEquals(ListenableWorker.Result.success(), result)
+      assertEquals(
+        "Draft must remain unsynced while Offline-Only mode is enabled",
+        1,
+        database.gistDao().getUnsynchronizedGists().size,
+      )
+    }
+
+  @Test
+  fun test_createSyncConstraints_unmeteredWhenWifiOnlyEnabled() {
+    val wifiConstraints = GistSyncWorker.createSyncConstraints(requireUnmeteredNetwork = true)
+    assertEquals(androidx.work.NetworkType.UNMETERED, wifiConstraints.requiredNetworkType)
+  }
+
+  @Test
+  fun test_sanitizePeriodicIntervalMinutes_clampsBelowMinimum() {
+    assertEquals(
+      GistSyncWorker.MIN_PERIODIC_INTERVAL_MINUTES,
+      GistSyncWorker.sanitizePeriodicIntervalMinutes(5L),
+    )
+    assertEquals(30L, GistSyncWorker.sanitizePeriodicIntervalMinutes(30L))
+  }
+
+  @Test
+  fun test_cancelPeriodic_cancelsScheduledPeriodicWork() {
+    val workManager = androidx.work.WorkManager.getInstance(context)
+    GistSyncWorker.enqueuePeriodic(context, intervalMinutes = 30L)
+    GistSyncWorker.cancelPeriodic(context)
+
+    val workInfos = workManager.getWorkInfosForUniqueWork(GistSyncWorker.PERIODIC_WORK_NAME).get()
+    assertTrue(workInfos.all { it.state == androidx.work.WorkInfo.State.CANCELLED })
+  }
 }

@@ -67,7 +67,7 @@ class GistSearchFilterTest {
           ownerLogin = "devUser",
           ownerId = 1,
           ownerAvatarUrl = "https://github.com/devUser.png",
-          tags = listOf("network", "kotlin")
+          tags = listOf("network", "kotlin"),
         ),
       files =
         listOf(
@@ -79,9 +79,9 @@ class GistSearchFilterTest {
             language = "Kotlin",
             rawUrl = "https://gist.github.com/raw/1",
             size = 200L,
-            content = "val retrofit = Retrofit.Builder().build()"
+            content = "val retrofit = Retrofit.Builder().build()",
           )
-        )
+        ),
     )
 
   private val gistB =
@@ -102,7 +102,7 @@ class GistSearchFilterTest {
           ownerLogin = "devUser",
           ownerId = 1,
           ownerAvatarUrl = "https://github.com/devUser.png",
-          tags = listOf("storage")
+          tags = listOf("storage"),
         ),
       files =
         listOf(
@@ -114,9 +114,9 @@ class GistSearchFilterTest {
             language = "Kotlin",
             rawUrl = "https://gist.github.com/raw/2",
             size = 300L,
-            content = "abstract class AppDatabase : RoomDatabase()"
+            content = "abstract class AppDatabase : RoomDatabase()",
           )
-        )
+        ),
     )
 
   @Before
@@ -154,7 +154,7 @@ class GistSearchFilterTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -193,7 +193,7 @@ class GistSearchFilterTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -219,7 +219,7 @@ class GistSearchFilterTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -244,7 +244,7 @@ class GistSearchFilterTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 

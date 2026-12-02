@@ -74,14 +74,14 @@ class IncomingIntentHandlerTest {
     val withUser =
       Intent(
         Intent.ACTION_VIEW,
-        Uri.parse("https://gist.github.com/octocat/$gistId?file=main.kt#L10")
+        Uri.parse("https://gist.github.com/octocat/$gistId?file=main.kt#L10"),
       )
     val withoutUser = Intent(Intent.ACTION_VIEW, Uri.parse("https://gist.github.com/$gistId"))
 
     assertEquals(IncomingAppAction.OpenOrImportGist(gistId), IncomingIntentHandler.parse(withUser))
     assertEquals(
       IncomingAppAction.OpenOrImportGist(gistId),
-      IncomingIntentHandler.parse(withoutUser)
+      IncomingIntentHandler.parse(withoutUser),
     )
   }
 

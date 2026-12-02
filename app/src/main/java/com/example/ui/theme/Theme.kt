@@ -34,7 +34,7 @@ private val HighContrastLightColorScheme =
     error = Color(0xFFB3261E),
     onError = Color.White,
     errorContainer = Color(0xFFF9DEDC),
-    onErrorContainer = Color(0xFF410E0B)
+    onErrorContainer = Color(0xFF410E0B),
   )
 
 private val HighContrastDarkColorScheme =
@@ -62,7 +62,7 @@ private val HighContrastDarkColorScheme =
     error = Color(0xFFF85149),
     onError = Color(0xFF5A0B09),
     errorContainer = Color(0xFF3C1618),
-    onErrorContainer = Color(0xFFFFD8D6)
+    onErrorContainer = Color(0xFFFFD8D6),
   )
 
 @Composable

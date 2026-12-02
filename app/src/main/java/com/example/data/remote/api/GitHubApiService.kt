@@ -26,35 +26,50 @@ interface GitHubApiService {
   @GET("gists")
   suspend fun getGists(
     @Query("page") page: Int? = null,
-    @Query("per_page") perPage: Int? = null
+    @Query("per_page") perPage: Int? = null,
   ): List<GistResponse>
 
   @GET("gists")
   suspend fun getGistsWithResponse(
     @Header("If-None-Match") ifNoneMatch: String? = null,
     @Query("page") page: Int? = null,
-    @Query("per_page") perPage: Int? = null
+    @Query("per_page") perPage: Int? = null,
   ): Response<List<GistResponse>>
 
   @GET("gists/public")
   suspend fun getPublicGists(
     @Query("page") page: Int? = null,
-    @Query("per_page") perPage: Int? = null
+    @Query("per_page") perPage: Int? = null,
   ): List<GistResponse>
+
+  @GET("gists/public")
+  suspend fun getPublicGistsWithResponse(
+    @Header("If-None-Match") ifNoneMatch: String? = null,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null,
+  ): Response<List<GistResponse>>
 
   @GET("users/{username}/gists")
   suspend fun getUserGists(
     @Path("username") username: String,
     @Query("page") page: Int? = null,
-    @Query("per_page") perPage: Int? = null
+    @Query("per_page") perPage: Int? = null,
   ): List<GistResponse>
+
+  @GET("users/{username}/gists")
+  suspend fun getUserGistsWithResponse(
+    @Path("username") username: String,
+    @Header("If-None-Match") ifNoneMatch: String? = null,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null,
+  ): Response<List<GistResponse>>
 
   @GET("gists/{id}") suspend fun getGist(@Path("id") id: String): GistResponse
 
   @GET("gists/{id}")
   suspend fun getGistWithResponse(
     @Path("id") id: String,
-    @Header("If-None-Match") ifNoneMatch: String? = null
+    @Header("If-None-Match") ifNoneMatch: String? = null,
   ): Response<GistResponse>
 
   @GET("user") suspend fun getAuthenticatedUser(): GistOwnerResponse
@@ -63,6 +78,13 @@ interface GitHubApiService {
 
   @PATCH("gists/{id}")
   suspend fun updateGist(@Path("id") id: String, @Body request: GistRequest): GistResponse
+
+  @GET("gists/{id}/commits")
+  suspend fun getGistCommitsWithResponse(
+    @Path("id") id: String,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null,
+  ): Response<List<com.example.data.remote.model.GistHistoryResponse>>
 
   @GET("gists/{id}/{sha}")
   suspend fun getGistRevision(@Path("id") id: String, @Path("sha") sha: String): GistResponse
@@ -78,14 +100,14 @@ interface GitHubApiService {
   @GET("gists/starred")
   suspend fun getStarredGists(
     @Query("page") page: Int? = null,
-    @Query("per_page") perPage: Int? = null
+    @Query("per_page") perPage: Int? = null,
   ): List<GistResponse> = emptyList()
 
   @GET("gists/starred")
   suspend fun getStarredGistsWithResponse(
     @Header("If-None-Match") ifNoneMatch: String? = null,
     @Query("page") page: Int? = null,
-    @Query("per_page") perPage: Int? = null
+    @Query("per_page") perPage: Int? = null,
   ): Response<List<GistResponse>>
 
   @POST("gists/{id}/forks") suspend fun forkGist(@Path("id") id: String): GistResponse
@@ -93,22 +115,30 @@ interface GitHubApiService {
   @GET("gists/{id}/comments")
   suspend fun getGistComments(@Path("id") id: String): List<GistCommentResponse>
 
+  @GET("gists/{id}/comments")
+  suspend fun getGistCommentsWithResponse(
+    @Path("id") id: String,
+    @Header("If-None-Match") ifNoneMatch: String? = null,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null,
+  ): Response<List<GistCommentResponse>>
+
   @POST("gists/{id}/comments")
   suspend fun createGistComment(
     @Path("id") id: String,
-    @Body request: GistCommentRequest
+    @Body request: GistCommentRequest,
   ): GistCommentResponse
 
   @PATCH("gists/{id}/comments/{comment_id}")
   suspend fun updateGistComment(
     @Path("id") id: String,
     @Path("comment_id") commentId: Long,
-    @Body request: GistCommentRequest
+    @Body request: GistCommentRequest,
   ): GistCommentResponse
 
   @DELETE("gists/{id}/comments/{comment_id}")
   suspend fun deleteGistComment(
     @Path("id") id: String,
-    @Path("comment_id") commentId: Long
+    @Path("comment_id") commentId: Long,
   ): Response<Unit>
 }

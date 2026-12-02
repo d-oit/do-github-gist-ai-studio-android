@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
       app.repository,
       app.configPrefs,
       app.appConfiguration,
-      app.networkConnectivityMonitor
+      app.networkConnectivityMonitor,
     )
   }
 

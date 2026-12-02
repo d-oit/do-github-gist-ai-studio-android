@@ -28,37 +28,37 @@ import androidx.compose.ui.unit.sp
 fun DraftEditorHeader(
   editingGistId: String?,
   isSavedIndicatorVisible: Boolean,
-  onDismiss: () -> Unit
+  onDismiss: () -> Unit,
 ) {
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically
+    verticalAlignment = Alignment.CenterVertically,
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Text(
         text = if (editingGistId == null) "New Local Draft" else "Edit Local Draft",
         fontSize = 20.sp,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onBackground
+        color = MaterialTheme.colorScheme.onBackground,
       )
       if (isSavedIndicatorVisible) {
         Spacer(modifier = Modifier.width(8.dp))
         Row(
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(4.dp)
+          horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           Icon(
             imageVector = Icons.Default.Check,
             contentDescription = "Auto-saved",
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(14.dp)
+            modifier = Modifier.size(14.dp),
           )
           Text(
             text = "Auto-saved",
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
           )
         }
       }
@@ -73,13 +73,13 @@ fun DraftEditorHeader(
 fun DraftEditorFooterActions(
   onDismiss: () -> Unit,
   onSave: () -> Unit,
-  saveButtonText: String = "Save Draft"
+  saveButtonText: String = "Save Draft",
 ) {
   Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
     TextButton(
       onClick = onDismiss,
       colors =
-        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
     ) {
       Text("Cancel")
     }
@@ -89,9 +89,9 @@ fun DraftEditorFooterActions(
       colors =
         ButtonDefaults.buttonColors(
           containerColor = MaterialTheme.colorScheme.primary,
-          contentColor = MaterialTheme.colorScheme.onPrimary
+          contentColor = MaterialTheme.colorScheme.onPrimary,
         ),
-      shape = RoundedCornerShape(12.dp)
+      shape = RoundedCornerShape(12.dp),
     ) {
       Text(saveButtonText, fontWeight = FontWeight.Bold)
     }

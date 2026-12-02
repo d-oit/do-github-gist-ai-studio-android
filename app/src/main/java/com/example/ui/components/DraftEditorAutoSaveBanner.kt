@@ -30,7 +30,7 @@ fun DraftEditorAutoSaveBanner(
   hasAutoSavedDraft: Boolean,
   onRestore: () -> Unit,
   onDiscard: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   if (!showRestorePrompt || !hasAutoSavedDraft) return
 
@@ -38,30 +38,30 @@ fun DraftEditorAutoSaveBanner(
     modifier = modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("autosave_banner"),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     shape = RoundedCornerShape(12.dp),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(12.dp),
       horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       Column(modifier = Modifier.weight(1f)) {
         Text(
           text = "Auto-saved draft found",
           fontWeight = FontWeight.Bold,
           fontSize = 14.sp,
-          color = MaterialTheme.colorScheme.onSecondaryContainer
+          color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
           text = "Would you like to restore your unsaved edits?",
           fontSize = 12.sp,
-          color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+          color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
         )
       }
       Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         TextButton(onClick = onDiscard, modifier = Modifier.testTag("autosave_discard")) {
           Text("Discard", fontSize = 13.sp)
@@ -70,7 +70,7 @@ fun DraftEditorAutoSaveBanner(
           onClick = onRestore,
           shape = RoundedCornerShape(8.dp),
           colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-          modifier = Modifier.testTag("autosave_restore")
+          modifier = Modifier.testTag("autosave_restore"),
         ) {
           Text("Restore", fontSize = 13.sp)
         }

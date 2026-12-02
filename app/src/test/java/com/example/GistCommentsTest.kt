@@ -59,7 +59,7 @@ class GistCommentsTest {
     GistOwnerResponse(
       login = "commenter_user",
       id = 1234,
-      avatarUrl = "https://github.com/avatar.png"
+      avatarUrl = "https://github.com/avatar.png",
     )
 
   @Before
@@ -81,7 +81,7 @@ class GistCommentsTest {
         gistDao = db.gistDao(),
         apiService = fakeApi,
         configPrefs = configPrefs,
-        contentEncryptor = encryptor
+        contentEncryptor = encryptor,
       )
 
     viewModel =
@@ -105,7 +105,7 @@ class GistCommentsTest {
           currentUserLogin = "commenter_user",
           onPostComment = {},
           onDeleteComment = {},
-          onRetry = {}
+          onRetry = {},
         )
       }
     }
@@ -127,7 +127,7 @@ class GistCommentsTest {
           currentUserLogin = "commenter_user",
           onPostComment = {},
           onDeleteComment = {},
-          onRetry = {}
+          onRetry = {},
         )
       }
     }
@@ -148,7 +148,7 @@ class GistCommentsTest {
           currentUserLogin = "commenter_user",
           onPostComment = {},
           onDeleteComment = {},
-          onRetry = { retried = true }
+          onRetry = { retried = true },
         )
       }
     }
@@ -168,7 +168,7 @@ class GistCommentsTest {
         body = "This is a great code snippet!",
         user = testOwner,
         createdAt = "2026-09-29T10:00:00Z",
-        updatedAt = "2026-09-29T10:00:00Z"
+        updatedAt = "2026-09-29T10:00:00Z",
       )
 
     var deletedCommentId: Long? = null
@@ -183,7 +183,7 @@ class GistCommentsTest {
           currentUserLogin = "commenter_user",
           onPostComment = {},
           onDeleteComment = { deletedCommentId = it },
-          onRetry = {}
+          onRetry = {},
         )
       }
     }
@@ -208,7 +208,7 @@ class GistCommentsTest {
           currentUserLogin = "commenter_user",
           onPostComment = { postedBody = it },
           onDeleteComment = {},
-          onRetry = {}
+          onRetry = {},
         )
       }
     }
@@ -232,7 +232,7 @@ class GistCommentsTest {
           body = "Initial comment",
           user = testOwner,
           createdAt = "2026-09-29T09:00:00Z",
-          updatedAt = "2026-09-29T09:00:00Z"
+          updatedAt = "2026-09-29T09:00:00Z",
         )
       )
 
@@ -266,7 +266,7 @@ class GistCommentsTest {
         body = "Original comment text",
         user = testOwner,
         createdAt = "2026-09-29T10:00:00Z",
-        updatedAt = "2026-09-29T10:00:00Z"
+        updatedAt = "2026-09-29T10:00:00Z",
       )
 
     var updatedId: Long? = null
@@ -286,7 +286,7 @@ class GistCommentsTest {
             updatedBody = body
           },
           onDeleteComment = {},
-          onRetry = {}
+          onRetry = {},
         )
       }
     }
@@ -320,7 +320,7 @@ class GistCommentsTest {
             isDirty = false,
             ownerLogin = "commenter_user",
             ownerId = 1,
-            ownerAvatarUrl = ""
+            ownerAvatarUrl = "",
           ),
         files =
           listOf(
@@ -332,9 +332,9 @@ class GistCommentsTest {
               language = "Python",
               rawUrl = "",
               size = 40,
-              content = "print('hello')"
+              content = "print('hello')",
             )
-          )
+          ),
       )
 
     composeTestRule.setContent {
@@ -346,7 +346,7 @@ class GistCommentsTest {
           onEdit = {},
           onDelete = {},
           onTogglePin = {},
-          onToggleStar = {}
+          onToggleStar = {},
         )
       }
     }

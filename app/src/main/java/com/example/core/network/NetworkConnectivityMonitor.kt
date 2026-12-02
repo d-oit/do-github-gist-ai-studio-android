@@ -6,6 +6,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.util.Log
+import androidx.work.ExistingWorkPolicy
 import com.example.data.repository.GistRepository
 import com.example.data.sync.GistSyncWorker
 import kotlinx.coroutines.CoroutineScope
@@ -25,7 +26,7 @@ import kotlinx.coroutines.launch
  */
 class NetworkConnectivityMonitor(
   private val context: Context,
-  private val repository: GistRepository
+  private val repository: GistRepository,
 ) {
   private val connectivityManager =
     context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -74,7 +75,7 @@ class NetworkConnectivityMonitor(
             _isOnline.value = true
             Log.d(TAG, "Network callback: Network is available. Was online: $wasOnline")
             if (!wasOnline) {
-              triggerSyncIfPending(scope)
+              triggerSyncIfPending(scope, policy = ExistingWorkPolicy.REPLACE)
             }
           }
 
@@ -86,7 +87,7 @@ class NetworkConnectivityMonitor(
 
           override fun onCapabilitiesChanged(
             network: Network,
-            networkCapabilities: NetworkCapabilities
+            networkCapabilities: NetworkCapabilities,
           ) {
             val hasInternet =
               networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
@@ -95,13 +96,13 @@ class NetworkConnectivityMonitor(
             _isOnline.value = hasInternet
             Log.d(
               TAG,
-              "Network callback: Capabilities changed. Validated internet: $hasInternet. Was online: $wasOnline"
+              "Network callback: Capabilities changed. Validated internet: $hasInternet. Was online: $wasOnline",
             )
             if (hasInternet && !wasOnline) {
-              triggerSyncIfPending(scope)
+              triggerSyncIfPending(scope, policy = ExistingWorkPolicy.REPLACE)
             }
           }
-        }
+        },
       )
     } catch (e: Exception) {
       Log.e(TAG, "Failed to register network callback, relying on periodic checks", e)
@@ -118,9 +119,11 @@ class NetworkConnectivityMonitor(
 
           Log.d(TAG, "Periodic health check. Is online: $connected, Was online: $wasOnline")
 
-          // Trigger sync if we are online (re-verify state/push any leftover unsynced gists)
+          // Trigger sync if we are online (use REPLACE only on offline->online restoration so an
+          // already-running worker is never cancelled mid-upload during steady-state checks)
           if (connected) {
-            triggerSyncIfPending(this)
+            val policy = if (!wasOnline) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP
+            triggerSyncIfPending(this, policy = policy)
           }
         } catch (e: Exception) {
           Log.e(TAG, "Error in periodic network connectivity check", e)
@@ -130,7 +133,10 @@ class NetworkConnectivityMonitor(
   }
 
   /** Checks if there are any pending local mutations and enqueues the synchronization task. */
-  private fun triggerSyncIfPending(scope: CoroutineScope) {
+  private fun triggerSyncIfPending(
+    scope: CoroutineScope,
+    policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP,
+  ) {
     scope.launch(Dispatchers.IO) {
       try {
         if (repository.configPrefs.isOfflineOnly()) {
@@ -138,14 +144,23 @@ class NetworkConnectivityMonitor(
           return@launch
         }
         val unsyncedList = repository.getUnsynchronizedGists()
-        if (unsyncedList.isNotEmpty()) {
+        val unsyncedComments = repository.getUnsynchronizedComments()
+        if (unsyncedList.isNotEmpty() || unsyncedComments.isNotEmpty()) {
           Log.d(
             TAG,
-            "Internet connectivity verified. Found ${unsyncedList.size} unsynchronized Gist mutations. Triggering background sync..."
+            "Internet connectivity verified. Found ${unsyncedList.size} unsynchronized Gist(s) and ${unsyncedComments.size} unsynchronized comment(s). Triggering background sync (policy=$policy)...",
           )
-          GistSyncWorker.enqueue(context, androidx.work.ExistingWorkPolicy.REPLACE)
+          GistSyncWorker.enqueue(
+            context = context,
+            policy = policy,
+            trigger = GistSyncWorker.TRIGGER_CONNECTIVITY,
+            requireUnmeteredNetwork = repository.configPrefs.isWifiOnlySyncEnabled(),
+          )
         } else {
-          Log.d(TAG, "Internet connectivity verified. No unsynchronized Gist mutations pending.")
+          Log.d(
+            TAG,
+            "Internet connectivity verified. No unsynchronized Gist or comment mutations pending.",
+          )
         }
       } catch (e: Exception) {
         Log.e(TAG, "Failed to check unsynchronized Gists on connectivity event", e)

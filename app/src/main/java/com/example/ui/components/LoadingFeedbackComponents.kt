@@ -55,7 +55,7 @@ sealed interface DataLoadingState<out T> {
     val message: String = "Fetching data...",
     val progress: Float? = null,
     val isCancelable: Boolean = false,
-    val onCancel: (() -> Unit)? = null
+    val onCancel: (() -> Unit)? = null,
   ) : DataLoadingState<Nothing>
 
   data class Refreshing(val message: String = "Syncing updates...") : DataLoadingState<Nothing>
@@ -69,7 +69,7 @@ sealed interface DataLoadingState<out T> {
     val title: String = "No Data Found",
     val description: String = "There are no items to display at this time.",
     val actionLabel: String? = null,
-    val onAction: (() -> Unit)? = null
+    val onAction: (() -> Unit)? = null,
   ) : DataLoadingState<Nothing>
 }
 
@@ -79,32 +79,32 @@ fun LoadingFeedbackBar(
   isLoading: Boolean,
   message: String,
   modifier: Modifier = Modifier,
-  onDismiss: (() -> Unit)? = null
+  onDismiss: (() -> Unit)? = null,
 ) {
   AnimatedVisibility(
     visible = isLoading,
     enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
     exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
-    modifier = modifier
+    modifier = modifier,
   ) {
     Surface(
       color = MaterialTheme.colorScheme.primaryContainer,
       contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
       tonalElevation = 6.dp,
       shadowElevation = 4.dp,
-      modifier = Modifier.fillMaxWidth().testTag("loading_feedback_bar")
+      modifier = Modifier.fillMaxWidth().testTag("loading_feedback_bar"),
     ) {
       Column(modifier = Modifier.fillMaxWidth()) {
         Row(
           modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween
+          horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
             CircularProgressIndicator(
               modifier = Modifier.size(16.dp).testTag("loading_feedback_bar_spinner"),
               strokeWidth = 2.dp,
-              color = MaterialTheme.colorScheme.primary
+              color = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
@@ -114,20 +114,20 @@ fun LoadingFeedbackBar(
               color = MaterialTheme.colorScheme.onPrimaryContainer,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
-              modifier = Modifier.testTag("loading_feedback_bar_message")
+              modifier = Modifier.testTag("loading_feedback_bar_message"),
             )
           }
 
           if (onDismiss != null) {
             IconButton(
               onClick = onDismiss,
-              modifier = Modifier.size(28.dp).testTag("loading_feedback_bar_dismiss_btn")
+              modifier = Modifier.size(28.dp).testTag("loading_feedback_bar_dismiss_btn"),
             ) {
               Icon(
                 imageVector = Icons.Default.Close,
                 contentDescription = "Dismiss loading feedback",
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(16.dp),
               )
             }
           }
@@ -135,7 +135,7 @@ fun LoadingFeedbackBar(
         LinearProgressIndicator(
           modifier = Modifier.fillMaxWidth().height(2.dp),
           color = MaterialTheme.colorScheme.primary,
-          trackColor = MaterialTheme.colorScheme.primaryContainer
+          trackColor = MaterialTheme.colorScheme.primaryContainer,
         )
       }
     }
@@ -154,7 +154,7 @@ fun LoadingFeedbackOverlay(
   progress: Float? = null,
   isCancelable: Boolean = false,
   onCancel: (() -> Unit)? = null,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   if (isLoading) {
     Box(
@@ -164,40 +164,40 @@ fun LoadingFeedbackOverlay(
           .background(Color.Black.copy(alpha = 0.45f))
           .padding(24.dp)
           .testTag("loading_feedback_overlay"),
-      contentAlignment = Alignment.Center
+      contentAlignment = Alignment.Center,
     ) {
       Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth(0.9f).testTag("loading_feedback_overlay_card")
+        modifier = Modifier.fillMaxWidth(0.9f).testTag("loading_feedback_overlay_card"),
       ) {
         Column(
           modifier = Modifier.padding(24.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.Center
+          verticalArrangement = Arrangement.Center,
         ) {
           Box(
             modifier =
               Modifier.size(64.dp)
                 .background(
                   color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                  shape = RoundedCornerShape(32.dp)
+                  shape = RoundedCornerShape(32.dp),
                 ),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
           ) {
             if (progress != null) {
               CircularProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.size(40.dp).testTag("loading_feedback_overlay_progress"),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.primaryContainer
+                trackColor = MaterialTheme.colorScheme.primaryContainer,
               )
             } else {
               CircularProgressIndicator(
                 modifier = Modifier.size(40.dp).testTag("loading_feedback_overlay_spinner"),
                 strokeWidth = 3.dp,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
               )
             }
           }
@@ -210,7 +210,7 @@ fun LoadingFeedbackOverlay(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("loading_feedback_overlay_title")
+            modifier = Modifier.testTag("loading_feedback_overlay_title"),
           )
 
           Spacer(modifier = Modifier.height(6.dp))
@@ -220,7 +220,7 @@ fun LoadingFeedbackOverlay(
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("loading_feedback_overlay_message")
+            modifier = Modifier.testTag("loading_feedback_overlay_message"),
           )
 
           if (isCancelable && onCancel != null) {
@@ -228,7 +228,7 @@ fun LoadingFeedbackOverlay(
             OutlinedButton(
               onClick = onCancel,
               shape = RoundedCornerShape(12.dp),
-              modifier = Modifier.height(36.dp).testTag("loading_feedback_overlay_cancel_btn")
+              modifier = Modifier.height(36.dp).testTag("loading_feedback_overlay_cancel_btn"),
             ) {
               Text("Cancel", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -248,13 +248,13 @@ fun SkeletonLoadingItem(modifier: Modifier = Modifier) {
         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
       ),
     shape = RoundedCornerShape(16.dp),
-    modifier = modifier.fillMaxWidth().testTag("skeleton_loading_item")
+    modifier = modifier.fillMaxWidth().testTag("skeleton_loading_item"),
   ) {
     Column(modifier = Modifier.padding(16.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Box(
           modifier =
@@ -312,7 +312,7 @@ fun SkeletonLoadingItem(modifier: Modifier = Modifier) {
 fun SkeletonLoadingList(count: Int = 3, modifier: Modifier = Modifier) {
   Column(
     verticalArrangement = Arrangement.spacedBy(12.dp),
-    modifier = modifier.testTag("skeleton_loading_list")
+    modifier = modifier.testTag("skeleton_loading_list"),
   ) {
     repeat(count) { SkeletonLoadingItem() }
   }
@@ -333,7 +333,7 @@ fun <T> LoadingFeedbackBox(
   errorContent: @Composable (DataLoadingState.Error) -> Unit = { errorState ->
     DefaultErrorStateView(errorState, onRetry)
   },
-  content: @Composable (T) -> Unit
+  content: @Composable (T) -> Unit,
 ) {
   Box(modifier = modifier.fillMaxSize()) {
     when (state) {
@@ -362,27 +362,27 @@ fun <T> LoadingFeedbackBox(
 @Composable
 private fun DefaultEmptyStateView(
   emptyState: DataLoadingState.Empty,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
-    modifier = modifier.fillMaxWidth().padding(24.dp).testTag("loading_feedback_empty_view")
+    modifier = modifier.fillMaxWidth().padding(24.dp).testTag("loading_feedback_empty_view"),
   ) {
     Box(
       modifier =
         Modifier.size(72.dp)
           .background(
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
-            shape = RoundedCornerShape(36.dp)
+            shape = RoundedCornerShape(36.dp),
           ),
-      contentAlignment = Alignment.Center
+      contentAlignment = Alignment.Center,
     ) {
       Icon(
         imageVector = Icons.Default.CloudSync,
         contentDescription = "Empty Data",
         tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(36.dp)
+        modifier = Modifier.size(36.dp),
       )
     }
     Spacer(modifier = Modifier.height(16.dp))
@@ -391,7 +391,7 @@ private fun DefaultEmptyStateView(
       fontSize = 16.sp,
       fontWeight = FontWeight.Bold,
       color = MaterialTheme.colorScheme.onSurface,
-      textAlign = TextAlign.Center
+      textAlign = TextAlign.Center,
     )
     Spacer(modifier = Modifier.height(6.dp))
     Text(
@@ -399,7 +399,7 @@ private fun DefaultEmptyStateView(
       fontSize = 13.sp,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
-      modifier = Modifier.padding(horizontal = 16.dp)
+      modifier = Modifier.padding(horizontal = 16.dp),
     )
     if (emptyState.actionLabel != null && emptyState.onAction != null) {
       Spacer(modifier = Modifier.height(20.dp))
@@ -408,10 +408,10 @@ private fun DefaultEmptyStateView(
         colors =
           ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            contentColor = MaterialTheme.colorScheme.onPrimary,
           ),
         shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.testTag("loading_feedback_empty_action_btn")
+        modifier = Modifier.testTag("loading_feedback_empty_action_btn"),
       ) {
         Text(emptyState.actionLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold)
       }
@@ -423,27 +423,27 @@ private fun DefaultEmptyStateView(
 private fun DefaultErrorStateView(
   errorState: DataLoadingState.Error,
   onRetry: (() -> Unit)?,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
-    modifier = modifier.fillMaxWidth().padding(24.dp).testTag("loading_feedback_error_view")
+    modifier = modifier.fillMaxWidth().padding(24.dp).testTag("loading_feedback_error_view"),
   ) {
     Box(
       modifier =
         Modifier.size(64.dp)
           .background(
             color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
-            shape = RoundedCornerShape(32.dp)
+            shape = RoundedCornerShape(32.dp),
           ),
-      contentAlignment = Alignment.Center
+      contentAlignment = Alignment.Center,
     ) {
       Icon(
         imageVector = Icons.Default.ErrorOutline,
         contentDescription = "Error",
         tint = MaterialTheme.colorScheme.error,
-        modifier = Modifier.size(32.dp)
+        modifier = Modifier.size(32.dp),
       )
     }
     Spacer(modifier = Modifier.height(16.dp))
@@ -452,7 +452,7 @@ private fun DefaultErrorStateView(
       fontSize = 16.sp,
       fontWeight = FontWeight.Bold,
       color = MaterialTheme.colorScheme.error,
-      textAlign = TextAlign.Center
+      textAlign = TextAlign.Center,
     )
     Spacer(modifier = Modifier.height(6.dp))
     Text(
@@ -460,7 +460,7 @@ private fun DefaultErrorStateView(
       fontSize = 13.sp,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
-      modifier = Modifier.padding(horizontal = 16.dp)
+      modifier = Modifier.padding(horizontal = 16.dp),
     )
     val retryAction = errorState.onRetry ?: onRetry
     if (retryAction != null) {
@@ -469,12 +469,12 @@ private fun DefaultErrorStateView(
         onClick = retryAction,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
         shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.testTag("loading_feedback_retry_btn")
+        modifier = Modifier.testTag("loading_feedback_retry_btn"),
       ) {
         Icon(
           imageVector = Icons.Default.Refresh,
           contentDescription = "Retry",
-          modifier = Modifier.size(16.dp)
+          modifier = Modifier.size(16.dp),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text("Retry Fetch", fontSize = 12.sp, fontWeight = FontWeight.Bold)

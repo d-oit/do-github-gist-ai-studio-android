@@ -17,7 +17,7 @@ object GistMapper {
     tags: List<String>,
     ownerLogin: String,
     ownerId: Int,
-    ownerAvatarUrl: String
+    ownerAvatarUrl: String,
   ): GistEntity {
     return GistEntity(
       id = id,
@@ -39,14 +39,14 @@ object GistMapper {
       ownerId = response.owner?.id ?: ownerId,
       ownerAvatarUrl = response.owner?.avatarUrl ?: ownerAvatarUrl,
       lastSyncedUpdatedAt = response.updatedAt ?: "",
-      syncedFilenames = response.files?.keys?.toList() ?: emptyList()
+      syncedFilenames = response.files?.keys?.toList() ?: emptyList(),
     )
   }
 
   fun mapToFiles(
     response: GistResponse,
     id: String,
-    detectLanguage: (String) -> String
+    detectLanguage: (String) -> String,
   ): List<GistFileEntity> {
     return response.files?.map { (name, file) ->
       GistFileEntity(
@@ -57,7 +57,7 @@ object GistMapper {
         language = file.language ?: detectLanguage(name),
         rawUrl = file.rawUrl ?: "",
         size = file.size ?: 0L,
-        content = file.content ?: ""
+        content = file.content ?: "",
       )
     } ?: emptyList()
   }

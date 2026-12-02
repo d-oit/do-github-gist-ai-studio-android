@@ -18,7 +18,7 @@ import com.example.R
 fun DeleteConfirmationDialog(
   onConfirm: () -> Unit,
   onDismiss: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -27,14 +27,14 @@ fun DeleteConfirmationDialog(
         text = stringResource(R.string.delete_dialog_title),
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
-        color = MaterialTheme.colorScheme.onSurface
+        color = MaterialTheme.colorScheme.onSurface,
       )
     },
     text = {
       Text(
         text = stringResource(R.string.delete_dialog_message),
         fontSize = 14.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     },
     confirmButton = {
@@ -42,7 +42,7 @@ fun DeleteConfirmationDialog(
         Text(
           text = stringResource(R.string.delete_dialog_confirm),
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.error
+          color = MaterialTheme.colorScheme.error,
         )
       }
     },
@@ -51,12 +51,12 @@ fun DeleteConfirmationDialog(
         Text(
           text = stringResource(R.string.delete_dialog_cancel),
           fontWeight = FontWeight.Medium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     },
     containerColor = MaterialTheme.colorScheme.surface,
     shape = RoundedCornerShape(28.dp),
-    modifier = modifier.testTag("delete_confirm_dialog")
+    modifier = modifier.testTag("delete_confirm_dialog"),
   )
 }

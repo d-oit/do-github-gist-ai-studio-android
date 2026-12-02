@@ -17,5 +17,5 @@ data class SyncHistoryEntity(
   val syncedCount: Int = 0,
   val failedCount: Int = 0,
   val cachedGistsCount: Int = 0,
-  val trigger: String = "MANUAL" // "MANUAL", "BACKGROUND", or "OFFLINE_EVENT"
+  val trigger: String = "MANUAL", // "MANUAL", "BACKGROUND", or "OFFLINE_EVENT"
 )

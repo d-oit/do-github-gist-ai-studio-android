@@ -13,10 +13,10 @@ import androidx.room.PrimaryKey
         entity = GistEntity::class,
         parentColumns = ["id"],
         childColumns = ["gistId"],
-        onDelete = ForeignKey.CASCADE
+        onDelete = ForeignKey.CASCADE,
       )
     ],
-  indices = [Index(value = ["gistId"])]
+  indices = [Index(value = ["gistId"])],
 )
 data class GistFileEntity(
   @PrimaryKey val fileId: String,
@@ -26,5 +26,5 @@ data class GistFileEntity(
   val language: String?,
   val rawUrl: String,
   val size: Long,
-  val content: String
+  val content: String,
 )

@@ -11,7 +11,7 @@ class GistViewModelFactory(
   private val configPrefs: ConfigPrefs,
   private val appConfiguration: AppConfiguration,
   private val networkConnectivityMonitor: com.example.core.network.NetworkConnectivityMonitor? =
-    null
+    null,
 ) : ViewModelProvider.Factory {
   @Suppress("UNCHECKED_CAST")
   override fun <T : ViewModel> create(modelClass: Class<T>): T {

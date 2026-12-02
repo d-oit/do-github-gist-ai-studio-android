@@ -7,9 +7,9 @@ import com.example.core.config.AppConfigurationImpl
 import com.example.data.local.AppDatabase
 import com.example.data.local.pref.ConfigPrefs
 import com.example.data.repository.GistRepository
+import com.example.data.sync.GistSyncScheduler
 import com.example.di.NetworkModule
 import com.example.di.StorageModule
-import kotlinx.coroutines.launch
 
 class DoGistHubApp : Application(), Configuration.Provider {
 
@@ -37,6 +37,9 @@ class DoGistHubApp : Application(), Configuration.Provider {
   lateinit var networkConnectivityMonitor: com.example.core.network.NetworkConnectivityMonitor
     private set
 
+  lateinit var syncScheduler: GistSyncScheduler
+    private set
+
   lateinit var etagCacheStore: com.example.data.remote.cache.EtagCacheStore
     private set
 
@@ -52,7 +55,7 @@ class DoGistHubApp : Application(), Configuration.Provider {
       val sanitizedStack = com.example.core.security.PrivacySanitizer.redact(stackTraceStr)
       android.util.Log.e(
         "DoGistHubApp",
-        "CRITICAL GLOBAL EXCEPTION on thread ${thread.name}: $sanitizedMsg\n$sanitizedStack"
+        "CRITICAL GLOBAL EXCEPTION on thread ${thread.name}: $sanitizedMsg\n$sanitizedStack",
       )
     }
 
@@ -97,7 +100,8 @@ class DoGistHubApp : Application(), Configuration.Provider {
         contentEncryptor = contentEncryptor,
         syncHistoryDao = database.syncHistoryDao(),
         etagCacheStore = etagCacheStore,
-        httpCache = httpCache
+        httpCache = httpCache,
+        gistCommentDao = database.gistCommentDao(),
       )
 
     // Initialize custom WorkManager configuration with GistSyncWorkerFactory
@@ -107,33 +111,19 @@ class DoGistHubApp : Application(), Configuration.Provider {
       // WorkManager is already initialized (e.g. in Robolectric unit tests)
     }
 
-    // Observe the database for 'isDirty' or 'isLocalOnly' flags
-    // and automatically attempt to push changes to GitHub Gist API
+    // Observe local Room unsynchronized Gists/Comments and sync preferences reactively
+    // so offline mutations are queued and periodic WorkManager sync stays aligned with settings
     val applicationScope =
       kotlinx.coroutines.CoroutineScope(
         kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()
       )
-    applicationScope.launch {
-      try {
-        repository.unsynchronizedGists.collect { unsynced ->
-          if (unsynced.isNotEmpty() && !configPrefs.isOfflineOnly()) {
-            com.example.data.sync.GistSyncWorker.enqueue(
-              this@DoGistHubApp,
-              androidx.work.ExistingWorkPolicy.KEEP
-            )
-          }
-        }
-      } catch (e: Exception) {
-        // Handle/ignore exceptions in test environments gracefully
-      }
-    }
-
-    // Schedule periodic background sync (every 15 mins)
+    syncScheduler = GistSyncScheduler(this, repository, configPrefs)
     try {
-      com.example.data.sync.GistSyncWorker.enqueuePeriodic(this)
+      syncScheduler.reconcilePeriodicScheduleNow()
     } catch (e: Exception) {
       // Ignore background scheduling exceptions in test environments
     }
+    syncScheduler.startObserving(applicationScope)
 
     // Initialize network connectivity monitor to hook internet restored states and periodically
     // verify connectivity

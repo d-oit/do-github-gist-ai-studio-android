@@ -45,7 +45,7 @@ class GistContentEncryptionTest {
         gistDao = gistDao,
         apiService = FakeGitHubApiService(),
         configPrefs = configPrefs,
-        contentEncryptor = encryptor
+        contentEncryptor = encryptor,
       )
   }
 
@@ -81,7 +81,7 @@ class GistContentEncryptionTest {
     assertEquals(
       "Encrypting already encrypted text should be idempotent",
       encryptedOnce,
-      encryptedTwice
+      encryptedTwice,
     )
   }
 
@@ -93,7 +93,7 @@ class GistContentEncryptionTest {
         description = "Secret Config Gist",
         files = listOf("config.kt" to secretContent),
         isPublic = false,
-        isPinned = true
+        isPinned = true,
       )
 
     // Verify raw Room database record is encrypted
@@ -102,12 +102,12 @@ class GistContentEncryptionTest {
     val rawFileContent = rawRoomData!!.files.first().content
     assertTrue(
       "Raw content in Room database must be encrypted",
-      rawFileContent.startsWith("GIST_ENC_v1:")
+      rawFileContent.startsWith("GIST_ENC_v1:"),
     )
     assertNotEquals(
       "Raw content in Room database must not be plain text",
       secretContent,
-      rawFileContent
+      rawFileContent,
     )
 
     // Verify repository accessor decrypts content seamlessly
@@ -121,7 +121,7 @@ class GistContentEncryptionTest {
     assertEquals(
       "Observed flow should return decrypted content",
       secretContent,
-      observedGist?.files?.first()?.content
+      observedGist?.files?.first()?.content,
     )
   }
 
@@ -137,7 +137,7 @@ class GistContentEncryptionTest {
     assertEquals(
       "Fresh encryptor instance must decrypt data encrypted before restart",
       secret,
-      decryptedBySecondInstance
+      decryptedBySecondInstance,
     )
   }
 
@@ -150,7 +150,7 @@ class GistContentEncryptionTest {
         files = listOf("algo.kt" to "fun run() { val x = \"$uniqueSnippet\" }"),
         isPublic = false,
         isPinned = false,
-        tags = listOf("crypto")
+        tags = listOf("crypto"),
       )
 
     // Confirm raw Room storage does NOT contain plaintext
@@ -175,7 +175,7 @@ class GistContentEncryptionTest {
         apiService = fakeApi,
         configPrefs = configPrefs,
         contentEncryptor = encryptor,
-        syncHistoryDao = database.syncHistoryDao()
+        syncHistoryDao = database.syncHistoryDao(),
       )
 
     val plainContent = "fun main() { println(\"plaintext_payload\") }"
@@ -184,7 +184,7 @@ class GistContentEncryptionTest {
       files = listOf("SyncMain.kt" to plainContent),
       isPublic = true,
       isPinned = true,
-      tags = listOf("security", "sync")
+      tags = listOf("security", "sync"),
     )
 
     val syncResult = syncRepo.syncWithGitHub()

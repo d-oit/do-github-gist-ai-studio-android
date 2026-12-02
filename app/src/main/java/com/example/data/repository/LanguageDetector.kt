@@ -3,13 +3,13 @@ package com.example.data.repository
 enum class DetectionSource {
   EXTENSION,
   CONTENT_HEURISTICS,
-  DEFAULT
+  DEFAULT,
 }
 
 data class LanguageDetectionResult(
   val language: String,
   val source: DetectionSource,
-  val suggestedExtension: String? = null
+  val suggestedExtension: String? = null,
 )
 
 object LanguageDetector {
@@ -28,7 +28,7 @@ object LanguageDetector {
       return LanguageDetectionResult(
         language = extLanguage,
         source = DetectionSource.EXTENSION,
-        suggestedExtension = null
+        suggestedExtension = null,
       )
     }
 
@@ -40,7 +40,7 @@ object LanguageDetector {
         return LanguageDetectionResult(
           language = contentLang,
           source = DetectionSource.CONTENT_HEURISTICS,
-          suggestedExtension = suggestedExt
+          suggestedExtension = suggestedExt,
         )
       }
     }
@@ -50,7 +50,7 @@ object LanguageDetector {
     return LanguageDetectionResult(
       language = finalLang,
       source = if (extLanguage != null) DetectionSource.EXTENSION else DetectionSource.DEFAULT,
-      suggestedExtension = null
+      suggestedExtension = null,
     )
   }
 
@@ -154,7 +154,7 @@ object LanguageDetector {
     if (
       Regex(
           "\\b(SELECT\\s+[\\s\\S]+?\\s+FROM|CREATE\\s+TABLE|INSERT\\s+INTO|UPDATE\\s+\\w+\\s+SET|DELETE\\s+FROM)\\b",
-          RegexOption.IGNORE_CASE
+          RegexOption.IGNORE_CASE,
         )
         .containsMatchIn(trimmed)
     ) {

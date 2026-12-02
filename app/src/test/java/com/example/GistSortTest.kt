@@ -66,7 +66,7 @@ class GistSortTest {
         appConfiguration =
           object : com.example.core.config.AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = "fake_key"
-          }
+          },
       )
   }
 
@@ -163,7 +163,7 @@ class GistSortTest {
     id: String,
     description: String,
     createdAt: String,
-    updatedAt: String
+    updatedAt: String,
   ): GistWithFiles {
     val gist =
       GistEntity(
@@ -184,7 +184,7 @@ class GistSortTest {
         tags = emptyList(),
         ownerLogin = "testuser",
         ownerId = 123,
-        ownerAvatarUrl = "https://avatar.com/user"
+        ownerAvatarUrl = "https://avatar.com/user",
       )
     val file =
       GistFileEntity(
@@ -195,7 +195,7 @@ class GistSortTest {
         language = "Text",
         rawUrl = "",
         size = 10L,
-        content = "content"
+        content = "content",
       )
     return GistWithFiles(gist, listOf(file))
   }
@@ -203,10 +203,16 @@ class GistSortTest {
   private class FakeGitHubApiService : com.example.data.remote.api.GitHubApiService {
     override suspend fun getGists(
       page: Int?,
-      perPage: Int?
+      perPage: Int?,
     ): List<com.example.data.remote.model.GistResponse> = emptyList()
 
     override suspend fun getGist(id: String) = throw Exception()
+
+    override suspend fun getGistCommitsWithResponse(
+      id: String,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistHistoryResponse>())
 
     override suspend fun getGistRevision(id: String, sha: String) = throw Exception()
 
@@ -217,7 +223,7 @@ class GistSortTest {
 
     override suspend fun updateGist(
       id: String,
-      request: com.example.data.remote.model.GistRequest
+      request: com.example.data.remote.model.GistRequest,
     ) = throw Exception()
 
     override suspend fun deleteGist(id: String): retrofit2.Response<Unit> =
@@ -238,7 +244,7 @@ class GistSortTest {
 
     override suspend fun createGistComment(
       id: String,
-      request: com.example.data.remote.model.GistCommentRequest
+      request: com.example.data.remote.model.GistCommentRequest,
     ): com.example.data.remote.model.GistCommentResponse = throw Exception()
 
     override suspend fun getGistsWithResponse(ifNoneMatch: String?, page: Int?, perPage: Int?) =
@@ -249,19 +255,39 @@ class GistSortTest {
     override suspend fun getStarredGistsWithResponse(
       ifNoneMatch: String?,
       page: Int?,
-      perPage: Int?
+      perPage: Int?,
     ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
 
     override suspend fun getPublicGists(page: Int?, perPage: Int?) =
       emptyList<com.example.data.remote.model.GistResponse>()
 
+    override suspend fun getPublicGistsWithResponse(
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
+
     override suspend fun getUserGists(username: String, page: Int?, perPage: Int?) =
       emptyList<com.example.data.remote.model.GistResponse>()
+
+    override suspend fun getUserGistsWithResponse(
+      username: String,
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
+
+    override suspend fun getGistCommentsWithResponse(
+      id: String,
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistCommentResponse>())
 
     override suspend fun updateGistComment(
       id: String,
       commentId: Long,
-      request: com.example.data.remote.model.GistCommentRequest
+      request: com.example.data.remote.model.GistCommentRequest,
     ): com.example.data.remote.model.GistCommentResponse = throw Exception()
 
     override suspend fun deleteGistComment(id: String, commentId: Long): retrofit2.Response<Unit> =

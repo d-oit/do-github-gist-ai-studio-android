@@ -5,5 +5,5 @@ import androidx.room.Relation
 
 data class GistWithFiles(
   @Embedded val gist: GistEntity,
-  @Relation(parentColumn = "id", entityColumn = "gistId") val files: List<GistFileEntity>
+  @Relation(parentColumn = "id", entityColumn = "gistId") val files: List<GistFileEntity>,
 )

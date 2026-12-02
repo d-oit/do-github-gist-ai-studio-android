@@ -52,7 +52,7 @@ fun DirectImportDialog(
   isImporting: Boolean,
   onDismiss: () -> Unit,
   onImport: (String) -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   var inputText by remember { mutableStateOf("") }
   var localErrorMessage by remember { mutableStateOf<String?>(null) }
@@ -66,11 +66,11 @@ fun DirectImportDialog(
       modifier = modifier.fillMaxWidth().testTag("direct_import_dialog"),
       shape = RoundedCornerShape(24.dp),
       color = MaterialTheme.colorScheme.surface,
-      tonalElevation = 6.dp
+      tonalElevation = 6.dp,
     ) {
       Column(
         modifier = Modifier.padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         // Header Icon & Title
         Box(
@@ -78,15 +78,15 @@ fun DirectImportDialog(
             Modifier.size(48.dp)
               .background(
                 color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(14.dp),
               ),
-          contentAlignment = Alignment.Center
+          contentAlignment = Alignment.Center,
         ) {
           Icon(
             imageVector = Icons.Default.CloudDownload,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(28.dp),
           )
         }
 
@@ -96,7 +96,7 @@ fun DirectImportDialog(
           text = stringResource(R.string.import_gist_dialog_title),
           style = MaterialTheme.typography.titleLarge,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurface
+          color = MaterialTheme.colorScheme.onSurface,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -105,7 +105,7 @@ fun DirectImportDialog(
           text = stringResource(R.string.import_gist_dialog_desc),
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
-          lineHeight = 18.sp
+          lineHeight = 18.sp,
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -122,7 +122,7 @@ fun DirectImportDialog(
             Text(
               stringResource(R.string.import_gist_input_placeholder),
               fontSize = 12.sp,
-              color = MaterialTheme.colorScheme.outline
+              color = MaterialTheme.colorScheme.outline,
             )
           },
           singleLine = true,
@@ -136,12 +136,12 @@ fun DirectImportDialog(
                   localErrorMessage = null
                 }
               },
-              modifier = Modifier.testTag("btn_paste_clipboard")
+              modifier = Modifier.testTag("btn_paste_clipboard"),
             ) {
               Icon(
                 imageVector = Icons.Default.ContentPaste,
                 contentDescription = stringResource(R.string.import_gist_paste_btn),
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(16.dp),
               )
               Spacer(modifier = Modifier.width(4.dp))
               Text(stringResource(R.string.import_gist_paste_btn), fontSize = 12.sp)
@@ -161,8 +161,8 @@ fun DirectImportDialog(
           colors =
             OutlinedTextFieldDefaults.colors(
               focusedBorderColor = MaterialTheme.colorScheme.primary,
-              unfocusedBorderColor = MaterialTheme.colorScheme.outline
-            )
+              unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            ),
         )
 
         // Validation / Error Feedback
@@ -173,14 +173,14 @@ fun DirectImportDialog(
               imageVector = Icons.Default.ErrorOutline,
               contentDescription = null,
               tint = MaterialTheme.colorScheme.error,
-              modifier = Modifier.size(14.dp)
+              modifier = Modifier.size(14.dp),
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
               text = stringResource(R.string.import_gist_invalid_id),
               color = MaterialTheme.colorScheme.error,
               fontSize = 12.sp,
-              modifier = Modifier.testTag("import_gist_error_text")
+              modifier = Modifier.testTag("import_gist_error_text"),
             )
           }
         } else if (localErrorMessage != null) {
@@ -189,7 +189,7 @@ fun DirectImportDialog(
             text = localErrorMessage ?: "",
             color = MaterialTheme.colorScheme.error,
             fontSize = 12.sp,
-            modifier = Modifier.testTag("import_gist_error_text")
+            modifier = Modifier.testTag("import_gist_error_text"),
           )
         }
 
@@ -199,13 +199,13 @@ fun DirectImportDialog(
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.spacedBy(12.dp),
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           OutlinedButton(
             onClick = onDismiss,
             enabled = !isImporting,
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.weight(1f).height(48.dp).testTag("btn_cancel_import")
+            modifier = Modifier.weight(1f).height(48.dp).testTag("btn_cancel_import"),
           ) {
             Text(stringResource(R.string.import_gist_cancel_btn))
           }
@@ -224,20 +224,20 @@ fun DirectImportDialog(
             colors =
               ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                contentColor = MaterialTheme.colorScheme.onPrimary,
               ),
-            modifier = Modifier.weight(1.3f).height(48.dp).testTag("btn_submit_import")
+            modifier = Modifier.weight(1.3f).height(48.dp).testTag("btn_submit_import"),
           ) {
             if (isImporting) {
               CircularProgressIndicator(
                 modifier = Modifier.size(20.dp).testTag("import_gist_loading"),
                 color = MaterialTheme.colorScheme.onPrimary,
-                strokeWidth = 2.dp
+                strokeWidth = 2.dp,
               )
             } else {
               Text(
                 stringResource(R.string.import_gist_submit_btn),
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
               )
             }
           }

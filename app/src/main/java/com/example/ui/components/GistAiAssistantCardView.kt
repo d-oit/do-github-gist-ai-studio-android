@@ -42,7 +42,7 @@ fun GistAiAssistantCardView(
   onClearAiClick: () -> Unit,
   onAppendRecommendedTag: (String) -> Unit,
   onAppendAllTags: () -> Unit = {},
-  onApplyFixes: () -> Unit
+  onApplyFixes: () -> Unit,
 ) {
   Column(
     modifier =
@@ -54,23 +54,23 @@ fun GistAiAssistantCardView(
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Icon(
           imageVector = Icons.Default.Bolt,
           contentDescription = "Gist AI",
           tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(22.dp)
+          modifier = Modifier.size(22.dp),
         )
         Text(
           text = "Gist AI Assistant",
           fontWeight = FontWeight.Bold,
           fontSize = 14.sp,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
       if (aiAnalysis != null) {
@@ -84,7 +84,7 @@ fun GistAiAssistantCardView(
     Text(
       text = stringResource(R.string.ai_assistant_desc),
       fontSize = 11.sp,
-      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
+      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
     )
     Spacer(modifier = Modifier.height(10.dp))
 
@@ -92,19 +92,19 @@ fun GistAiAssistantCardView(
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         CircularProgressIndicator(
           modifier = Modifier.size(16.dp),
           strokeWidth = 2.dp,
-          color = MaterialTheme.colorScheme.primary
+          color = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
           text = stringResource(R.string.ai_assistant_analyzing),
           fontSize = 12.sp,
           fontWeight = FontWeight.Medium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     } else if (aiAnalysis != null) {
@@ -113,23 +113,23 @@ fun GistAiAssistantCardView(
           Surface(
             color = MaterialTheme.colorScheme.secondaryContainer,
             shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.fillMaxWidth().testTag("ai_fallback_notice_banner")
+            modifier = Modifier.fillMaxWidth().testTag("ai_fallback_notice_banner"),
           ) {
             Row(
               modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(6.dp)
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
               Icon(
                 imageVector = Icons.Default.Info,
                 contentDescription = "Fallback Notice",
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(14.dp),
               )
               Text(
                 text = aiAnalysis.fallbackNotice,
                 fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
               )
             }
           }
@@ -140,24 +140,24 @@ fun GistAiAssistantCardView(
           text = "Summary & Insights:",
           fontSize = 12.sp,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.primary
+          color = MaterialTheme.colorScheme.primary,
         )
         Text(
           text = aiAnalysis.summary,
           fontSize = 12.sp,
-          color = MaterialTheme.colorScheme.onSurface
+          color = MaterialTheme.colorScheme.onSurface,
         )
 
         // Score indicators
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(10.dp)
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           Column(modifier = Modifier.weight(1f)) {
             Text(
               "Complexity Level",
               fontSize = 10.sp,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
               text = "${aiAnalysis.complexityLevel} (${aiAnalysis.complexityScore}/10)",
@@ -165,20 +165,20 @@ fun GistAiAssistantCardView(
               fontWeight = FontWeight.Bold,
               color =
                 if (aiAnalysis.complexityScore > 6) MaterialTheme.colorScheme.error
-                else MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.primary,
             )
           }
           Column(modifier = Modifier.weight(1f)) {
             Text(
               "Maintainability Index",
               fontSize = 10.sp,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
               text = aiAnalysis.maintainabilityIndex,
               fontSize = 12.sp,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.primary
+              color = MaterialTheme.colorScheme.primary,
             )
           }
         }
@@ -187,25 +187,25 @@ fun GistAiAssistantCardView(
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
             text = "Recommended Tags (tap to append):",
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           TextButton(
             onClick = onAppendAllTags,
             modifier = Modifier.height(32.dp).testTag("append_all_tags_btn"),
-            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
           ) {
             Text("Append All", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
           }
         }
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(6.dp)
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           aiAnalysis.recommendedTags.forEach { tag ->
             Button(
@@ -213,11 +213,11 @@ fun GistAiAssistantCardView(
               colors =
                 ButtonDefaults.buttonColors(
                   containerColor = MaterialTheme.colorScheme.primaryContainer,
-                  contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                  contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
               contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
               modifier = Modifier.height(28.dp),
-              shape = RoundedCornerShape(6.dp)
+              shape = RoundedCornerShape(6.dp),
             ) {
               Text(tag, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
@@ -229,19 +229,19 @@ fun GistAiAssistantCardView(
           text = "Performance & Clean Code Proposals:",
           fontSize = 12.sp,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         aiAnalysis.optimizationSuggestions.forEach { proposal ->
           Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.Top
+            verticalAlignment = Alignment.Top,
           ) {
             Text(
               "•",
               fontSize = 12.sp,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.primary
+              color = MaterialTheme.colorScheme.primary,
             )
             Text(proposal, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
           }
@@ -261,11 +261,11 @@ fun GistAiAssistantCardView(
             colors =
               ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                contentColor = MaterialTheme.colorScheme.onPrimary,
               ),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
             modifier = Modifier.fillMaxWidth().height(36.dp).testTag("apply_ai_fixes_btn"),
-            shape = RoundedCornerShape(8.dp)
+            shape = RoundedCornerShape(8.dp),
           ) {
             Text("Apply AI Fixes & Recommendations", fontSize = 11.sp, fontWeight = FontWeight.Bold)
           }
@@ -274,14 +274,14 @@ fun GistAiAssistantCardView(
         Surface(
           color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
           shape = RoundedCornerShape(6.dp),
-          modifier = Modifier.testTag("ai_engine_badge")
+          modifier = Modifier.testTag("ai_engine_badge"),
         ) {
           Text(
             text = aiAnalysis.engineLabel,
             fontSize = 10.sp,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
           )
         }
       }
@@ -291,10 +291,10 @@ fun GistAiAssistantCardView(
         colors =
           ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            contentColor = MaterialTheme.colorScheme.onPrimary,
           ),
         shape = RoundedCornerShape(8.dp),
-        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("analyze_gist_btn")
+        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("analyze_gist_btn"),
       ) {
         Icon(imageVector = Icons.Default.Bolt, contentDescription = "AI")
         Spacer(modifier = Modifier.width(6.dp))

@@ -64,7 +64,7 @@ class GistOfflineE2ETest {
       GistRepository(
         gistDao = database.gistDao(),
         apiService = fakeApiService,
-        configPrefs = configPrefs
+        configPrefs = configPrefs,
       )
 
     viewModel =
@@ -74,7 +74,7 @@ class GistOfflineE2ETest {
         appConfiguration =
           object : com.example.core.config.AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = "fake_key"
-          }
+          },
       )
   }
 
@@ -102,7 +102,7 @@ class GistOfflineE2ETest {
         filename = draftFilename,
         content = draftContent,
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -111,7 +111,7 @@ class GistOfflineE2ETest {
       assertEquals(
         "Should contain exactly 1 local draft when created offline",
         1,
-        offlineGists.size
+        offlineGists.size,
       )
 
       val createdDraft = offlineGists.first()
@@ -121,7 +121,7 @@ class GistOfflineE2ETest {
       assertTrue("isLocalOnly must be true for offline drafts", createdDraft.gist.isLocalOnly)
       assertFalse(
         "isDirty must be false for freshly created local drafts",
-        createdDraft.gist.isDirty
+        createdDraft.gist.isDirty,
       )
       assertEquals("Filename should match", draftFilename, createdDraft.files.first().filename)
       assertEquals("Content should match", draftContent, createdDraft.files.first().content)
@@ -149,7 +149,7 @@ class GistOfflineE2ETest {
         filename = updatedDraftFilename,
         content = updatedDraftContent,
         isPublic = true,
-        isPinned = true
+        isPinned = true,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -162,7 +162,7 @@ class GistOfflineE2ETest {
       assertEquals(
         "Description should reflect the update",
         updatedDraftDesc,
-        draftAfterUpdate.gist.description
+        draftAfterUpdate.gist.description,
       )
       assertTrue("Draft must remain local-only", draftAfterUpdate.gist.isLocalOnly)
       assertFalse("Draft must remain not dirty", draftAfterUpdate.gist.isDirty)
@@ -188,7 +188,7 @@ class GistOfflineE2ETest {
           isDirty = false,
           ownerLogin = "testUser",
           ownerId = 12345,
-          ownerAvatarUrl = "https://github.com/testUser.png"
+          ownerAvatarUrl = "https://github.com/testUser.png",
         )
       val syncedFileEntity =
         GistFileEntity(
@@ -199,7 +199,7 @@ class GistOfflineE2ETest {
           language = "Kotlin",
           rawUrl = "https://gist.github.com/raw/$syncedGistId/app.kt",
           size = 10L,
-          content = "val x = 1"
+          content = "val x = 1",
         )
       database.gistDao().upsertGistWithFiles(syncedGistEntity, listOf(syncedFileEntity))
       testDispatcher.scheduler.advanceUntilIdle()
@@ -215,7 +215,7 @@ class GistOfflineE2ETest {
         filename = modifiedRemoteFilename,
         content = modifiedRemoteContent,
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -228,15 +228,15 @@ class GistOfflineE2ETest {
       assertEquals(
         "Description must show modifications",
         modifiedRemoteDesc,
-        modifiedRemoteGist?.gist?.description
+        modifiedRemoteGist?.gist?.description,
       )
       assertFalse(
         "Must NOT be localOnly as it originally exists on GitHub",
-        modifiedRemoteGist?.gist?.isLocalOnly ?: true
+        modifiedRemoteGist?.gist?.isLocalOnly ?: true,
       )
       assertTrue(
         "Must be flagged as isDirty because it has offline unsynced modifications",
-        modifiedRemoteGist?.gist?.isDirty ?: false
+        modifiedRemoteGist?.gist?.isDirty ?: false,
       )
       assertEquals(modifiedRemoteFilename, modifiedRemoteGist?.files?.first()?.filename)
       assertEquals(modifiedRemoteContent, modifiedRemoteGist?.files?.first()?.content)
@@ -251,7 +251,7 @@ class GistOfflineE2ETest {
       val listAfterDraftDeletion = viewModel.gists.value
       assertNull(
         "Deleted draft must be completely purged from local storage",
-        listAfterDraftDeletion.find { it.gist.id == draftId }
+        listAfterDraftDeletion.find { it.gist.id == draftId },
       )
       assertEquals("Only the modified remote gist should remain", 1, listAfterDraftDeletion.size)
 
@@ -276,7 +276,7 @@ class GistOfflineE2ETest {
           syncDraftDesc,
           listOf(syncDraftFile to syncDraftContent),
           isPublic = true,
-          isPinned = false
+          isPinned = false,
         )
 
       val syncRemoteId = "remote_sync_id_xyz"
@@ -295,7 +295,7 @@ class GistOfflineE2ETest {
           isDirty = false,
           ownerLogin = "testUser",
           ownerId = 12345,
-          ownerAvatarUrl = "https://github.com/testUser.png"
+          ownerAvatarUrl = "https://github.com/testUser.png",
         )
       val syncRemoteFile =
         GistFileEntity(
@@ -306,7 +306,7 @@ class GistOfflineE2ETest {
           language = "Kotlin",
           rawUrl = "https://gist.github.com/raw/$syncRemoteId/main.kt",
           size = 15L,
-          content = "fun main() {}"
+          content = "fun main() {}",
         )
       database.gistDao().upsertGistWithFiles(syncRemoteEntity, listOf(syncRemoteFile))
       testDispatcher.scheduler.advanceUntilIdle()
@@ -319,7 +319,7 @@ class GistOfflineE2ETest {
         description = syncRemoteModifiedDesc,
         files = listOf("main.kt" to syncRemoteModifiedContent),
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -328,7 +328,7 @@ class GistOfflineE2ETest {
       assertEquals(
         "Must have exactly 3 unsynced items before sync (1 deletion, 1 draft, 1 dirty)",
         3,
-        unsyncedBefore.size
+        unsyncedBefore.size,
       )
 
       // RESTORE INTERNET CONNECTION
@@ -348,25 +348,25 @@ class GistOfflineE2ETest {
       val newSyncedId = syncedDraft?.gist?.id ?: ""
       assertFalse(
         "Synced draft must NOT have a temp draft ID anymore",
-        newSyncedId.startsWith("draft_")
+        newSyncedId.startsWith("draft_"),
       )
       assertFalse(
         "Synced draft must have isLocalOnly reset to false",
-        syncedDraft?.gist?.isLocalOnly ?: true
+        syncedDraft?.gist?.isLocalOnly ?: true,
       )
       assertFalse(
         "Synced draft must have isDirty reset to false",
-        syncedDraft?.gist?.isDirty ?: true
+        syncedDraft?.gist?.isDirty ?: true,
       )
       assertEquals(
         "Filename should be preserved",
         syncDraftFile,
-        syncedDraft?.files?.firstOrNull()?.filename
+        syncedDraft?.files?.firstOrNull()?.filename,
       )
       assertEquals(
         "Content should be preserved",
         syncDraftContent,
-        syncedDraft?.files?.firstOrNull()?.content
+        syncedDraft?.files?.firstOrNull()?.content,
       )
 
       // 2. Check dirty edits transition
@@ -374,21 +374,21 @@ class GistOfflineE2ETest {
       assertNotNull("Dirty remote Gist should still exist", syncedDirtyGist)
       assertFalse(
         "Synced dirty Gist must have isLocalOnly = false",
-        syncedDirtyGist?.gist?.isLocalOnly ?: true
+        syncedDirtyGist?.gist?.isLocalOnly ?: true,
       )
       assertFalse(
         "Synced dirty Gist must have isDirty reset to false",
-        syncedDirtyGist?.gist?.isDirty ?: true
+        syncedDirtyGist?.gist?.isDirty ?: true,
       )
       assertEquals(
         "Description should reflect updated content",
         syncRemoteModifiedDesc,
-        syncedDirtyGist?.gist?.description
+        syncedDirtyGist?.gist?.description,
       )
       assertEquals(
         "Content should reflect updated content",
         syncRemoteModifiedContent,
-        syncedDirtyGist?.files?.firstOrNull()?.content
+        syncedDirtyGist?.files?.firstOrNull()?.content,
       )
 
       // Verify remote API actually received the creations and updates
@@ -406,7 +406,7 @@ class GistOfflineE2ETest {
       val unsyncedAfter = database.gistDao().getUnsynchronizedGists()
       assertTrue(
         "All local unsynced states must be empty after full synchronization",
-        unsyncedAfter.isEmpty()
+        unsyncedAfter.isEmpty(),
       )
     }
 }

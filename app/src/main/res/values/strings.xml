@@ -141,6 +141,15 @@
     <!-- Pagination -->
     <string name="load_more_gists">Load More from GitHub</string>
     <string name="loading_more_gists">Loading more Gists...</string>
+    <string name="pagination_page_of">Page %1$d of %2$d loaded</string>
+    <string name="pagination_page_loaded">Page %1$d loaded</string>
+    <string name="pagination_all_loaded">All GitHub pages loaded (%1$d pages)</string>
+    <string name="pagination_retry_button">Retry Page</string>
+    <string name="explorer_load_more">Load More (Page %1$d)</string>
+    <string name="explorer_page_summary">Showing %1$d Gists (Page %2$d)</string>
+    <string name="config_pagination_title">Network Pagination (per_page)</string>
+    <string name="config_pagination_desc">Number of Gists fetched per GitHub API page request. Smaller pages reduce initial load time and bandwidth for large accounts.</string>
+    <string name="config_pagination_option">%1$d / page</string>
 
     <!-- Draft Snippet Templates -->
     <string name="draft_templates_label">Quick Starter Templates</string>
@@ -148,4 +157,73 @@
     <!-- Firebase AI Logic Assistant -->
     <string name="ai_assistant_desc">Powered by Gemini via Firebase AI Logic with automatic on-device heuristic fallback when offline.</string>
     <string name="ai_assistant_analyzing">Analyzing snippet with Gist AI...</string>
+
+    <!-- Star / Unstar Toggle -->
+    <string name="star_action_star">Star gist</string>
+    <string name="star_action_unstar">Unstar gist</string>
+    <string name="star_badge_starred">Starred</string>
+    <string name="star_badge_star_pending">Star Pending</string>
+    <string name="star_badge_unstar_pending">Unstar Pending</string>
+
+    <!-- Offline Full-Text Search -->
+    <string name="search_fts_offline_count">Offline FTS · %1$d</string>
+    <string name="search_match_in_file_line">Match in %1$s · Line %2$d</string>
+    <string name="search_match_in_field">Match in %1$s</string>
+    <string name="search_scope_all">All</string>
+    <string name="search_scope_content">Code</string>
+    <string name="search_scope_filename">Files</string>
+    <string name="search_scope_description">Description</string>
+    <string name="search_scope_tags">Tags</string>
+
+    <!-- Offline-First Gist Comments -->
+    <string name="comments_badge_pending_sync">Pending Sync</string>
+    <string name="comments_badge_edit_pending">Edit Pending</string>
+    <string name="comments_offline_notice">Offline mode: new comments and edits are saved locally and sync automatically when online.</string>
+    <string name="comments_local_draft_notice">Local draft: comments are saved on device and will publish automatically once this Gist syncs to GitHub.</string>
+    <string name="comments_pending_banner">%1$d comment change(s) queued for background sync</string>
+
+    <!-- Revision History & Commit Diff Viewer -->
+    <string name="revisions_title">Revision History</string>
+    <string name="revisions_count_badge">%1$d commits</string>
+    <string name="revisions_count_more_badge">%1$d+ commits</string>
+    <string name="revisions_latest_badge">Latest</string>
+    <string name="revisions_initial_badge">Initial</string>
+    <string name="revisions_index_badge">#%1$d</string>
+    <string name="revisions_empty_title">No Revision History</string>
+    <string name="revisions_empty_desc">No commits have been recorded on GitHub for this Gist yet.</string>
+    <string name="revisions_load_more">Load More Commits</string>
+    <string name="revisions_loading_more">Loading older commits...</string>
+    <string name="revisions_retry">Retry</string>
+    <string name="revisions_back_to_list">Back to Revisions</string>
+    <string name="revisions_compare_with">Compare with</string>
+    <string name="revisions_compare_parent">Parent (%1$s)</string>
+    <string name="revisions_compare_commit">Commit %1$s</string>
+    <string name="revisions_compare_initial">Empty (Initial commit)</string>
+    <string name="revisions_prev_commit">Older commit</string>
+    <string name="revisions_next_commit">Newer commit</string>
+    <string name="revisions_changed_only">Changed only</string>
+    <string name="revisions_files_summary">%1$d changed of %2$d files</string>
+    <string name="revisions_file_added">Added</string>
+    <string name="revisions_file_modified">Modified</string>
+    <string name="revisions_file_removed">Removed</string>
+    <string name="revisions_file_unchanged">Unchanged</string>
+    <string name="revisions_no_file_changes">No file differences between the selected commits.</string>
+    <string name="revisions_copy_sha">Copy commit SHA</string>
+    <string name="revisions_unified">Unified</string>
+    <string name="revisions_split">Split</string>
+    <string name="revisions_base_header">Base %1$s</string>
+    <string name="revisions_target_header">Commit %1$s</string>
+
+    <!-- Periodic Background Sync (WorkManager) -->
+    <string name="config_background_sync_title">Periodic Background Sync</string>
+    <string name="config_background_sync_desc">Automatically sync local Room changes with GitHub in the background. Offline edits are queued and pushed when connectivity returns.</string>
+    <string name="config_periodic_sync_toggle_title">Enable Periodic Sync</string>
+    <string name="config_periodic_sync_toggle_enabled">Scheduled every %1$s via WorkManager</string>
+    <string name="config_periodic_sync_toggle_disabled">Only sync manually or when offline edits queue</string>
+    <string name="config_periodic_interval_label">Sync Interval</string>
+    <string name="config_periodic_interval_minutes">%1$dm</string>
+    <string name="config_periodic_interval_hours">%1$dh</string>
+    <string name="config_wifi_only_title">Wi-Fi Only (Unmetered)</string>
+    <string name="config_wifi_only_desc">Wait for an unmetered connection before syncing queued offline changes</string>
+    <string name="config_sync_paused_offline_only">Paused while Offline-Only mode is active</string>
 </resources>

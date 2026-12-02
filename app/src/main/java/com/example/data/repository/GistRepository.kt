@@ -2,17 +2,22 @@ package com.example.data.repository
 
 import com.example.core.security.GistContentEncryptor
 import com.example.core.util.UtcTimeFormatter
+import com.example.data.local.dao.GistCommentDao
 import com.example.data.local.dao.GistDao
 import com.example.data.local.dao.SearchHistoryDao
 import com.example.data.local.dao.SyncHistoryDao
+import com.example.data.local.entity.GistCommentEntity
 import com.example.data.local.entity.GistEntity
 import com.example.data.local.entity.GistFileEntity
 import com.example.data.local.entity.GistWithFiles
 import com.example.data.local.entity.SearchHistoryEntity
 import com.example.data.local.entity.SyncHistoryEntity
 import com.example.data.local.pref.ConfigPrefs
+import com.example.data.local.search.GistFullTextSearchEngine
+import com.example.data.local.search.SearchScope
 import com.example.data.remote.api.GitHubApiService
 import com.example.data.remote.api.GitHubApiServiceToGistApiAdapter
+import com.example.data.remote.api.GitHubPagination
 import com.example.data.remote.api.GithubGistApi
 import com.example.data.remote.api.GithubGistApiAdapter
 import com.example.data.remote.cache.EtagCacheStore
@@ -26,6 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
 import okhttp3.Cache
 
 class GistRepository(
@@ -36,7 +42,8 @@ class GistRepository(
   val contentEncryptor: GistContentEncryptor? = null,
   val syncHistoryDao: SyncHistoryDao? = null,
   val etagCacheStore: EtagCacheStore? = null,
-  val httpCache: Cache? = null
+  val httpCache: Cache? = null,
+  val gistCommentDao: GistCommentDao? = null,
 ) {
   companion object {
     private const val TOKEN_MISSING_MSG = "GitHub token is not configured"
@@ -58,7 +65,8 @@ class GistRepository(
     contentEncryptor: GistContentEncryptor? = null,
     syncHistoryDao: SyncHistoryDao? = null,
     etagCacheStore: EtagCacheStore? = null,
-    httpCache: Cache? = null
+    httpCache: Cache? = null,
+    gistCommentDao: GistCommentDao? = null,
   ) : this(
     gistDao = gistDao,
     apiService = GithubGistApiAdapter(githubGistApi),
@@ -67,8 +75,11 @@ class GistRepository(
     contentEncryptor = contentEncryptor,
     syncHistoryDao = syncHistoryDao,
     etagCacheStore = etagCacheStore,
-    httpCache = httpCache
+    httpCache = httpCache,
+    gistCommentDao = gistCommentDao,
   )
+
+  internal val syncMutex = Mutex()
 
   private val _syncStatus = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
   val syncStatus: StateFlow<SyncStatus> = _syncStatus.asStateFlow()
@@ -91,10 +102,13 @@ class GistRepository(
   }
 
   private fun decryptGistWithFiles(gistWithFiles: GistWithFiles?): GistWithFiles? =
-    gistWithFiles?.let { decryptGist(it) }
+    gistWithFiles?.let {
+      decryptGist(it)
+    }
 
-  internal fun decryptGistWithFilesList(list: List<GistWithFiles>): List<GistWithFiles> =
-    list.map { decryptGist(it) }
+  internal fun decryptGistWithFilesList(list: List<GistWithFiles>): List<GistWithFiles> = list.map {
+    decryptGist(it)
+  }
 
   private fun hasConfiguredToken(): Boolean = configPrefs.getGithubToken().trim().isNotEmpty()
 
@@ -130,7 +144,7 @@ class GistRepository(
     failedCount: Int = 0,
     cachedCount: Int = 0,
     trigger: String = "MANUAL",
-    timestamp: Long = System.currentTimeMillis()
+    timestamp: Long = System.currentTimeMillis(),
   ) {
     syncHistoryDao?.insertSyncEvent(
       SyncHistoryEntity(
@@ -140,7 +154,7 @@ class GistRepository(
         syncedCount = syncedCount,
         failedCount = failedCount,
         cachedGistsCount = cachedCount,
-        trigger = trigger
+        trigger = trigger,
       )
     )
   }
@@ -193,33 +207,30 @@ class GistRepository(
   suspend fun getUnsynchronizedGists(): List<GistWithFiles> =
     decryptGistWithFilesList(gistDao.getUnsynchronizedGists())
 
+  val unsynchronizedComments: Flow<List<GistCommentEntity>> =
+    gistCommentDao?.observeUnsynchronizedComments() ?: flowOf(emptyList())
+
+  suspend fun getUnsynchronizedComments(): List<GistCommentEntity> =
+    gistCommentDao?.getUnsynchronizedComments() ?: emptyList()
+
   /**
-   * Searches local Gists across description, tags, filenames, and decrypted file content so search
-   * works reliably even when Room file contents are AES-256-GCM encrypted.
+   * Executes offline full-text search powered by Room SQLite FTS4 (`gists_fts`) with decrypted
+   * fallback and relevance ranking across description, tags, filenames, languages, and content.
    */
-  fun searchLocalGists(query: String): Flow<List<GistWithFiles>> {
-    val trimmed = query.trim()
-    if (trimmed.isEmpty()) return allGists
-    return allGists.map { list ->
-      list.filter { item ->
-        val descMatch = item.gist.description?.contains(trimmed, ignoreCase = true) == true
-        val tagMatch = item.gist.tags.any { it.contains(trimmed, ignoreCase = true) }
-        val fileMatch =
-          item.files.any { file ->
-            file.filename.contains(trimmed, ignoreCase = true) ||
-              file.content.contains(trimmed, ignoreCase = true)
-          }
-        descMatch || tagMatch || fileMatch
-      }
-    }
-  }
+  fun searchLocalGists(
+    query: String,
+    scope: SearchScope = SearchScope.ALL,
+  ): Flow<List<GistWithFiles>> = searchLocalGistsFullText(query, scope)
 
   fun observeGist(id: String): Flow<GistWithFiles?> =
     gistDao.observeGistById(id).map { decryptGistWithFiles(it) }
 
   suspend fun getGist(id: String): GistWithFiles? = decryptGistWithFiles(gistDao.getGistById(id))
 
-  suspend fun updateGistTags(id: String, tags: List<String>) = gistDao.updateTags(id, tags)
+  suspend fun updateGistTags(id: String, tags: List<String>) {
+    gistDao.updateTags(id, tags)
+    reindexGistFts(id)
+  }
 
   suspend fun fetchUserProfile(): Result<GistOwnerResponse> {
     if (!hasConfiguredToken()) {
@@ -236,12 +247,17 @@ class GistRepository(
     }
   }
 
-  suspend fun fetchGistsDirectly(): Result<List<GistResponse>> {
+  suspend fun fetchGistsDirectly(
+    page: Int = GitHubPagination.MIN_PAGE,
+    perPage: Int = configPrefs.getGistsPerPage(),
+  ): Result<List<GistResponse>> {
     if (!hasConfiguredToken()) {
       return Result.failure(Exception(TOKEN_MISSING_MSG))
     }
+    val safePage = GitHubPagination.sanitizePage(page)
+    val safePerPage = GitHubPagination.sanitizePerPage(perPage)
     return try {
-      Result.success(apiService.getGists())
+      Result.success(apiService.getGists(page = safePage, perPage = safePerPage))
     } catch (e: Exception) {
       Result.failure(e)
     }
@@ -270,7 +286,11 @@ class GistRepository(
   }
 
   suspend fun fetchFromRemote(): Result<Unit> {
-    return fetchFromRemoteConditional(page = 1).map {}
+    return fetchFromRemoteConditional(
+        page = GitHubPagination.MIN_PAGE,
+        perPage = configPrefs.getGistsPerPage(),
+      )
+      .map {}
   }
 
   suspend fun fetchFromRemotePaginated(page: Int, perPage: Int): Result<Unit> {
@@ -339,7 +359,7 @@ class GistRepository(
         isLocalOnly = false,
         isDirty = false,
         isStarred = isStarred,
-        isStarredDirty = isStarredDirty
+        isStarredDirty = isStarredDirty,
       )
     }
   }
@@ -349,7 +369,7 @@ class GistRepository(
     files: List<Pair<String, String>>, // filename to content
     isPublic: Boolean,
     isPinned: Boolean,
-    tags: List<String> = emptyList()
+    tags: List<String> = emptyList(),
   ): String {
     val tempId = "draft_" + UUID.randomUUID().toString()
     val now = UtcTimeFormatter.nowIsoUtc()
@@ -370,24 +390,27 @@ class GistRepository(
         tags = tags,
         ownerLogin = configPrefs.getOwnerLogin(),
         ownerId = configPrefs.getOwnerId(),
-        ownerAvatarUrl = configPrefs.getOwnerAvatarUrl()
+        ownerAvatarUrl = configPrefs.getOwnerAvatarUrl(),
       )
 
-    val fileEntities =
-      files.map { (name, content) ->
-        GistFileEntity(
-          fileId = UUID.randomUUID().toString(),
-          gistId = tempId,
-          filename = name,
-          type = "text/plain",
-          language = detectLanguage(name, content),
-          rawUrl = "",
-          size = content.length.toLong(),
-          content = encryptContent(content)
-        )
-      }
+    val plainFiles = files.map { (name, content) ->
+      GistFileEntity(
+        fileId = UUID.randomUUID().toString(),
+        gistId = tempId,
+        filename = name,
+        type = "text/plain",
+        language = detectLanguage(name, content),
+        rawUrl = "",
+        size = content.length.toLong(),
+        content = content,
+      )
+    }
+    val encryptedFiles = plainFiles.map { file ->
+      file.copy(content = encryptContent(file.content))
+    }
+    val ftsEntry = GistFullTextSearchEngine.buildFtsEntity(gistEntity, plainFiles)
 
-    gistDao.upsertGistWithFiles(gistEntity, fileEntities)
+    gistDao.upsertGistWithFilesAndFts(gistEntity, encryptedFiles, ftsEntry)
     return tempId
   }
 
@@ -397,7 +420,7 @@ class GistRepository(
     files: List<Pair<String, String>>,
     isPublic: Boolean,
     isPinned: Boolean,
-    tags: List<String> = emptyList()
+    tags: List<String> = emptyList(),
   ) {
     val previous = gistDao.getGistById(id) ?: return
     val now = UtcTimeFormatter.nowIsoUtc()
@@ -416,91 +439,65 @@ class GistRepository(
         isDirty = !previous.gist.isLocalOnly, // only dirty if it was already synced
         tags = tags,
         updatedAt = now,
-        lastSyncedUpdatedAt = baselineSyncedAt
+        lastSyncedUpdatedAt = baselineSyncedAt,
       )
 
-    val fileEntities =
-      files.map { (name, content) ->
-        GistFileEntity(
-          fileId = UUID.randomUUID().toString(),
-          gistId = id,
-          filename = name,
-          type = "text/plain",
-          language = detectLanguage(name, content),
-          rawUrl = "",
-          size = content.length.toLong(),
-          content = encryptContent(content)
-        )
-      }
+    val plainFiles = files.map { (name, content) ->
+      GistFileEntity(
+        fileId = UUID.randomUUID().toString(),
+        gistId = id,
+        filename = name,
+        type = "text/plain",
+        language = detectLanguage(name, content),
+        rawUrl = "",
+        size = content.length.toLong(),
+        content = content,
+      )
+    }
+    val encryptedFiles = plainFiles.map { file ->
+      file.copy(content = encryptContent(file.content))
+    }
+    val ftsEntry = GistFullTextSearchEngine.buildFtsEntity(gistEntity, plainFiles)
 
-    gistDao.upsertGistWithFiles(gistEntity, fileEntities)
+    gistDao.upsertGistWithFilesAndFts(gistEntity, encryptedFiles, ftsEntry)
   }
 
   suspend fun togglePin(id: String) {
     val previous = gistDao.getGistById(id) ?: return
-    val updated = previous.gist.copy(isPinned = !previous.gist.isPinned)
-    gistDao.insertGist(updated)
+    gistDao.updatePinState(id = id, isPinned = !previous.gist.isPinned)
   }
 
-  suspend fun toggleStar(id: String): Result<Unit> {
-    val previous = gistDao.getGistById(id) ?: return Result.failure(Exception("Gist not found"))
-    val newStarred = !previous.gist.isStarred
-
-    // 1. Immediately reflect state changes locally
-    val updated =
-      previous.gist.copy(isStarred = newStarred, isStarredDirty = !previous.gist.isLocalOnly)
-    gistDao.insertGist(updated)
-
-    if (previous.gist.isLocalOnly || !hasConfiguredToken()) {
-      return Result.success(Unit)
-    }
-
-    // 2. Push to GitHub if network is available
-    return try {
-      val response =
-        if (newStarred) {
-          apiService.starGist(id)
-        } else {
-          apiService.unstarGist(id)
-        }
-      if (response.isSuccessful || response.code() == HTTP_NO_CONTENT) {
-        gistDao.insertGist(updated.copy(isStarredDirty = false))
-        invalidateStarredEtag()
-        Result.success(Unit)
-      } else {
-        Result.failure(Exception("Failed to update star on GitHub: ${response.message()}"))
-      }
-    } catch (e: Exception) {
-      // Network failure: we keep isStarredDirty = true so it syncs later
-      Result.success(Unit)
-    }
-  }
+  suspend fun toggleStar(id: String): Result<Unit> = toggleStarWithStatus(id).map {}
 
   suspend fun deleteGist(id: String): Result<Unit> {
     val gist = gistDao.getGistById(id) ?: return Result.failure(Exception("Gist not found"))
     if (gist.gist.isLocalOnly) {
-      gistDao.deleteGistById(id)
+      gistDao.deleteGistAndFtsById(id)
+      gistCommentDao?.deleteCommentsForGist(id)
       return Result.success(Unit)
     }
 
-    if (!hasConfiguredToken()) {
-      // Offline delete: flag as pending deletion locally
+    if (!hasConfiguredToken() || configPrefs.isOfflineOnly()) {
+      // Offline delete: flag as pending deletion locally and remove from FTS index
       gistDao.insertGist(gist.gist.copy(isDeleted = true))
+      gistDao.deleteFtsByGistId(id)
       return Result.success(Unit)
     }
 
     return try {
       val response = apiService.deleteGist(id)
       if (response.isSuccessful || response.code() == HTTP_NOT_FOUND) {
-        gistDao.deleteGistById(id)
+        gistDao.deleteGistAndFtsById(id)
+        gistCommentDao?.deleteCommentsForGist(id)
         invalidateListEtags(gistId = id)
         Result.success(Unit)
       } else {
         Result.failure(Exception("Failed to delete from GitHub: ${response.message()}"))
       }
     } catch (e: Exception) {
-      // Network failure: flag as pending deletion locally
+      // Network failure: flag as pending deletion locally and remove from FTS index
       gistDao.insertGist(gist.gist.copy(isDeleted = true))
+      gistDao.deleteFtsByGistId(id)
       Result.success(Unit)
     }
   }
@@ -527,7 +524,7 @@ class GistRepository(
         isLocalOnly = false,
         isDirty = false,
         isStarred = false,
-        isStarredDirty = false
+        isStarredDirty = false,
       )
       invalidateListEtags(gistId = newId)
       Result.success(Unit)
@@ -538,17 +535,21 @@ class GistRepository(
 
   suspend fun restoreGist(gistWithFiles: GistWithFiles) {
     val restoredGist = gistWithFiles.gist.copy(isDeleted = false)
-    val reEncryptedFiles =
-      gistWithFiles.files.map { file ->
-        file.copy(content = encryptContent(decryptContent(file.content)))
-      }
-    gistDao.upsertGistWithFiles(restoredGist, reEncryptedFiles)
+    val plainFiles =
+      gistWithFiles.files.map { file -> file.copy(content = decryptContent(file.content)) }
+    val reEncryptedFiles = plainFiles.map { file ->
+      file.copy(content = encryptContent(file.content))
+    }
+    val ftsEntry = GistFullTextSearchEngine.buildFtsEntity(restoredGist, plainFiles)
+    gistDao.upsertGistWithFilesAndFts(restoredGist, reEncryptedFiles, ftsEntry)
   }
 
   suspend fun clearAllLocalData() {
     gistDao.clearAllData()
+    gistCommentDao?.deleteAllComments()
     searchHistoryDao?.clearAllSearchHistory()
     syncHistoryDao?.clearSyncHistory()
+    GistRevisionSnapshotCache.clear()
     clearAllCachedEtagsAndHttpCache()
   }
 

@@ -141,7 +141,7 @@ class GistApiServiceTest {
     assertEquals("10", recordedRequest.url.queryParameter("per_page"))
     assertEquals(
       "Bearer ghp_test_authenticated_token_12345",
-      recordedRequest.header("Authorization")
+      recordedRequest.header("Authorization"),
     )
     assertEquals("application/vnd.github+json", recordedRequest.header("Accept"))
     assertEquals("2022-11-28", recordedRequest.header("X-GitHub-Api-Version"))
@@ -206,7 +206,7 @@ class GistApiServiceTest {
       CreateGistRequest(
         description = "Newly created gist",
         isPublic = false,
-        files = mapOf("main.kt" to CreateGistFileRequest(content = "fun main() {}"))
+        files = mapOf("main.kt" to CreateGistFileRequest(content = "fun main() {}")),
       )
 
     val createdGist = apiService.createGist(requestPayload)
@@ -220,7 +220,7 @@ class GistApiServiceTest {
     assertEquals("https://api.github.com/gists", recordedRequest.url.toString())
     assertEquals(
       "Bearer ghp_test_authenticated_token_12345",
-      recordedRequest.header("Authorization")
+      recordedRequest.header("Authorization"),
     )
 
     assertNotNull(recordedBodyString)
@@ -251,7 +251,7 @@ class GistApiServiceTest {
     assertEquals("https://api.github.com/gists/gist_to_delete_456", recordedRequest.url.toString())
     assertEquals(
       "Bearer ghp_test_authenticated_token_12345",
-      recordedRequest.header("Authorization")
+      recordedRequest.header("Authorization"),
     )
   }
 
@@ -347,7 +347,7 @@ class GistApiServiceTest {
       CreateGistRequest(
         description = "Test Moshi Creation",
         isPublic = true,
-        files = mapOf("test.kt" to CreateGistFileRequest("val x = 1"))
+        files = mapOf("test.kt" to CreateGistFileRequest("val x = 1")),
       )
     val createAdapter = moshi.adapter(GistRequest::class.java)
     val createJson = createAdapter.toJson(createReq)
@@ -356,7 +356,7 @@ class GistApiServiceTest {
     assertEquals(createReq.isPublic, parsedCreateReq?.isPublic)
     assertEquals(
       createReq.files["test.kt"]?.content,
-      parsedCreateReq?.files?.get("test.kt")?.content
+      parsedCreateReq?.files?.get("test.kt")?.content,
     )
 
     // Test Deletion Model
@@ -382,5 +382,47 @@ class GistApiServiceTest {
     val parsedResp = respAdapter.fromJson(respJson)
     assertEquals("g_001", parsedResp?.id)
     assertEquals("Listed Gist", parsedResp?.description)
+  }
+
+  @Test
+  fun conditionalWithResponseMethods_sendIfNoneMatchHeader_andPreserve304NotModified() = runTest {
+    nextResponseProvider = { request ->
+      val hasEtag = request.header("If-None-Match") != null
+      Response.Builder()
+        .request(request)
+        .protocol(okhttp3.Protocol.HTTP_1_1)
+        .code(if (hasEtag) 304 else 200)
+        .message(if (hasEtag) "Not Modified" else "OK")
+        .header("ETag", "\"etag-123\"")
+        .apply {
+          if (!hasEtag) {
+            body("[]".toResponseBody("application/json".toMediaType()))
+          }
+        }
+        .build()
+    }
+
+    val listResp =
+      apiService.listGistsWithResponse(ifNoneMatch = "\"etag-123\"", page = 1, perPage = 20)
+    assertEquals(304, listResp.code())
+    assertEquals("\"etag-123\"", listResp.headers()["ETag"])
+    assertEquals("\"etag-123\"", capturedRequests.last().header("If-None-Match"))
+
+    val publicResp =
+      apiService.listPublicGistsWithResponse(ifNoneMatch = "\"pub-1\"", page = 2, perPage = 10)
+    assertEquals(304, publicResp.code())
+    assertEquals("\"pub-1\"", capturedRequests.last().header("If-None-Match"))
+
+    val starredResp = apiService.listStarredGistsWithResponse(ifNoneMatch = "\"star-1\"")
+    assertEquals(304, starredResp.code())
+    assertEquals("\"star-1\"", capturedRequests.last().header("If-None-Match"))
+
+    val detailResp = apiService.getGistWithResponse(id = "g_1", ifNoneMatch = "\"detail-1\"")
+    assertEquals(304, detailResp.code())
+    assertEquals("\"detail-1\"", capturedRequests.last().header("If-None-Match"))
+
+    val commentsResp = apiService.getGistCommentsWithResponse(id = "g_1", ifNoneMatch = "\"cmt-1\"")
+    assertEquals(304, commentsResp.code())
+    assertEquals("\"cmt-1\"", capturedRequests.last().header("If-None-Match"))
   }
 }

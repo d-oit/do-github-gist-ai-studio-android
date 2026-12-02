@@ -80,7 +80,7 @@ class OfflineOnlyModeTest {
         lastSyncTime = System.currentTimeMillis(),
         syncStatus = SyncStatus.Idle,
         isOfflineOnly = true,
-        onToggleOfflineOnly = {}
+        onToggleOfflineOnly = {},
       )
     }
 
@@ -90,7 +90,7 @@ class OfflineOnlyModeTest {
     composeTestRule
       .onNodeWithText(
         "Offline-Only Mode Active — Network synchronization is paused.",
-        substring = true
+        substring = true,
       )
       .assertIsDisplayed()
   }
@@ -116,6 +116,15 @@ private class FakeGistDao : com.example.data.local.dao.GistDao {
   ): kotlinx.coroutines.flow.Flow<List<com.example.data.local.entity.GistWithFiles>> =
     kotlinx.coroutines.flow.flowOf(emptyList())
 
+  override fun searchLocalGistsFts(
+    ftsQuery: String
+  ): kotlinx.coroutines.flow.Flow<List<com.example.data.local.entity.GistWithFiles>> =
+    kotlinx.coroutines.flow.flowOf(emptyList())
+
+  override suspend fun searchLocalGistsFtsDirect(
+    ftsQuery: String
+  ): List<com.example.data.local.entity.GistWithFiles> = emptyList()
+
   override suspend fun getGistById(id: String): com.example.data.local.entity.GistWithFiles? = null
 
   override suspend fun getGistByIdIncludingDeleted(
@@ -126,15 +135,27 @@ private class FakeGistDao : com.example.data.local.dao.GistDao {
 
   override suspend fun insertFiles(files: List<com.example.data.local.entity.GistFileEntity>) {}
 
+  override suspend fun insertFtsEntry(entry: com.example.data.local.entity.GistSearchFtsEntity) {}
+
+  override suspend fun deleteFtsByGistId(gistId: String) {}
+
+  override suspend fun clearAllFts() {}
+
+  override suspend fun countFtsEntries(): Int = 0
+
   override suspend fun deleteFilesByGistId(gistId: String) {}
 
   override suspend fun deleteGistById(id: String) {}
 
   override suspend fun updateTags(id: String, tags: List<String>) {}
 
+  override suspend fun updateStarState(id: String, isStarred: Boolean, isStarredDirty: Boolean) {}
+
+  override suspend fun updatePinState(id: String, isPinned: Boolean) {}
+
   override suspend fun upsertGistWithFiles(
     gist: com.example.data.local.entity.GistEntity,
-    files: List<com.example.data.local.entity.GistFileEntity>
+    files: List<com.example.data.local.entity.GistFileEntity>,
   ) {}
 
   override suspend fun getUnsynchronizedGists(): List<com.example.data.local.entity.GistWithFiles> =
@@ -145,6 +166,10 @@ private class FakeGistDao : com.example.data.local.dao.GistDao {
 
   override suspend fun getStarredGists(): List<com.example.data.local.entity.GistWithFiles> =
     emptyList()
+
+  override fun observeStarredGists():
+    kotlinx.coroutines.flow.Flow<List<com.example.data.local.entity.GistWithFiles>> =
+    kotlinx.coroutines.flow.flowOf(emptyList())
 
   override suspend fun deleteAllGists() {}
 

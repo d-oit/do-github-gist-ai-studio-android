@@ -72,7 +72,7 @@ class GistBulkOperationsTest {
         appConfiguration =
           object : com.example.core.config.AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = "fake_key"
-          }
+          },
       )
   }
 
@@ -185,7 +185,7 @@ class GistBulkOperationsTest {
           onBatchTag = { tagClicked = true },
           onBatchExport = { exportClicked = true },
           onBatchDelete = { deleteClicked = true },
-          onExitSelection = { exitClicked = true }
+          onExitSelection = { exitClicked = true },
         )
       }
     }
@@ -259,7 +259,7 @@ class GistBulkOperationsTest {
             onEdit = {},
             onDelete = {},
             onCreateDraftClick = {},
-            onPreview = {}
+            onPreview = {},
           )
         }
       }

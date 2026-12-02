@@ -22,12 +22,12 @@ fun DraftEditorSwitchRow(
   description: String,
   checked: Boolean,
   onCheckedChange: (Boolean) -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   Row(
     modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
     horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically
+    verticalAlignment = Alignment.CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
       Text(text = title, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -39,8 +39,8 @@ fun DraftEditorSwitchRow(
       colors =
         SwitchDefaults.colors(
           checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-          checkedTrackColor = MaterialTheme.colorScheme.primary
-        )
+          checkedTrackColor = MaterialTheme.colorScheme.primary,
+        ),
     )
   }
 }

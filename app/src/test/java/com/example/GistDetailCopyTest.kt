@@ -40,7 +40,7 @@ class GistDetailCopyTest {
             isDirty = false,
             ownerLogin = "testuser",
             ownerId = 1,
-            ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1"
+            ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1",
           ),
         files =
           listOf(
@@ -52,9 +52,9 @@ class GistDetailCopyTest {
               language = "Kotlin",
               rawUrl = "https://gist.githubusercontent.com/test.kt",
               size = 100,
-              content = "fun main() { println(\"Hello\") }"
+              content = "fun main() { println(\"Hello\") }",
             )
-          )
+          ),
       )
 
     composeTestRule.setContent {
@@ -64,7 +64,7 @@ class GistDetailCopyTest {
         onEdit = {},
         onDelete = {},
         onTogglePin = {},
-        onToggleStar = {}
+        onToggleStar = {},
       )
     }
 
@@ -98,7 +98,7 @@ class GistDetailCopyTest {
             isDirty = false,
             ownerLogin = "testuser",
             ownerId = 1,
-            ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1"
+            ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1",
           ),
         files =
           listOf(
@@ -110,9 +110,9 @@ class GistDetailCopyTest {
               language = "Markdown",
               rawUrl = "https://gist.githubusercontent.com/README.md",
               size = 50,
-              content = "# Hello World\nThis is markdown."
+              content = "# Hello World\nThis is markdown.",
             )
-          )
+          ),
       )
 
     composeTestRule.setContent {
@@ -122,7 +122,7 @@ class GistDetailCopyTest {
         onEdit = {},
         onDelete = {},
         onTogglePin = {},
-        onToggleStar = {}
+        onToggleStar = {},
       )
     }
 

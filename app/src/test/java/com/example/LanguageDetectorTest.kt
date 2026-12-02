@@ -42,7 +42,7 @@ class LanguageDetectorTest {
       """
       #!/usr/bin/env python3
       print("Hello from python script")
-    """
+      """
         .trimIndent()
     val pyResult = LanguageDetector.detectLanguageResult("cli-tool", pythonScript)
     assertEquals("Python", pyResult.language)
@@ -54,7 +54,7 @@ class LanguageDetectorTest {
       #!/bin/bash
       set -e
       echo "Starting deployment..."
-    """
+      """
         .trimIndent()
     val shResult = LanguageDetector.detectLanguageResult("deploy", bashScript)
     assertEquals("Shell", shResult.language)
@@ -65,7 +65,7 @@ class LanguageDetectorTest {
       """
       #!/usr/bin/env node
       console.log(process.argv);
-    """
+      """
         .trimIndent()
     val nodeResult = LanguageDetector.detectLanguageResult("run-node", nodeScript)
     assertEquals("JavaScript", nodeResult.language)
@@ -75,7 +75,7 @@ class LanguageDetectorTest {
       """
       #!/usr/bin/env ruby
       puts "Ruby script"
-    """
+      """
         .trimIndent()
     val rbResult = LanguageDetector.detectLanguageResult("generate", rubyScript)
     assertEquals("Ruby", rbResult.language)
@@ -89,7 +89,7 @@ class LanguageDetectorTest {
       <?xml version="1.0" encoding="utf-8"?>
       <manifest package="com.example">
       </manifest>
-    """
+      """
         .trimIndent()
     val xmlResult = LanguageDetector.detectLanguageResult("manifest", xml)
     assertEquals("XML", xmlResult.language)
@@ -102,7 +102,7 @@ class LanguageDetectorTest {
         <head><title>Test</title></head>
         <body><div>Content</div></body>
       </html>
-    """
+      """
         .trimIndent()
     val htmlResult = LanguageDetector.detectLanguageResult("page", html)
     assertEquals("HTML", htmlResult.language)
@@ -115,7 +115,7 @@ class LanguageDetectorTest {
         "name": "d.o.Gist Hub",
         "active": true
       }
-    """
+      """
         .trimIndent()
     val jsonResult = LanguageDetector.detectLanguageResult("payload", json)
     assertEquals("JSON", jsonResult.language)
@@ -126,7 +126,7 @@ class LanguageDetectorTest {
       [package]
       name = "my-crate"
       version = "0.1.0"
-    """
+      """
         .trimIndent()
     val tomlResult = LanguageDetector.detectLanguageResult("Cargo", toml)
     assertEquals("TOML", tomlResult.language)
@@ -144,7 +144,7 @@ class LanguageDetectorTest {
       Here is a description of the project.
       - Item A
       - Item B
-    """
+      """
         .trimIndent()
     val mdResult = LanguageDetector.detectLanguageResult("notes", markdown)
     assertEquals("Markdown", mdResult.language)
@@ -162,7 +162,7 @@ class LanguageDetectorTest {
       fun greet(user: User): String {
           return "Hello, " + user.name
       }
-    """
+      """
         .trimIndent()
     val ktResult = LanguageDetector.detectLanguageResult("snippet", kotlinCode)
     assertEquals("Kotlin", ktResult.language)
@@ -175,7 +175,7 @@ class LanguageDetectorTest {
               System.out.println("Java execution");
           }
       }
-    """
+      """
         .trimIndent()
     val javaResult = LanguageDetector.detectLanguageResult("snippet", javaCode)
     assertEquals("Java", javaResult.language)
@@ -190,7 +190,7 @@ class LanguageDetectorTest {
 
       if __name__ == '__main__':
           print(calculate_fibonacci(10))
-    """
+      """
         .trimIndent()
     val pyResult = LanguageDetector.detectLanguageResult("fib", pythonCode)
     assertEquals("Python", pyResult.language)
@@ -202,7 +202,7 @@ class LanguageDetectorTest {
           let mut numbers = vec![1, 2, 3];
           println!("Items: {:?}", numbers);
       }
-    """
+      """
         .trimIndent()
     val rustResult = LanguageDetector.detectLanguageResult("main_rs", rustCode)
     assertEquals("Rust", rustResult.language)
@@ -219,7 +219,7 @@ class LanguageDetectorTest {
       func main() {
           fmt.Println("Hello Go")
       }
-    """
+      """
         .trimIndent()
     val goResult = LanguageDetector.detectLanguageResult("server", goCode)
     assertEquals("Go", goResult.language)
@@ -232,7 +232,7 @@ class LanguageDetectorTest {
           description: string;
           isPublic: boolean;
       }
-    """
+      """
         .trimIndent()
     val tsResult = LanguageDetector.detectLanguageResult("types", tsCode)
     assertEquals("TypeScript", tsResult.language)
@@ -245,7 +245,7 @@ class LanguageDetectorTest {
           const config = { ready: true };
       }
       export default initApp;
-    """
+      """
         .trimIndent()
     val jsResult = LanguageDetector.detectLanguageResult("util", jsCode)
     assertEquals("JavaScript", jsResult.language)
@@ -258,7 +258,7 @@ class LanguageDetectorTest {
       """
       def hello():
           print("Hello from text file")
-    """
+      """
         .trimIndent()
     val result = LanguageDetector.detectLanguageResult("notes.txt", pythonInTxt)
     assertEquals("Python", result.language)

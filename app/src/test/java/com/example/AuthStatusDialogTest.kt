@@ -59,7 +59,7 @@ class AuthStatusDialogTest {
       AuthStatusIndicatorChip(
         token = "ghp_123456789",
         ownerLogin = "octocat",
-        onClick = { clicked = true }
+        onClick = { clicked = true },
       )
     }
 
@@ -79,7 +79,7 @@ class AuthStatusDialogTest {
         onUpdateToken = {},
         onVerifyToken = {},
         onClearToken = {},
-        onDismiss = {}
+        onDismiss = {},
       )
     }
 
@@ -109,7 +109,7 @@ class AuthStatusDialogTest {
         onUpdateToken = { updatedToken = it },
         onVerifyToken = { verifyTriggered = true },
         onClearToken = {},
-        onDismiss = {}
+        onDismiss = {},
       )
     }
 
@@ -135,7 +135,7 @@ class AuthStatusDialogTest {
         onUpdateToken = {},
         onVerifyToken = {},
         onClearToken = { cleared = true },
-        onDismiss = { dismissed = true }
+        onDismiss = { dismissed = true },
       )
     }
 
@@ -162,7 +162,7 @@ class AuthStatusDialogTest {
             token = "ghp_valid_token_123",
             ownerLogin = "d-oit",
             onAuthStatusClick = {},
-            onDirectImportClick = {}
+            onDirectImportClick = {},
           )
         }
       }
@@ -185,11 +185,11 @@ class AuthStatusDialogTest {
     assertFalse("Title must not overlap user auth badge", titleOverlapsChip)
     assertTrue(
       "Title right (${titleBounds.right}) must not overlap offline toggle left (${offlineToggleBounds.left})",
-      titleBounds.right <= offlineToggleBounds.left
+      titleBounds.right <= offlineToggleBounds.left,
     )
     assertTrue(
       "Auth badge right (${chipBounds.right}) must not overlap sync status bar left (${syncBarBounds.left})",
-      chipBounds.right <= syncBarBounds.left
+      chipBounds.right <= syncBarBounds.left,
     )
   }
 
@@ -209,7 +209,7 @@ class AuthStatusDialogTest {
             token = "ghp_valid_token_123",
             ownerLogin = "very-long-github-organization-handle",
             onAuthStatusClick = {},
-            onDirectImportClick = {}
+            onDirectImportClick = {},
           )
         }
       }
@@ -222,11 +222,11 @@ class AuthStatusDialogTest {
     assertTrue("Auth badge should sit below top title row", chipBounds.top >= titleBounds.bottom)
     assertTrue(
       "Long username badge right (${chipBounds.right}) must not overlap sync bar left (${syncBarBounds.left})",
-      chipBounds.right <= syncBarBounds.left
+      chipBounds.right <= syncBarBounds.left,
     )
     assertTrue(
       "Sync status bar must retain readable width beside long username badge",
-      (syncBarBounds.right - syncBarBounds.left) >= 160.dp
+      (syncBarBounds.right - syncBarBounds.left) >= 160.dp,
     )
   }
 }

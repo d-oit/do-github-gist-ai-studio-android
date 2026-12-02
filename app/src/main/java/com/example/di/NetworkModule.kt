@@ -3,6 +3,7 @@ package com.example.di
 import android.content.Context
 import com.example.data.remote.api.GistApiService
 import com.example.data.remote.api.GitHubApiService
+import com.example.data.remote.api.GitHubGistConditionalApiService
 import com.example.data.remote.api.GithubGistApi
 import com.example.data.remote.cache.EtagCacheStore
 import com.example.data.remote.interceptor.ETagCacheControlNetworkInterceptor
@@ -55,7 +56,7 @@ object NetworkModule {
     authInterceptor: GitHubAuthInterceptor,
     context: Context,
     etagCacheStore: EtagCacheStore = provideEtagCacheStore(context),
-    cache: Cache = provideHttpCache(context)
+    cache: Cache = provideHttpCache(context),
   ): OkHttpClient {
     val logging =
       HttpLoggingInterceptor { message ->
@@ -85,7 +86,7 @@ object NetworkModule {
   fun provideRetrofit(
     okHttpClient: OkHttpClient,
     moshi: Moshi,
-    baseUrl: String = GITHUB_API_BASE_URL
+    baseUrl: String = GITHUB_API_BASE_URL,
   ): Retrofit {
     return Retrofit.Builder()
       .baseUrl(baseUrl)
@@ -104,5 +105,9 @@ object NetworkModule {
 
   fun provideGithubGistApi(retrofit: Retrofit): GithubGistApi {
     return retrofit.create(GithubGistApi::class.java)
+  }
+
+  fun provideGitHubGistConditionalApiService(retrofit: Retrofit): GitHubGistConditionalApiService {
+    return retrofit.create(GitHubGistConditionalApiService::class.java)
   }
 }

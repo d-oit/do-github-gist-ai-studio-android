@@ -55,10 +55,16 @@ fun SyncStatusDashboardView(
   syncStatus: SyncStatus = SyncStatus.Idle,
   isOfflineOnly: Boolean = false,
   onToggleOfflineOnly: (() -> Unit)? = null,
-  modifier: Modifier = Modifier
+  pendingCommentsCount: Int = 0,
+  modifier: Modifier = Modifier,
 ) {
   val unsyncedGists =
-    remember(gists) { gists.filter { it.gist.isLocalOnly || it.gist.isDirty || it.gist.isDeleted } }
+    remember(gists) {
+      gists.filter {
+        it.gist.isLocalOnly || it.gist.isDirty || it.gist.isDeleted || it.gist.isStarredDirty
+      }
+    }
+  val totalPendingChanges = unsyncedGists.size + pendingCommentsCount
 
   val totalTagsUsed =
     remember(gists) { gists.flatMap { it.gist.tags }.filter { it.isNotBlank() }.distinct().size }
@@ -67,7 +73,7 @@ fun SyncStatusDashboardView(
     when {
       isOfflineOnly -> "Paused"
       !isOnline -> "Offline"
-      unsyncedGists.isNotEmpty() -> "Pending"
+      totalPendingChanges > 0 -> "Pending"
       else -> "Synced"
     }
 
@@ -75,7 +81,7 @@ fun SyncStatusDashboardView(
     when {
       isOfflineOnly -> MaterialTheme.colorScheme.error
       !isOnline -> MaterialTheme.colorScheme.outline
-      unsyncedGists.isNotEmpty() -> MaterialTheme.colorScheme.tertiary
+      totalPendingChanges > 0 -> MaterialTheme.colorScheme.tertiary
       else -> MaterialTheme.colorScheme.primary
     }
 
@@ -83,7 +89,7 @@ fun SyncStatusDashboardView(
     when {
       isOfflineOnly -> MaterialTheme.colorScheme.errorContainer
       !isOnline -> MaterialTheme.colorScheme.surfaceVariant
-      unsyncedGists.isNotEmpty() -> MaterialTheme.colorScheme.tertiaryContainer
+      totalPendingChanges > 0 -> MaterialTheme.colorScheme.tertiaryContainer
       else -> MaterialTheme.colorScheme.primaryContainer
     }
 
@@ -91,39 +97,39 @@ fun SyncStatusDashboardView(
     modifier = modifier.fillMaxWidth().testTag("sync_status_dashboard"),
     shape = RoundedCornerShape(16.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
       // Header with Overall Badge
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Column {
           Text(
             text = "Synchronization Dashboard",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
           )
           Text(
             text =
               if (lastSyncTime > 0) "Last synced: ${formatTimestamp(lastSyncTime)}"
               else "Not synced yet",
             fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
 
         Surface(
           shape = RoundedCornerShape(20.dp),
           color = overallStateContainerColor,
-          modifier = Modifier.testTag("overall_status_badge")
+          modifier = Modifier.testTag("overall_status_badge"),
         ) {
           Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
           ) {
             Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(overallStateColor))
             Spacer(modifier = Modifier.width(6.dp))
@@ -134,7 +140,7 @@ fun SyncStatusDashboardView(
               color =
                 if (isOfflineOnly) MaterialTheme.colorScheme.onErrorContainer
                 else MaterialTheme.colorScheme.onSurface,
-              modifier = Modifier.testTag("status_text_${overallStateLabel.lowercase()}")
+              modifier = Modifier.testTag("status_text_${overallStateLabel.lowercase()}"),
             )
           }
         }
@@ -144,7 +150,7 @@ fun SyncStatusDashboardView(
       Row(
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("offline_only_toggle"),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           Icon(
@@ -153,7 +159,7 @@ fun SyncStatusDashboardView(
             tint =
               if (isOfflineOnly) MaterialTheme.colorScheme.error
               else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(18.dp),
           )
           Spacer(modifier = Modifier.width(8.dp))
           Column {
@@ -161,21 +167,21 @@ fun SyncStatusDashboardView(
               text = "Offline-Only Mode",
               fontSize = 14.sp,
               fontWeight = FontWeight.SemiBold,
-              color = MaterialTheme.colorScheme.onSurface
+              color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
               text =
                 if (isOfflineOnly) "Network sync is currently paused"
                 else "Sync automatically when online",
               fontSize = 11.sp,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
         androidx.compose.material3.Switch(
           checked = isOfflineOnly,
           onCheckedChange = { onToggleOfflineOnly?.invoke() },
-          modifier = Modifier.testTag("offline_mode_switch")
+          modifier = Modifier.testTag("offline_mode_switch"),
         )
       }
 
@@ -184,21 +190,21 @@ fun SyncStatusDashboardView(
         Surface(
           shape = RoundedCornerShape(10.dp),
           color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
-          modifier = Modifier.fillMaxWidth().testTag("offline_only_mode_banner")
+          modifier = Modifier.fillMaxWidth().testTag("offline_only_mode_banner"),
         ) {
           Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
               imageVector = Icons.Default.CloudOff,
               contentDescription = "Offline-Only Mode Active",
               tint = MaterialTheme.colorScheme.onErrorContainer,
-              modifier = Modifier.size(18.dp)
+              modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
               text = "Offline-Only Mode Active — Network synchronization is paused.",
               fontSize = 12.sp,
               fontWeight = FontWeight.SemiBold,
-              color = MaterialTheme.colorScheme.onErrorContainer
+              color = MaterialTheme.colorScheme.onErrorContainer,
             )
           }
         }
@@ -209,13 +215,13 @@ fun SyncStatusDashboardView(
         Surface(
           shape = RoundedCornerShape(8.dp),
           color = MaterialTheme.colorScheme.errorContainer,
-          modifier = Modifier.fillMaxWidth().testTag("dashboard_sync_error_banner")
+          modifier = Modifier.fillMaxWidth().testTag("dashboard_sync_error_banner"),
         ) {
           Text(
             text = "Sync status: ${syncStatus.errorMessage}",
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.padding(8.dp)
+            modifier = Modifier.padding(8.dp),
           )
         }
       }
@@ -227,25 +233,25 @@ fun SyncStatusDashboardView(
         MetricBox(
           label = "Total Gists",
           value = "${gists.size}",
-          modifier = Modifier.weight(1f).testTag("metric_total_gists")
+          modifier = Modifier.weight(1f).testTag("metric_total_gists"),
         )
         MetricBox(
           label = "Tags Used",
           value = "$totalTagsUsed",
-          modifier = Modifier.weight(1f).testTag("metric_tags_used")
+          modifier = Modifier.weight(1f).testTag("metric_tags_used"),
         )
         MetricBox(
           label = "Pending Sync",
-          value = "${unsyncedGists.size}",
+          value = "$totalPendingChanges",
           highlightColor =
-            if (unsyncedGists.isNotEmpty()) MaterialTheme.colorScheme.tertiary else null,
-          modifier = Modifier.weight(1f).testTag("metric_pending_sync")
+            if (totalPendingChanges > 0) MaterialTheme.colorScheme.tertiary else null,
+          modifier = Modifier.weight(1f).testTag("metric_pending_sync"),
         )
         MetricBox(
           label = "Network",
           value = if (isOnline) "Online" else "Offline",
           highlightColor = if (!isOnline) MaterialTheme.colorScheme.error else null,
-          modifier = Modifier.weight(1f).testTag("metric_network_state")
+          modifier = Modifier.weight(1f).testTag("metric_network_state"),
         )
       }
 
@@ -258,7 +264,7 @@ fun SyncStatusDashboardView(
           fontSize = 14.sp,
           fontWeight = FontWeight.SemiBold,
           color = MaterialTheme.colorScheme.onSurface,
-          modifier = Modifier.padding(bottom = 8.dp)
+          modifier = Modifier.padding(bottom = 8.dp),
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -269,6 +275,8 @@ fun SyncStatusDashboardView(
                 item.gist.isDeleted -> "Pending Delete"
                 item.gist.isLocalOnly -> "Draft"
                 item.gist.isDirty -> "Modified"
+                item.gist.isStarredDirty && item.gist.isStarred -> "Star Pending"
+                item.gist.isStarredDirty -> "Unstar Pending"
                 else -> "Synced"
               }
             val syncStateText =
@@ -284,16 +292,16 @@ fun SyncStatusDashboardView(
                   .border(
                     width = 1.dp,
                     color = MaterialTheme.colorScheme.outlineVariant,
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(8.dp),
                   )
                   .testTag("locally_modified_gist_item_${item.gist.id}"),
               shape = RoundedCornerShape(8.dp),
-              color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+              color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
             ) {
               Row(
                 modifier = Modifier.fillMaxWidth().padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
               ) {
                 Column(modifier = Modifier.weight(1f)) {
                   Text(
@@ -302,14 +310,14 @@ fun SyncStatusDashboardView(
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                   )
                   Text(
                     text = item.gist.description?.takeIf { it.isNotBlank() } ?: "No description",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                   )
                 }
 
@@ -323,14 +331,14 @@ fun SyncStatusDashboardView(
                         item.gist.isDeleted -> MaterialTheme.colorScheme.errorContainer
                         item.gist.isLocalOnly -> MaterialTheme.colorScheme.tertiaryContainer
                         else -> MaterialTheme.colorScheme.secondaryContainer
-                      }
+                      },
                   ) {
                     Text(
                       text = itemStateLabel,
                       fontSize = 10.sp,
                       fontWeight = FontWeight.Bold,
                       color = MaterialTheme.colorScheme.onSurface,
-                      modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                      modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                   }
 
@@ -340,7 +348,7 @@ fun SyncStatusDashboardView(
                     text = "($syncStateText)",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
                   )
                 }
               }
@@ -351,23 +359,63 @@ fun SyncStatusDashboardView(
         Spacer(modifier = Modifier.height(16.dp))
       }
 
+      if (pendingCommentsCount > 0) {
+        Surface(
+          modifier =
+            Modifier.fillMaxWidth()
+              .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+                shape = RoundedCornerShape(8.dp),
+              )
+              .testTag("pending_comments_sync_item"),
+          shape = RoundedCornerShape(8.dp),
+          color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = "Queued Comment Changes ($pendingCommentsCount)",
+              fontSize = 13.sp,
+              fontWeight = FontWeight.Medium,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+              text =
+                when {
+                  !isOnline -> "(Offline)"
+                  isSyncing -> "(Syncing...)"
+                  else -> "(Pending)"
+                },
+              fontSize = 11.sp,
+              fontWeight = FontWeight.Medium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+      }
+
       // Sync Action Button
       Button(
         onClick = onSyncClick,
-        enabled = !isSyncing && unsyncedGists.isNotEmpty() && isOnline && !isOfflineOnly,
+        enabled = !isSyncing && totalPendingChanges > 0 && isOnline && !isOfflineOnly,
         colors =
           ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            contentColor = MaterialTheme.colorScheme.onPrimary,
           ),
         shape = RoundedCornerShape(10.dp),
-        modifier = Modifier.fillMaxWidth().height(44.dp).testTag("dashboard_sync_button")
+        modifier = Modifier.fillMaxWidth().height(44.dp).testTag("dashboard_sync_button"),
       ) {
         if (isSyncing) {
           CircularProgressIndicator(
             modifier = Modifier.size(20.dp),
             color = MaterialTheme.colorScheme.onPrimary,
-            strokeWidth = 2.dp
+            strokeWidth = 2.dp,
           )
           Spacer(modifier = Modifier.width(8.dp))
           Text("Syncing with GitHub...", fontSize = 14.sp)
@@ -376,7 +424,7 @@ fun SyncStatusDashboardView(
             imageVector =
               if (isOfflineOnly || !isOnline) Icons.Default.CloudOff else Icons.Default.Sync,
             contentDescription = null,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(18.dp),
           )
           Spacer(modifier = Modifier.width(8.dp))
           Text(
@@ -384,11 +432,11 @@ fun SyncStatusDashboardView(
               when {
                 isOfflineOnly -> "Sync Paused (Offline-Only Mode)"
                 !isOnline -> "Offline (Sync Unavailable)"
-                unsyncedGists.isEmpty() -> "All Gists Synced"
-                else -> "Push ${unsyncedGists.size} Pending Change(s)"
+                totalPendingChanges == 0 -> "All Gists Synced"
+                else -> "Push $totalPendingChanges Pending Change(s)"
               },
             fontSize = 14.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
           )
         }
       }
@@ -401,7 +449,7 @@ private fun MetricBox(
   label: String,
   value: String,
   highlightColor: androidx.compose.ui.graphics.Color? = null,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   Surface(
     modifier = modifier,
@@ -410,21 +458,21 @@ private fun MetricBox(
     border =
       BorderStroke(
         1.dp,
-        highlightColor?.copy(alpha = 0.3f) ?: MaterialTheme.colorScheme.outlineVariant
-      )
+        highlightColor?.copy(alpha = 0.3f) ?: MaterialTheme.colorScheme.outlineVariant,
+      ),
   ) {
     Column(modifier = Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
       Text(
         text = value,
         fontSize = 16.sp,
         fontWeight = FontWeight.Bold,
-        color = highlightColor ?: MaterialTheme.colorScheme.onSurface
+        color = highlightColor ?: MaterialTheme.colorScheme.onSurface,
       )
       Text(
         text = label,
         fontSize = 10.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
       )
     }
   }

@@ -1208,3 +1208,101 @@ and upload SARIF to GitHub Security.
   - `./harness.sh check`
   - `compile_applet`
 
+## Task: GitHub API Network Pagination (`page` & `per_page`) (COMPLETED)
+- **Goal**: Implement full end-to-end network pagination for Gist lists using GitHub REST API `page` and `per_page` parameters, RFC 8288 `Link` header parsing, near-bottom infinite scroll prefetch, configurable page size, and Live API Explorer paging.
+- **Status**: Completed
+- **Changes**:
+  - **Pagination Config & RFC 8288 Link Parser (`GitHubPagination.kt`)**: Added GitHub API bounds sanitization (`page >= 1`, `1 <= per_page <= 100`), default/supported page-size options (`10`, `20`, `30`, `50`, `100`), and `GitHubLinkHeaderParser` to authoritatively detect `next`/`last` pages and eliminate false-positive extra requests when total gists is an exact multiple of `per_page`.
+  - **Repository & Preferences (`ConfigPrefs.kt`, `GistRepository.kt`, `GistRepositoryExplorerExtensions.kt`, `GistRepositoryStarredExtensions.kt`)**: Persisted configurable `per_page` preference and per-page `hasMore` hints (preserved cleanly across `304 Not Modified`), forwarded explicit `page`/`per_page` across authenticated, public, user, and starred endpoints, and added `PagedRemoteGistsResult` helpers.
+  - **ViewModel Pagination State (`GistViewModel.kt`, `GistViewModelSyncExtensions.kt`, `GistViewModelRemoteExtensions.kt`, `GistViewModelConfigExtensions.kt`)**: Exposed `gistsPerPage`, `currentRemotePage`, `totalKnownRemotePages`, `loadMoreError`, `explorerPage`, `explorerHasMorePages`, and `isLoadingMoreRemote`, plus `updateGistsPerPage` and `loadMoreRemoteGists` with non-advancing page retry on transient errors.
+  - **Compose UI (`GistListView.kt`, `HomeScreen.kt`, `GitHubGistApiList.kt`, `SyncScreen.kt`, `ConfigCards.kt`, `ConfigScreen.kt`, `GistHubAppScreen.kt`)**: Added filter-aware near-bottom automatic scroll prefetch, page progress/end-of-list/retry footers, removed the 10-item explorer cap with a paginated Load More footer, and added `ConfigPaginationCard` in Settings.
+  - **Test Pyramid (`GistNetworkPaginationE2ETest.kt`)**: Added unit, loopback HTTP Retrofit+OkHttp+Room integration, ViewModel retry/explorer, and Robolectric Compose UI E2E tests.
+- **Verification Commands**:
+  - `gradle spotlessApply`
+  - `gradle spotlessCheck detekt :app:testDebugUnitTest`
+  - `compile_applet`
+
+## Task: Offline-First Gist Star / Unstar Toggle & Server Sync (COMPLETED)
+- **Goal**: Implement a complete offline-first toggle feature for starring and unstarring GitHub Gists via the GitHub REST API (`PUT/DELETE /gists/{id}/star`) while persisting state immediately in Room and synchronizing queued offline changes cleanly.
+- **Status**: Completed
+- **Changes**:
+  - **Atomic Room DAO Updates (`GistDao.kt`)**: Added `updateStarState(id, isStarred, isStarredDirty)`, `updatePinState(id, isPinned)`, and reactive `observeStarredGists()` queries, eliminating a critical `OnConflictStrategy.REPLACE` + `ForeignKey.CASCADE` data-loss bug that previously wiped child `gist_files` rows on star/pin toggles.
+  - **Offline-First Repository & Sync Reconciliation (`GistRepositoryStarredExtensions.kt`, `GistRepository.kt`, `GistRepositoryExtensions.kt`)**: Added `StarToggleResult` and `toggleStarWithStatus(id)` respecting Offline-Only mode, rolling back permanent 4xx errors (401/403/404) while queuing network/5xx/offline toggles with `isStarredDirty = true`; fixed `syncWithGitHub` draft star tracking and deduplication; added remote unstar reconciliation in `fetchStarredGists`.
+  - **ViewModel Feedback & Concurrency Guard (`GistViewModel.kt`, `GistViewModelStarredExtensions.kt`)**: Added per-gist `starringGistIds` in-flight guard, `executeToggleStar`, online/offline status messages, and `SyncErrorHandler` error classification.
+  - **Compose UI & Pending Queue Visibility (`GistCard.kt`, `GistDetailBars.kt`, `LocalGistItemCard.kt`, `GistPreviewDialog.kt`, `SyncStatusDashboardView.kt`, `SyncScreen.kt`, `HomeScreen.kt`, `Color.kt`, `strings.xml`)**: Added semantic `StarAmber` token, spring scale animation, dynamic accessible `"Star gist"` / `"Unstar gist"` labels, `48.dp` touch targets on `LocalGistItemCard`, quick-preview star button, `"Star Pending"` and `"Unstar Pending"` badges, and included `isStarredDirty` items in Sync Dashboard & Sync Screen pending queues.
+  - **Test Pyramid (`GistStarToggleE2ETest.kt`)**: Added real HTTP loopback Retrofit/OkHttp + Room E2E tests (including file preservation & 401 rollback), Offline-Only/offline sync reconciliation tests, starred feed reconciliation tests, ViewModel tests, and Compose UI Robolectric tests.
+- **Verification Commands**:
+  - `gradle spotlessApply`
+  - `gradle spotlessCheck detekt :app:testDebugUnitTest`
+  - `compile_applet`
+
+## Task: Offline Full-Text Search for Local Room Gists (`@Fts4`) (COMPLETED)
+- **Goal**: Implement a fast, native SQLite FTS4 full-text search engine in Room with relevance ranking, scoped filters, encryption compatibility, and inline match highlighting so users can search all local Gist content offline.
+- **Status**: Completed
+- **Changes**:
+  - **Room SQLite FTS4 Schema & Migration (`GistSearchFtsEntity.kt`, `AppDatabase.kt`, `StorageModule.kt`, `GistDao.kt`)**: Added `@Fts4(tokenizer = FtsOptions.TOKENIZER_UNICODE61)` virtual table `gists_fts` (DB v8 → v9 with non-destructive `MIGRATION_8_9`), native `MATCH` DAO queries (`searchLocalGistsFts`, `searchLocalGistsFtsDirect`), and atomic `upsertGistWithFilesAndFts` / `deleteGistAndFtsById` transactions.
+  - **Full-Text Search Engine (`GistFullTextSearchEngine.kt`)**: Built camelCase & snake_case identifier expansion for code search, multi-word AND / prefix / quoted exact phrase / field-prefix (`tag:`, `file:`, `desc:`, `code:`) parsing, SQLite FTS4 query sanitization, relevance scoring, and windowed line-numbered match snippet extraction.
+  - **Repository & ViewModel Integration (`GistRepositorySearchExtensions.kt`, `GistRepository.kt`, `GistRepositoryExtensions.kt`, `GistViewModel.kt`)**: Indexed decrypted plaintext into `gists_fts` while preserving AES-256-GCM encryption in `gist_files`, added lazy post-migration index backfill (`ensureFullTextIndexReady` / `rebuildFullTextSearchIndex`), combined FTS4 `MATCH` with symbol/substring fallback, and exposed reactive `searchScope` state in `GistViewModel`.
+  - **Compose UI Highlighting & Scope Filters (`SearchMatchSnippetCard.kt`, `GistCard.kt`, `GistListView.kt`, `LocalGistItemCard.kt`, `HomeScreen.kt`, `LocalGistsScreen.kt`, `VaultScreen.kt`, `GistHubAppScreen.kt`, `strings.xml`)**: Added inline highlighted match snippets (filename + line number), `SearchScopeBar` (`All`, `Code`, `Files`, `Description`, `Tags` + `Offline FTS` match count), and replaced naive literal `contains` UI re-filtering with `GistFullTextSearchEngine`.
+  - **Test Pyramid (`GistFullTextSearchE2ETest.kt`, `OfflineOnlyModeTest.kt`)**: Added Room SQLite FTS4 `MATCH`, AES-256-GCM encryption + FTS4 CRUD/migration backfill, ViewModel scope/ranking, and Robolectric Compose UI E2E tests.
+- **Verification Commands**:
+  - `gradle spotlessApply`
+  - `gradle spotlessCheck detekt :app:testDebugUnitTest`
+  - `compile_applet`
+
+## Task: Offline-First Gist Comments & Background Sync (COMPLETED)
+- **Goal**: Display, create, edit, and delete Gist comments with full offline-first Room persistence, local draft support, and automatic background synchronization with the GitHub Gists Comments API.
+- **Status**: Completed
+- **Changes**:
+  - **Room Schema & Migration (`GistCommentEntity.kt`, `GistCommentDao.kt`, `AppDatabase.kt`, `StorageModule.kt`)**: Added `gist_comments` table (`GistCommentEntity`) with `gistId` index, sync state machine flags (`isLocalOnly`, `isDirty`, `isDeleted`), non-destructive `MIGRATION_9_10` (DB v9 → v10), conflict-safe `reconcileRemoteComments` merge, atomic `replaceLocalCommentWithRemote`, and `remapGistId` for local drafts.
+  - **Offline-First Repository & Sync Engine (`GistRepositoryCommentsExtensions.kt`, `GistRepository.kt`, `GistRepositoryExtensions.kt`, `DoGistHubApp.kt`, `NetworkConnectivityMonitor.kt`)**: Upgraded comment fetch/create/update/delete to write locally to Room first (using unique negative local IDs until pushed), fall back seamlessly to cached comments offline or in Offline-Only mode, remap draft-attached comments upon parent draft upload/deduplication, push pending comment mutations via `syncPendingComments()` inside `syncWithGitHub`, and reactively schedule `GistSyncWorker` whenever unsynchronized comments exist.
+  - **ViewModel & Compose UI (`GistViewModel.kt`, `GistViewModelCommentsExtensions.kt`, `GistCommentsView.kt`, `GistDetailScreen.kt`, `SyncStatusDashboardView.kt`, `SyncScreen.kt`, `GistHubAppScreen.kt`, `strings.xml`)**: Added reactive Room comment observation, `commentSyncStates`, and `pendingCommentCount`; enabled the Comments tab on local-only Gist drafts; added offline/local-draft sync banners and Material 3 `"Pending Sync"` / `"Edit Pending"` comment badges; surfaced queued comment mutations in the Sync Dashboard and Sync Screen.
+  - **Test Pyramid (`GistCommentsOfflineSyncE2ETest.kt`, `GistCommentsTest.kt`)**: Added unit, Room DAO reconciliation, WorkManager `GistSyncWorker` offline-to-online sync, draft-comment remapping, Offline-Only mode, and Robolectric Compose UI E2E tests.
+- **Verification Commands**:
+  - `gradle spotlessApply`
+  - `gradle spotlessCheck detekt :app:testDebugUnitTest`
+  - `compile_applet`
+
+## Task: Gist Revision History View & Cross-Commit Diff Viewer (COMPLETED)
+- **Goal**: Fetch and display paginated version history for GitHub Gists using the GitHub Gist API (`GET /gists/{id}/commits` and `GET /gists/{id}/{sha}`), allowing users to inspect and compare file changes across different commits in Unified and Split diff modes.
+- **Status**: Completed
+- **Changes**:
+  - **GitHub Commits API & Snapshot Caching (`GitHubApiService.kt`, `GithubGistApi.kt`, `GithubGistApiAdapter.kt`, `GistRepositoryRevisionExtensions.kt`, `GistRepository.kt`)**: Added `GET gists/{id}/commits` with `page` / `per_page` parameters and RFC 8288 `Link` header pagination (`fetchGistCommitsPage`) with fallback to `GET gists/{id}` history; added bounded LRU in-memory snapshot cache (`GistRevisionSnapshotCache`) for immutable `(gistId, sha)` snapshots cleared on logout/reset.
+  - **Diff Classification & Theme Tokens (`DiffUtils.kt`, `DiffViews.kt`, `Color.kt`, `strings.xml`)**: Added `FileChangeStatus` (`ADDED`, `MODIFIED`, `REMOVED`, `UNCHANGED`) and `buildRevisionFileDiffs` with accurate empty-file line diffing and `+additions / -deletions` totals; moved diff palette colors to `Color.kt`.
+  - **ViewModel Revision Controls (`GistViewModel.kt`, `GistViewModelRevisionExtensions.kt`)**: Added paginated `loadGistHistory` / `loadMoreGistHistory`, arbitrary base-commit comparison (`selectBaseRevision`, `compareBaseRevisionSha`), and adjacent commit stepping (`stepToAdjacentRevision`).
+  - **Material 3 Revision Timeline & Diff UI (`GistRevisionViews.kt`, `GistRevisionDiffView.kt`, `GistDetailScreen.kt`, `GistPreviewDialog.kt`)**: Fixed critical nested unbounded `LazyColumn` runtime crash inside `GistDetailScreen`'s Revisions tab via `useLazyContainer`; built visual git-commit timeline rail with `Latest`/`Initial`/`#N` badges, monospace SHA chips, copy-SHA action, `"Load More Commits"` pagination, retry cards, commit stepper (`Previous`/`Next`), `"Compare with"` base-commit dropdown selector, `"Changed only"` filter chip, collapsible per-file diff cards with status pills, and Unified/Split diff toggle.
+  - **Test Pyramid (`GistRevisionHistoryE2ETest.kt`, `FakeGitHubApiService.kt`, `OfflineSimulatingGitHubApiService.kt`, `GistRepositoryNetworkCoordinationTest.kt`)**: Added `buildRevisionFileDiffs` unit tests, real HTTP loopback Retrofit/OkHttp commits pagination & snapshot-caching integration tests, ViewModel lifecycle/comparison/retry tests, and Robolectric Compose UI E2E tests for both `GistDetailScreen` and `GistPreviewDialog`.
+- **Verification Commands**:
+  - `gradle spotlessApply`
+  - `gradle spotlessCheck detekt :app:testDebugUnitTest`
+  - `compile_applet`
+
+## Task: WorkManager Periodic Sync & Reactive Offline Queue Engine (COMPLETED)
+- **Goal**: Harden and complete the WorkManager periodic synchronization task and reactive offline mutation queue so Room database changes made while offline (drafts, edits, stars, deletes, comments) are reliably queued, serialized, and executed against the GitHub Gist API when connectivity returns.
+- **Status**: Completed
+- **Changes**:
+  - **WorkManager Worker Hardening (`GistSyncWorker.kt`)**: Added explicit periodic flex window (`DEFAULT_FLEX_INTERVAL_MINUTES = 5L`), configurable repeat intervals (`15m–6h` clamped to WorkManager's 15-minute minimum), `NetworkType.CONNECTED` / `NetworkType.UNMETERED` constraints, `KEY_SYNC_TRIGGER` input data (`PERIODIC` / `BACKGROUND` / `CONNECTIVITY_RESTORED`), bounded mid-sync mutation drain loop (`MAX_DRAIN_PASSES = 3`), retry ceiling (`MAX_RETRY_ATTEMPTS = 5`), and `cancelPeriodic` / `cancelPending` helpers.
+  - **Reactive Scheduler (`GistSyncScheduler.kt`, `DoGistHubApp.kt`, `ConfigPrefs.kt`)**: Added reactive `StateFlow` preferences (`offlineOnlyFlow`, `periodicSyncEnabledFlow`, `periodicSyncIntervalMinutesFlow`, `wifiOnlySyncFlow`) and manually injected `GistSyncScheduler` in `DoGistHubApp` so Room unsynchronized Gist/Comment flows and preference changes automatically enqueue, reschedule, or pause WorkManager tasks without UI/ViewModels ever scheduling workers directly.
+  - **Concurrency & Offline-Queue Safety (`GistRepository.kt`, `GistRepositoryExtensions.kt`, `NetworkConnectivityMonitor.kt`)**: Added `syncMutex` serialization around `syncWithGitHub` to prevent duplicate draft uploads across concurrent periodic/connectivity/manual runs; ensured `deleteGist` queues `isDeleted = true` in Offline-Only mode; fixed `NetworkConnectivityMonitor` steady-state checks to use `ExistingWorkPolicy.KEEP` instead of `REPLACE` (reserving `REPLACE` strictly for offline-to-online restoration).
+  - **Settings UI (`ConfigBackgroundSyncCard.kt`, `ConfigScreen.kt`, `GistViewModel.kt`, `GistViewModelConfigExtensions.kt`, `strings.xml`)**: Added Material 3 Periodic Background Sync configuration card (enable toggle, interval chips, Wi-Fi-only switch) with `48.dp` touch targets and `testTag`s.
+  - **Test Pyramid (`WorkManagerPeriodicSyncE2ETest.kt`, `GistSyncWorkerTest.kt`)**: Added Tier 1 Robolectric E2E tests using `WorkManagerTestInitHelper` + `TestDriver` covering full offline CRUD queueing, retry on outage, periodic execution upon connectivity return, Offline-Only pause/resume, reactive UI settings, and mutex serialization, plus expanded worker unit tests.
+- **Verification Commands**:
+  - `gradle spotlessApply`
+  - `gradle spotlessCheck detekt :app:testDebugUnitTest`
+  - `compile_applet`
+
+## Task: ETag-Enabled GitHub Gist Retrofit Service & Conditional Caching (COMPLETED)
+- **Goal**: Create a dedicated Retrofit service interface for the GitHub Gist API with ETag conditional caching support (`If-None-Match` / `If-Modified-Since`) and close remaining conditional caching gaps across explorer feeds and gist comments.
+- **Status**: Completed
+- **Changes**:
+  - **Conditional Retrofit API Service (`GitHubGistConditionalApiService.kt`, `NetworkModule.kt`)**: Added `GitHubGistConditionalApiService`, `GitHubHttpHeaders`, `ConditionalApiResult<T>` (`Modified` / `NotModified`), and `Response<T>.toConditionalApiResult()` / header extractors across all GitHub Gist read endpoints (`fetchGists`, `fetchPublicGists`, `fetchStarredGists`, `fetchUserGists`, `fetchGist`, `fetchGistCommits`, `fetchGistRevision`, `fetchGistComments`, `fetchAuthenticatedUser`), manually provided via `NetworkModule.provideGitHubGistConditionalApiService`.
+  - **Conditional Endpoints Across Existing Interfaces (`GistApiService.kt`, `GitHubApiService.kt`, `GithubGistApi.kt`, `GithubGistApiAdapter.kt`)**: Added `If-None-Match` `*WithResponse` conditional endpoints to `GistApiService`, plus `getPublicGistsWithResponse`, `getUserGistsWithResponse`, and `getGistCommentsWithResponse` across `GitHubApiService`, `GithubGistApi`, and both adapters.
+  - **Offline-First Repository Caching (`GistRepositoryCommentsExtensions.kt`, `GistRepositoryExplorerExtensions.kt`)**: Upgraded `fetchGistComments` to send `If-None-Match`, short-circuit on `304 Not Modified` returning cached Room comments while preserving local mutations, and invalidate comment ETags on `postGistComment`/`updateGistComment`/`deleteGistComment`/`syncPendingComments`; added `fetchPublicGistsConditional` and `fetchUserGistsConditional`.
+  - **Test Pyramid (`GitHubGistConditionalApiServiceTest.kt`, `GistApiServiceTest.kt`, `ModulesDependencyInjectionTest.kt`, API test fakes)**: Added loopback HTTP + Room E2E and integration tests for `GitHubGistConditionalApiService`, `toConditionalApiResult()`, `fetchGistComments` 304 short-circuit & mutation invalidation, explorer conditional feeds, `GistApiService` conditional headers, and `NetworkModule` DI.
+- **Verification Commands**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `compile_applet`
+
+
+

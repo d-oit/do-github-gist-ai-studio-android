@@ -8,7 +8,7 @@ data class SpellSuggestion(
   val original: String,
   val replacement: String,
   val explanation: String,
-  val targetField: String // "description" or the filename / file UUID
+  val targetField: String, // "description" or the filename / file UUID
 )
 
 /** Legacy compatibility overload for existing single-file unit tests. */
@@ -19,7 +19,7 @@ fun getSpellSuggestions(description: String, content: String): List<SpellSuggest
 /** Advanced multi-file spelling, grammar, and external link checker. */
 fun getContentSuggestions(
   description: String,
-  files: List<Pair<String, String>>
+  files: List<Pair<String, String>>,
 ): List<SpellSuggestion> {
   val list = mutableListOf<SpellSuggestion>()
 
@@ -48,7 +48,7 @@ fun getContentSuggestions(
       "exmple" to "example",
       "retreive" to "retrieve",
       "asynchronous" to "asynchronous",
-      "parmeter" to "parameter"
+      "parmeter" to "parameter",
     )
 
   fun checkFieldText(text: String, fieldName: String) {
@@ -64,7 +64,7 @@ fun getContentSuggestions(
           original = match.value,
           replacement = word,
           explanation = "Repeated word: '$word'",
-          targetField = fieldName
+          targetField = fieldName,
         )
       )
     }
@@ -89,7 +89,7 @@ fun getContentSuggestions(
               original = w,
               replacement = finalReplacement,
               explanation = "Possible typo: '$w'",
-              targetField = fieldName
+              targetField = fieldName,
             )
           )
         }
@@ -109,7 +109,7 @@ fun getContentSuggestions(
           original = fullMatch,
           replacement = replacement,
           explanation = "Capitalize sentence starter: '$lowercaseStart'",
-          targetField = fieldName
+          targetField = fieldName,
         )
       )
     }
@@ -126,7 +126,7 @@ fun getContentSuggestions(
           original = match.value,
           replacement = "$word1$comma $word2",
           explanation = "Add a space after comma",
-          targetField = fieldName
+          targetField = fieldName,
         )
       )
     }
@@ -140,7 +140,7 @@ fun getContentSuggestions(
           original = match.value,
           replacement = punct,
           explanation = "No space before '$punct'",
-          targetField = fieldName
+          targetField = fieldName,
         )
       )
     }
@@ -160,7 +160,7 @@ fun getContentSuggestions(
             replacement = upgraded,
             explanation =
               "Insecure external link. Recommended upgrading to HTTPS secure connection.",
-            targetField = fieldName
+            targetField = fieldName,
           )
         )
       } else if (urlString.contains("\\") || urlString.contains("[") || urlString.contains("]")) {
@@ -171,7 +171,7 @@ fun getContentSuggestions(
             original = urlString,
             replacement = cleaned,
             explanation = "Malformed URL character escape detected.",
-            targetField = fieldName
+            targetField = fieldName,
           )
         )
       }

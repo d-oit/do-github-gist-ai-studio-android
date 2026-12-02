@@ -75,7 +75,7 @@ class DirectImportTest {
       GistViewModel(
         repository = repository,
         configPrefs = configPrefs,
-        appConfiguration = com.example.core.config.AppConfigurationImpl()
+        appConfiguration = com.example.core.config.AppConfigurationImpl(),
       )
   }
 
@@ -90,20 +90,20 @@ class DirectImportTest {
     // Standard web URL
     assertEquals(
       "6cad326836d38bd3a7ae",
-      parseGistId("https://gist.github.com/octocat/6cad326836d38bd3a7ae")
+      parseGistId("https://gist.github.com/octocat/6cad326836d38bd3a7ae"),
     )
     // URL without username
     assertEquals("6cad326836d38bd3a7ae", parseGistId("http://gist.github.com/6cad326836d38bd3a7ae"))
     // URL without scheme
     assertEquals(
       "6cad326836d38bd3a7ae",
-      parseGistId("gist.github.com/octocat/6cad326836d38bd3a7ae")
+      parseGistId("gist.github.com/octocat/6cad326836d38bd3a7ae"),
     )
     // Raw hex ID
     assertEquals("6cad326836d38bd3a7ae", parseGistId("6cad326836d38bd3a7ae"))
     assertEquals(
       "f852b75f8f94e9f9024b3b190f84501a",
-      parseGistId("   f852b75f8f94e9f9024b3b190f84501a   ")
+      parseGistId("   f852b75f8f94e9f9024b3b190f84501a   "),
     )
 
     // Invalid formats
@@ -137,9 +137,9 @@ class DirectImportTest {
                   language = "Kotlin",
                   rawUrl = "https://gist.github.com/raw/$testGistId",
                   size = 42L,
-                  content = "fun importedCode() = Unit"
+                  content = "fun importedCode() = Unit",
                 )
-            )
+            ),
         )
       apiService.gistsList.add(fakeRemoteGist)
 
@@ -199,7 +199,7 @@ class DirectImportTest {
         DirectImportDialog(
           isImporting = false,
           onDismiss = { dismissed = true },
-          onImport = { importedQuery = it }
+          onImport = { importedQuery = it },
         )
       }
     }
@@ -235,7 +235,7 @@ class DirectImportTest {
           onSearchQueryChange = {},
           isRefreshing = false,
           onRefresh = {},
-          onDirectImportClick = { importClicked = true }
+          onDirectImportClick = { importClicked = true },
         )
       }
     }

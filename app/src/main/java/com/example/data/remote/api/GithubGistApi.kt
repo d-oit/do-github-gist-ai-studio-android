@@ -32,7 +32,7 @@ interface GithubGistApi {
     @Header("Authorization") authHeader: String? = null,
     @Query("page") page: Int? = null,
     @Query("per_page") perPage: Int? = null,
-    @Query("since") since: String? = null
+    @Query("since") since: String? = null,
   ): List<GistResponse>
 
   /** Fetch gists with raw HTTP response headers for conditional ETag caching. */
@@ -41,14 +41,14 @@ interface GithubGistApi {
     @Header("If-None-Match") ifNoneMatch: String? = null,
     @Header("Authorization") authHeader: String? = null,
     @Query("page") page: Int? = null,
-    @Query("per_page") perPage: Int? = null
+    @Query("per_page") perPage: Int? = null,
   ): Response<List<GistResponse>>
 
   /** Fetch a single gist by its unique [id]. */
   @GET("gists/{id}")
   suspend fun getGist(
     @Path("id") id: String,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): GistResponse
 
   /** Fetch a single gist with raw HTTP response headers for conditional ETag caching. */
@@ -56,7 +56,7 @@ interface GithubGistApi {
   suspend fun getGistWithResponse(
     @Path("id") id: String,
     @Header("If-None-Match") ifNoneMatch: String? = null,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): Response<GistResponse>
 
   /** Fetch public gists across GitHub. */
@@ -65,8 +65,17 @@ interface GithubGistApi {
     @Header("Authorization") authHeader: String? = null,
     @Query("page") page: Int? = null,
     @Query("per_page") perPage: Int? = null,
-    @Query("since") since: String? = null
+    @Query("since") since: String? = null,
   ): List<GistResponse>
+
+  /** Fetch public gists with raw HTTP response headers for conditional ETag caching. */
+  @GET("gists/public")
+  suspend fun getPublicGistsWithResponse(
+    @Header("If-None-Match") ifNoneMatch: String? = null,
+    @Header("Authorization") authHeader: String? = null,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null,
+  ): Response<List<GistResponse>>
 
   /** Fetch starred gists for the authenticated user. */
   @GET("gists/starred")
@@ -74,7 +83,7 @@ interface GithubGistApi {
     @Header("Authorization") authHeader: String? = null,
     @Query("page") page: Int? = null,
     @Query("per_page") perPage: Int? = null,
-    @Query("since") since: String? = null
+    @Query("since") since: String? = null,
   ): List<GistResponse>
 
   /** Fetch starred gists with raw HTTP response headers for conditional ETag caching. */
@@ -83,7 +92,7 @@ interface GithubGistApi {
     @Header("If-None-Match") ifNoneMatch: String? = null,
     @Header("Authorization") authHeader: String? = null,
     @Query("page") page: Int? = null,
-    @Query("per_page") perPage: Int? = null
+    @Query("per_page") perPage: Int? = null,
   ): Response<List<GistResponse>>
 
   /** Fetch gists for a specific user by [username]. */
@@ -92,14 +101,24 @@ interface GithubGistApi {
     @Path("username") username: String,
     @Header("Authorization") authHeader: String? = null,
     @Query("page") page: Int? = null,
-    @Query("per_page") perPage: Int? = null
+    @Query("per_page") perPage: Int? = null,
   ): List<GistResponse>
+
+  /** Fetch user gists with raw HTTP response headers for conditional ETag caching. */
+  @GET("users/{username}/gists")
+  suspend fun getUserGistsWithResponse(
+    @Path("username") username: String,
+    @Header("If-None-Match") ifNoneMatch: String? = null,
+    @Header("Authorization") authHeader: String? = null,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null,
+  ): Response<List<GistResponse>>
 
   /** Create a new gist on GitHub using the provided [request] payload and GITHUB_PAT token. */
   @POST("gists")
   suspend fun createGist(
     @Body request: GistRequest,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): GistResponse
 
   /** Update an existing gist on GitHub identified by [id]. */
@@ -107,43 +126,52 @@ interface GithubGistApi {
   suspend fun updateGist(
     @Path("id") id: String,
     @Body request: GistRequest,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): GistResponse
 
   /** Delete a gist on GitHub identified by [id]. */
   @DELETE("gists/{id}")
   suspend fun deleteGist(
     @Path("id") id: String,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): Response<Unit>
+
+  /** Fetch paginated revision commit history for a gist. */
+  @GET("gists/{id}/commits")
+  suspend fun getGistCommitsWithResponse(
+    @Path("id") id: String,
+    @Header("Authorization") authHeader: String? = null,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null,
+  ): Response<List<com.example.data.remote.model.GistHistoryResponse>>
 
   /** Fetch a specific revision of a gist. */
   @GET("gists/{id}/{sha}")
   suspend fun getGistRevision(
     @Path("id") id: String,
     @Path("sha") sha: String,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): GistResponse
 
   /** Star a gist on GitHub. */
   @PUT("gists/{id}/star")
   suspend fun starGist(
     @Path("id") id: String,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): Response<Unit>
 
   /** Unstar a gist on GitHub. */
   @DELETE("gists/{id}/star")
   suspend fun unstarGist(
     @Path("id") id: String,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): Response<Unit>
 
   /** Check if a gist is starred on GitHub. */
   @GET("gists/{id}/star")
   suspend fun checkIsStarred(
     @Path("id") id: String,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): Response<Unit>
 
   /** Retrieve the authenticated user's profile information. */
@@ -156,22 +184,32 @@ interface GithubGistApi {
   @POST("gists/{id}/forks")
   suspend fun forkGist(
     @Path("id") id: String,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): GistResponse
 
   /** Retrieve comments for a gist. */
   @GET("gists/{id}/comments")
   suspend fun getGistComments(
     @Path("id") id: String,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): List<GistCommentResponse>
+
+  /** Retrieve comments for a gist with raw HTTP response headers for conditional ETag caching. */
+  @GET("gists/{id}/comments")
+  suspend fun getGistCommentsWithResponse(
+    @Path("id") id: String,
+    @Header("If-None-Match") ifNoneMatch: String? = null,
+    @Header("Authorization") authHeader: String? = null,
+    @Query("page") page: Int? = null,
+    @Query("per_page") perPage: Int? = null,
+  ): Response<List<GistCommentResponse>>
 
   /** Create a comment on a gist. */
   @POST("gists/{id}/comments")
   suspend fun createGistComment(
     @Path("id") id: String,
     @Body request: GistCommentRequest,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): GistCommentResponse
 
   /** Update an existing comment on a gist. */
@@ -180,7 +218,7 @@ interface GithubGistApi {
     @Path("id") id: String,
     @Path("comment_id") commentId: Long,
     @Body request: GistCommentRequest,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): GistCommentResponse
 
   /** Delete a comment on a gist. */
@@ -188,7 +226,7 @@ interface GithubGistApi {
   suspend fun deleteGistComment(
     @Path("id") id: String,
     @Path("comment_id") commentId: Long,
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): Response<Unit>
 }
 

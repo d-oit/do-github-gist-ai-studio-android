@@ -38,7 +38,7 @@ class ModulesDependencyInjectionTest {
       RepositoryModule.provideGistRepository(
         gistDao = gistDao,
         apiService = fakeApiService,
-        configPrefs = configPrefs
+        configPrefs = configPrefs,
       )
 
     assertNotNull(repo)
@@ -61,10 +61,19 @@ class ModulesDependencyInjectionTest {
       RepositoryModule.provideGistRepository(
         gistDao = gistDao,
         githubGistApi = gistApi,
-        configPrefs = configPrefs
+        configPrefs = configPrefs,
       )
 
     assertNotNull(repo)
     assertNotNull(repo.githubGistApi)
+  }
+
+  @Test
+  fun networkModule_providesGitHubGistConditionalApiService() {
+    val moshi = NetworkModule.provideMoshi()
+    val okHttpClient = okhttp3.OkHttpClient.Builder().build()
+    val retrofit = NetworkModule.provideRetrofit(okHttpClient, moshi)
+    val conditionalApiService = NetworkModule.provideGitHubGistConditionalApiService(retrofit)
+    assertNotNull(conditionalApiService)
   }
 }

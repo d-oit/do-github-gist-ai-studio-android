@@ -129,7 +129,7 @@ class GithubGistApiTest {
     assertEquals("GET", lastCapturedRequest?.method)
     assertEquals(
       "https://api.github.com/gists/gist_specific_999",
-      lastCapturedRequest?.url.toString()
+      lastCapturedRequest?.url.toString(),
     )
     assertEquals(patToken, lastCapturedRequest?.header("Authorization"))
     assertEquals("gist_specific_999", result.id)
@@ -170,7 +170,7 @@ class GithubGistApiTest {
       GistRequest(
         description = "Newly created snippet",
         isPublic = true,
-        files = mapOf("code.kt" to GistFileRequest(content = "val x = 42"))
+        files = mapOf("code.kt" to GistFileRequest(content = "val x = 42")),
       )
 
     val response = api.createGist(request = request, authHeader = patToken)
@@ -208,7 +208,7 @@ class GithubGistApiTest {
       GistRequest(
         description = "Updated description",
         isPublic = false,
-        files = mapOf("patch.kt" to GistFileRequest(content = "val updated = true"))
+        files = mapOf("patch.kt" to GistFileRequest(content = "val updated = true")),
       )
 
     val response =
@@ -218,7 +218,7 @@ class GithubGistApiTest {
     assertEquals("PATCH", lastCapturedRequest?.method)
     assertEquals(
       "https://api.github.com/gists/gist_to_update_222",
-      lastCapturedRequest?.url.toString()
+      lastCapturedRequest?.url.toString(),
     )
     assertEquals(patToken, lastCapturedRequest?.header("Authorization"))
     assertEquals("gist_to_update_222", response.id)
@@ -236,7 +236,7 @@ class GithubGistApiTest {
     assertEquals("DELETE", lastCapturedRequest?.method)
     assertEquals(
       "https://api.github.com/gists/gist_to_delete_333",
-      lastCapturedRequest?.url.toString()
+      lastCapturedRequest?.url.toString(),
     )
     assertEquals(patToken, lastCapturedRequest?.header("Authorization"))
     assertEquals(204, response.code())

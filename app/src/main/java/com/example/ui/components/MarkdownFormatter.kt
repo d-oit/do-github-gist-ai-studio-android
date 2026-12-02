@@ -104,7 +104,7 @@ fun applyFormatting(value: TextFieldValue, formatType: String): TextFieldValue {
           updated to
             TextRange(
               selection.start + selectedText.length + 3,
-              selection.start + selectedText.length + 14
+              selection.start + selectedText.length + 14,
             )
         }
       }

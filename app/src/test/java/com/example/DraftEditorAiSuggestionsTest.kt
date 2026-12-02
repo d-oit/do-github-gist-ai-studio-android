@@ -30,9 +30,9 @@ class DraftEditorAiSuggestionsTest {
         listOf(
           "Remove debug print/log (found Log.d/println)",
           "mutableStateOf should be wrapped in remember",
-          "One or more files do not have an extension"
+          "One or more files do not have an extension",
         ),
-      isOnlineGenerated = false
+      isOnlineGenerated = false,
     )
 
   @Test
@@ -50,7 +50,7 @@ class DraftEditorAiSuggestionsTest {
           onClearAiClick = {},
           onAppendRecommendedTag = { appendedTag = it },
           onAppendAllTags = { appendAllCalled = true },
-          onApplyFixes = { applyFixesCalled = true }
+          onApplyFixes = { applyFixesCalled = true },
         )
       }
     }
@@ -82,7 +82,7 @@ class DraftEditorAiSuggestionsTest {
           onSave = { _, _, _, _, _ -> },
           initialTags = listOf("initial"),
           isAnalyzing = false,
-          aiAnalysis = mockAiAnalysis
+          aiAnalysis = mockAiAnalysis,
         )
       }
     }
@@ -116,7 +116,7 @@ class DraftEditorAiSuggestionsTest {
           onSave = { _, _, _, _, _ -> },
           initialTags = listOf("initial", "Compose"),
           isAnalyzing = false,
-          aiAnalysis = mockAiAnalysis
+          aiAnalysis = mockAiAnalysis,
         )
       }
     }
@@ -139,12 +139,12 @@ class DraftEditorAiSuggestionsTest {
       listOf(
         "UnfinishedClass" to
           """
-        fun debugLog() {
-          println("Entering function")
-          Log.d("TAG", "processing")
-          val value = mutableStateOf("test")
-        }
-      """
+          fun debugLog() {
+            println("Entering function")
+            Log.d("TAG", "processing")
+            val value = mutableStateOf("test")
+          }
+          """
             .trimIndent()
       )
 
@@ -161,7 +161,7 @@ class DraftEditorAiSuggestionsTest {
           initialFiles = initialFiles,
           initialTags = listOf("existing"),
           isAnalyzing = false,
-          aiAnalysis = mockAiAnalysis
+          aiAnalysis = mockAiAnalysis,
         )
       }
     }

@@ -37,7 +37,7 @@ fun SearchHistoryView(
   onSelectQuery: (String) -> Unit,
   onDeleteQuery: (String) -> Unit,
   onClearHistory: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   if (searchHistory.isEmpty()) return
 
@@ -45,20 +45,20 @@ fun SearchHistoryView(
     modifier = modifier.fillMaxWidth().testTag("search_history_container"),
     shape = RoundedCornerShape(12.dp),
     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-    tonalElevation = 1.dp
+    tonalElevation = 1.dp,
   ) {
     Column(modifier = Modifier.padding(vertical = 6.dp, horizontal = 12.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           Icon(
             imageVector = Icons.Default.History,
             contentDescription = "Search history",
             modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.primary,
           )
           Spacer(modifier = Modifier.width(6.dp))
           Text(
@@ -66,12 +66,12 @@ fun SearchHistoryView(
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.testTag("search_history_header")
+            modifier = Modifier.testTag("search_history_header"),
           )
         }
         TextButton(
           onClick = onClearHistory,
-          modifier = Modifier.testTag("clear_all_search_history_btn")
+          modifier = Modifier.testTag("clear_all_search_history_btn"),
         ) {
           Text(text = "Clear All", fontSize = 11.sp, fontWeight = FontWeight.Medium)
         }
@@ -80,7 +80,7 @@ fun SearchHistoryView(
       LazyRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
       ) {
         items(searchHistory, key = { it.query }) { item ->
           AssistChip(
@@ -90,28 +90,28 @@ fun SearchHistoryView(
                 text = item.query,
                 fontSize = 12.sp,
                 maxLines = 1,
-                modifier = Modifier.testTag("search_history_text_${item.query}")
+                modifier = Modifier.testTag("search_history_text_${item.query}"),
               )
             },
             trailingIcon = {
               IconButton(
                 onClick = { onDeleteQuery(item.query) },
-                modifier = Modifier.size(18.dp).testTag("delete_search_history_item_${item.query}")
+                modifier = Modifier.size(18.dp).testTag("delete_search_history_item_${item.query}"),
               ) {
                 Icon(
                   imageVector = Icons.Default.Close,
                   contentDescription = "Remove ${item.query} from history",
-                  modifier = Modifier.size(12.dp)
+                  modifier = Modifier.size(12.dp),
                 )
               }
             },
             colors =
               AssistChipDefaults.assistChipColors(
                 containerColor = MaterialTheme.colorScheme.surface,
-                labelColor = MaterialTheme.colorScheme.onSurface
+                labelColor = MaterialTheme.colorScheme.onSurface,
               ),
             shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.testTag("search_history_chip_${item.query}")
+            modifier = Modifier.testTag("search_history_chip_${item.query}"),
           )
         }
       }

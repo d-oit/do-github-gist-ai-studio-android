@@ -58,7 +58,7 @@ fun GitHubMarkdownEditor(
   onValueChange: (String) -> Unit,
   modifier: Modifier = Modifier,
   placeholder: String = "Leave a comment",
-  testTagPrefix: String = "markdown"
+  testTagPrefix: String = "markdown",
 ) {
   var viewMode by remember { mutableStateOf("write") } // "write" or "preview"
 
@@ -81,18 +81,18 @@ fun GitHubMarkdownEditor(
     Row(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
       horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       // Write vs Preview Tabs
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
       ) {
         // Write Tab
         TextButton(
           onClick = { viewMode = "write" },
           modifier = Modifier.height(38.dp).testTag("${testTagPrefix}_tab_write"),
-          shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
+          shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
         ) {
           Text(
             text = "Write",
@@ -100,7 +100,7 @@ fun GitHubMarkdownEditor(
             color =
               if (viewMode == "write") MaterialTheme.colorScheme.primary
               else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp
+            fontSize = 13.sp,
           )
         }
 
@@ -108,7 +108,7 @@ fun GitHubMarkdownEditor(
         TextButton(
           onClick = { viewMode = "preview" },
           modifier = Modifier.height(38.dp).testTag("${testTagPrefix}_tab_preview"),
-          shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
+          shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
         ) {
           Text(
             text = "Preview",
@@ -116,7 +116,7 @@ fun GitHubMarkdownEditor(
             color =
               if (viewMode == "preview") MaterialTheme.colorScheme.primary
               else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp
+            fontSize = 13.sp,
           )
         }
       }
@@ -126,7 +126,7 @@ fun GitHubMarkdownEditor(
         LazyRow(
           modifier = Modifier.weight(1f).padding(start = 8.dp).testTag("markdown_toolbar"),
           horizontalArrangement = Arrangement.spacedBy(4.dp),
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           item {
             // Title/Header H Button
@@ -138,7 +138,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_header",
-              contentDescription = "Format Header"
+              contentDescription = "Format Header",
             )
           }
 
@@ -151,7 +151,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_bold",
-              contentDescription = "Format Bold"
+              contentDescription = "Format Bold",
             )
           }
 
@@ -164,7 +164,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_italic",
-              contentDescription = "Format Italic"
+              contentDescription = "Format Italic",
             )
           }
 
@@ -177,7 +177,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_quote",
-              contentDescription = "Format Quote"
+              contentDescription = "Format Quote",
             )
           }
 
@@ -190,7 +190,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_code",
-              contentDescription = "Format Code Block"
+              contentDescription = "Format Code Block",
             )
           }
 
@@ -203,7 +203,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_link",
-              contentDescription = "Format Link"
+              contentDescription = "Format Link",
             )
           }
 
@@ -218,7 +218,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_num_list",
-              contentDescription = "Format Numbered List"
+              contentDescription = "Format Numbered List",
             )
           }
 
@@ -231,7 +231,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_bullet_list",
-              contentDescription = "Format Bulleted List"
+              contentDescription = "Format Bulleted List",
             )
           }
 
@@ -244,7 +244,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_task_list",
-              contentDescription = "Format Task List"
+              contentDescription = "Format Task List",
             )
           }
 
@@ -259,7 +259,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_attachment",
-              contentDescription = "Add Attachment"
+              contentDescription = "Add Attachment",
             )
           }
 
@@ -272,7 +272,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_mention",
-              contentDescription = "Mention User"
+              contentDescription = "Mention User",
             )
           }
 
@@ -285,7 +285,7 @@ fun GitHubMarkdownEditor(
                 onValueChange(newVal.text)
               },
               testTag = "markdown_btn_quote_reply",
-              contentDescription = "Quote Reply Reference"
+              contentDescription = "Quote Reply Reference",
             )
           }
         }
@@ -299,7 +299,7 @@ fun GitHubMarkdownEditor(
       Surface(
         modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 300.dp).padding(8.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
-        shape = RoundedCornerShape(6.dp)
+        shape = RoundedCornerShape(6.dp),
       ) {
         LazyColumn(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
           item {
@@ -308,7 +308,7 @@ fun GitHubMarkdownEditor(
                 text = "Nothing to preview yet.",
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(8.dp)
+                modifier = Modifier.padding(8.dp),
               )
             } else {
               MarkdownText(text = value)
@@ -335,17 +335,17 @@ fun GitHubMarkdownEditor(
           androidx.compose.ui.text.TextStyle(
             fontFamily = JetBrainsMonoFontFamily,
             fontSize = 14.sp,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
           ),
         colors =
           OutlinedTextFieldDefaults.colors(
             focusedBorderColor = Color.Transparent,
             unfocusedBorderColor = Color.Transparent,
             focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent
+            unfocusedContainerColor = Color.Transparent,
           ),
         singleLine = false,
-        maxLines = 100
+        maxLines = 100,
       )
 
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -354,24 +354,24 @@ fun GitHubMarkdownEditor(
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         // Bottom-Left area: Markdown is supported with small down arrow logo
         Row(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(4.dp),
-          modifier = Modifier.testTag("markdown_footer_logo")
+          modifier = Modifier.testTag("markdown_footer_logo"),
         ) {
           Text(
             text = "M⬇",
             fontWeight = FontWeight.Black,
             fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
             text = "Markdown is supported",
             fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
 
@@ -385,18 +385,18 @@ fun GitHubMarkdownEditor(
               val newVal = applyFormatting(textFieldValue, "attachment")
               textFieldValue = newVal
               onValueChange(newVal.text)
-            }
+            },
         ) {
           Icon(
             imageVector = Icons.Default.AttachFile,
             contentDescription = "Attach file icon",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(14.dp)
+            modifier = Modifier.size(14.dp),
           )
           Text(
             text = "Paste, drop, or click to add files",
             fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
@@ -410,28 +410,28 @@ fun ToolbarButton(
   label: String? = null,
   onClick: () -> Unit,
   testTag: String,
-  contentDescription: String
+  contentDescription: String,
 ) {
   Box(
     modifier =
       Modifier.size(48.dp) // Touch target compliance (minimum 48dp x 48dp)
         .testTag(testTag)
         .clickable(onClick = onClick),
-    contentAlignment = Alignment.Center
+    contentAlignment = Alignment.Center,
   ) {
     if (icon != null) {
       Icon(
         imageVector = icon,
         contentDescription = contentDescription,
         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-        modifier = Modifier.size(18.dp)
+        modifier = Modifier.size(18.dp),
       )
     } else if (label != null) {
       Text(
         text = label,
         fontSize = 14.sp,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
       )
     }
   }

@@ -25,7 +25,7 @@ data class DraftSnippetTemplate(
   val filename: String,
   val defaultDescription: String,
   val content: String,
-  val defaultTags: List<String>
+  val defaultTags: List<String>,
 )
 
 object DraftSnippetTemplates {
@@ -37,7 +37,7 @@ object DraftSnippetTemplates {
         filename = "Main.kt",
         defaultDescription = "Kotlin utility snippet",
         content = "fun main() {\n  println(\"Hello from d.o.Gist Hub!\")\n}\n",
-        defaultTags = listOf("kotlin")
+        defaultTags = listOf("kotlin"),
       ),
       DraftSnippetTemplate(
         id = "python",
@@ -46,7 +46,7 @@ object DraftSnippetTemplates {
         defaultDescription = "Python helper script",
         content =
           "def main() -> None:\n    print(\"Hello from d.o.Gist Hub!\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
-        defaultTags = listOf("python")
+        defaultTags = listOf("python"),
       ),
       DraftSnippetTemplate(
         id = "shell",
@@ -54,7 +54,7 @@ object DraftSnippetTemplates {
         filename = "run.sh",
         defaultDescription = "Bash automation script",
         content = "#!/usr/bin/env bash\nset -euo pipefail\n\necho \"Running task...\"\n",
-        defaultTags = listOf("shell", "bash")
+        defaultTags = listOf("shell", "bash"),
       ),
       DraftSnippetTemplate(
         id = "markdown",
@@ -63,7 +63,7 @@ object DraftSnippetTemplates {
         defaultDescription = "Markdown notes",
         content =
           "# Title\n\n- [ ] First task\n- [ ] Second task\n\n```kotlin\n// Code snippet\n```\n",
-        defaultTags = listOf("markdown", "notes")
+        defaultTags = listOf("markdown", "notes"),
       ),
       DraftSnippetTemplate(
         id = "json",
@@ -72,15 +72,15 @@ object DraftSnippetTemplates {
         defaultDescription = "JSON configuration snippet",
         content =
           "{\n  \"name\": \"snippet\",\n  \"version\": \"1.0.0\",\n  \"enabled\": true\n}\n",
-        defaultTags = listOf("json", "config")
-      )
+        defaultTags = listOf("json", "config"),
+      ),
     )
 }
 
 @Composable
 fun DraftSnippetTemplateRow(
   onSelectTemplate: (DraftSnippetTemplate) -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier.fillMaxWidth()) {
     Text(
@@ -88,18 +88,18 @@ fun DraftSnippetTemplateRow(
       fontSize = 12.sp,
       fontWeight = FontWeight.Bold,
       color = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.padding(bottom = 6.dp)
+      modifier = Modifier.padding(bottom = 6.dp),
     )
     LazyRow(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
-      modifier = Modifier.fillMaxWidth().testTag("draft_templates_row")
+      modifier = Modifier.fillMaxWidth().testTag("draft_templates_row"),
     ) {
       items(DraftSnippetTemplates.all, key = { it.id }) { template ->
         AssistChip(
           onClick = { onSelectTemplate(template) },
           label = { Text(template.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
           shape = RoundedCornerShape(10.dp),
-          modifier = Modifier.testTag("template_chip_${template.id}")
+          modifier = Modifier.testTag("template_chip_${template.id}"),
         )
       }
     }

@@ -45,7 +45,7 @@ class LoadingFeedbackTest {
         title = "Verifying Token",
         message = "Contacting GitHub API...",
         isCancelable = true,
-        onCancel = { cancelClicked = true }
+        onCancel = { cancelClicked = true },
       )
     }
 
@@ -92,7 +92,7 @@ class LoadingFeedbackTest {
     val state =
       DataLoadingState.Error(
         message = "Network connection timed out",
-        onRetry = { retryTriggered = true }
+        onRetry = { retryTriggered = true },
       )
 
     composeTestRule.setContent { LoadingFeedbackBox(state = state) { Text("Content") } }

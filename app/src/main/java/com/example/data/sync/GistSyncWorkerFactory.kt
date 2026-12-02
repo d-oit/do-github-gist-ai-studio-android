@@ -10,7 +10,7 @@ class GistSyncWorkerFactory(private val repository: GistRepository) : WorkerFact
   override fun createWorker(
     appContext: Context,
     workerClassName: String,
-    workerParameters: WorkerParameters
+    workerParameters: WorkerParameters,
   ): ListenableWorker? {
     return when (workerClassName) {
       GistSyncWorker::class.java.name -> {

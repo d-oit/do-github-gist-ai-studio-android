@@ -71,7 +71,7 @@ class GistRepositoryNetworkCoordinationTest {
         files = listOf("snippet.kt" to "fun hello() = 42"),
         isPublic = true,
         isPinned = false,
-        tags = listOf("offline", "kotlin")
+        tags = listOf("offline", "kotlin"),
       )
 
     val localGist = repository.getGist(draftId)
@@ -89,7 +89,7 @@ class GistRepositoryNetworkCoordinationTest {
         language = "Kotlin",
         rawUrl = "https://gist.github.com/raw/remote.kt",
         size = 100,
-        content = "println(\"remote\")"
+        content = "println(\"remote\")",
       )
     val remoteGist =
       GistResponse(
@@ -102,7 +102,7 @@ class GistRepositoryNetworkCoordinationTest {
         updatedAt = "2026-08-01T00:00:00Z",
         nodeId = "node_1",
         files = mapOf("remote.kt" to remoteFile),
-        owner = GistOwnerResponse(login = "octocat", id = 1, avatarUrl = "")
+        owner = GistOwnerResponse(login = "octocat", id = 1, avatarUrl = ""),
       )
     fakeGistApi.remoteGists.add(remoteGist)
 
@@ -125,7 +125,7 @@ class GistRepositoryNetworkCoordinationTest {
       description = "Draft not on server",
       files = listOf("draft.kt" to "draft code"),
       isPublic = false,
-      isPinned = false
+      isPinned = false,
     )
 
     val remoteGist =
@@ -139,7 +139,7 @@ class GistRepositoryNetworkCoordinationTest {
         updatedAt = "2026-08-01T00:00:00Z",
         nodeId = "node_server",
         files = emptyMap(),
-        owner = null
+        owner = null,
       )
     fakeGistApi.remoteGists.add(remoteGist)
 
@@ -159,52 +159,70 @@ class GistRepositoryNetworkCoordinationTest {
       authHeader: String?,
       page: Int?,
       perPage: Int?,
-      since: String?
+      since: String?,
     ): List<GistResponse> = remoteGists
 
     override suspend fun getGistsWithResponse(
       ifNoneMatch: String?,
       authHeader: String?,
       page: Int?,
-      perPage: Int?
+      perPage: Int?,
     ): Response<List<GistResponse>> = Response.success(remoteGists.toList())
 
     override suspend fun getGist(id: String, authHeader: String?): GistResponse =
-      remoteGists.first { it.id == id }
+      remoteGists.first {
+        it.id == id
+      }
 
     override suspend fun getGistWithResponse(
       id: String,
       ifNoneMatch: String?,
-      authHeader: String?
+      authHeader: String?,
     ): Response<GistResponse> = Response.success(getGist(id, authHeader))
 
     override suspend fun getPublicGists(
       authHeader: String?,
       page: Int?,
       perPage: Int?,
-      since: String?
+      since: String?,
     ): List<GistResponse> = remoteGists.filter { it.isPublic == true }
+
+    override suspend fun getPublicGistsWithResponse(
+      ifNoneMatch: String?,
+      authHeader: String?,
+      page: Int?,
+      perPage: Int?,
+    ): Response<List<GistResponse>> = Response.success(getPublicGists(authHeader, page, perPage))
 
     override suspend fun getStarredGists(
       authHeader: String?,
       page: Int?,
       perPage: Int?,
-      since: String?
+      since: String?,
     ): List<GistResponse> = emptyList()
 
     override suspend fun getStarredGistsWithResponse(
       ifNoneMatch: String?,
       authHeader: String?,
       page: Int?,
-      perPage: Int?
+      perPage: Int?,
     ): Response<List<GistResponse>> = Response.success(emptyList())
 
     override suspend fun getUserGists(
       username: String,
       authHeader: String?,
       page: Int?,
-      perPage: Int?
+      perPage: Int?,
     ): List<GistResponse> = remoteGists
+
+    override suspend fun getUserGistsWithResponse(
+      username: String,
+      ifNoneMatch: String?,
+      authHeader: String?,
+      page: Int?,
+      perPage: Int?,
+    ): Response<List<GistResponse>> =
+      Response.success(getUserGists(username, authHeader, page, perPage))
 
     override suspend fun createGist(request: GistRequest, authHeader: String?): GistResponse {
       createdGists.add(request)
@@ -219,7 +237,7 @@ class GistRepositoryNetworkCoordinationTest {
           updatedAt = "2026-08-01T00:00:00Z",
           nodeId = "new_node",
           files = emptyMap(),
-          owner = null
+          owner = null,
         )
       remoteGists.add(created)
       return created
@@ -228,7 +246,7 @@ class GistRepositoryNetworkCoordinationTest {
     override suspend fun updateGist(
       id: String,
       request: GistRequest,
-      authHeader: String?
+      authHeader: String?,
     ): GistResponse = getGist(id)
 
     override suspend fun deleteGist(id: String, authHeader: String?): Response<Unit> {
@@ -236,10 +254,18 @@ class GistRepositoryNetworkCoordinationTest {
       return Response.success(Unit)
     }
 
+    override suspend fun getGistCommitsWithResponse(
+      id: String,
+      authHeader: String?,
+      page: Int?,
+      perPage: Int?,
+    ): Response<List<com.example.data.remote.model.GistHistoryResponse>> =
+      Response.success(getGist(id).history.orEmpty())
+
     override suspend fun getGistRevision(
       id: String,
       sha: String,
-      authHeader: String?
+      authHeader: String?,
     ): GistResponse = getGist(id)
 
     override suspend fun starGist(id: String, authHeader: String?): Response<Unit> =
@@ -258,26 +284,34 @@ class GistRepositoryNetworkCoordinationTest {
 
     override suspend fun getGistComments(
       id: String,
-      authHeader: String?
+      authHeader: String?,
     ): List<GistCommentResponse> = emptyList()
+
+    override suspend fun getGistCommentsWithResponse(
+      id: String,
+      ifNoneMatch: String?,
+      authHeader: String?,
+      page: Int?,
+      perPage: Int?,
+    ): Response<List<GistCommentResponse>> = Response.success(emptyList())
 
     override suspend fun createGistComment(
       id: String,
       request: GistCommentRequest,
-      authHeader: String?
+      authHeader: String?,
     ): GistCommentResponse = GistCommentResponse(id = 1L, body = request.body)
 
     override suspend fun updateGistComment(
       id: String,
       commentId: Long,
       request: GistCommentRequest,
-      authHeader: String?
+      authHeader: String?,
     ): GistCommentResponse = GistCommentResponse(id = commentId, body = request.body)
 
     override suspend fun deleteGistComment(
       id: String,
       commentId: Long,
-      authHeader: String?
+      authHeader: String?,
     ): Response<Unit> = Response.success(Unit)
   }
 }

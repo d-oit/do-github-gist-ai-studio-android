@@ -51,26 +51,60 @@ Before declaring any change completed, you MUST execute the following verificati
 
 1. **Lint/Check**: Run `./harness.sh check` to verify static analysis, formatting, and Android Lint guidelines are fully satisfied.
 2. **Spotless Formatting (MANDATORY)**: Run `./harness.sh format` to automatically resolve and format all files before committing. The CI strictly checks styling and will fail on any formatting discrepancy.
-3. **Pre-Push Gate (MANDATORY)**: Run `./harness.sh setup-hooks` to install Git pre-push hooks that automate local verification, protecting the branch from any broken pushes.
+3. **Pre-Push Gate (when `.git` exists)**: Run `./harness.sh setup-hooks` to install Git pre-push hooks that automate local verification, protecting the branch from any broken pushes. (Skip in AI Studio workspaces without a `.git` directory.)
 4. **Build**: Run `./harness.sh build` to ensure the application compiles cleanly.
 5. **E2E / Test Pyramid Run**: Run `./harness.sh test` or `./harness.sh e2e` to execute the full local test suite (including our high-fidelity JVM E2E tests) to ensure zero regressions across the offline-first sync engine.
 6. **Screenshot Verification**: If Compose UI layouts were intentionally changed, verify or re-record Roborazzi screenshot baselines (`gradle :app:verifyRoborazziDebug` / `gradle :app:recordRoborazziDebug`).
-7. **PR Git Push & CI Verification (MANDATORY)**:
-   - Always `git commit` and `git push` any code/document changes made during development to the Pull Request's branch.
-   - Use `gh` CLI to manage Pull Requests (`gh pr create`, `gh pr view`, `gh pr list`, `gh pr edit`, `gh pr checkout`).
-   - Verify the GitHub Pull Request's CI status via `gh pr view <number> --json statusCheckRollup` or `gh pr checks`. **All CI checks must pass completely** without any failures or warnings. Address all failures and warnings immediately.
-   - **Task Completion Criteria**: A task is only considered completed when all CI checks on the PR pass successfully (fully "green") and all PR review comments are fully resolved. Never declare a task completed until this has been satisfied.
+7. **PR Sync & CI Verification**:
+   - **Local / CI checkout (with `.git` and `gh`)**: `git commit` and `git push` changes to the PR branch, manage the PR with `gh`, and verify CI status via `gh pr view <number> --json statusCheckRollup` or `gh pr checks`.
+   - **Google AI Studio workspace (no `.git` or `gh`)**: Push/sync commits using AI Studio's built-in **GitHub** tab, then—when `GH_TOKEN` is configured in the environment—verify PRs, review comments, and CI check-runs via the **GitHub REST API (`curl`)** below. If `GH_TOKEN` is not configured in the container, note that GitHub PR/CI verification must be run after syncing externally.
+   - **Task Completion Criteria**: Before declaring a PR ready, all local checks (`./harness.sh format`, `./harness.sh check`, `./harness.sh test`, `./harness.sh build`) must pass, and when GitHub access is available (`GH_TOKEN` or `gh`), all CI checks must be "green" and PR review comments resolved.
 
-### 3.1 GitHub PR Operations via GitHub CLI (`gh`)
+### 3.1 GitHub PR & CI Operations (REST API `curl` + `gh` CLI)
 
-When creating, inspecting, or updating GitHub Pull Requests, use the `gh` CLI:
+#### Option A: GitHub REST API via `curl` + `GH_TOKEN` (Recommended in AI Studio; requires no `.git` or `gh`)
 
-- **Setup & Token Configuration**: Ensure `gh` CLI is available (install to `./bin/gh` if not present) and `GH_TOKEN` is exported from the git remote credentials:
+Use a fine-grained PAT (`GH_TOKEN`) scoped strictly to this repository (Pull Requests + Actions/Checks). **Never echo, log, or commit `GH_TOKEN`.**
+
+```bash
+REPO="${GITHUB_REPO:-d-oit/do-github-gist-ai-studio-android}"
+API="https://api.github.com/repos/$REPO"
+# Requires GH_TOKEN in environment
+
+# 1. List open PRs
+curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+  "$API/pulls?state=open" | python3 -c "import json,sys; [print(f'#{p[\"number\"]} {p[\"title\"]} ({p[\"head\"][\"ref\"]} -> {p[\"base\"][\"ref\"]}) {p[\"html_url\"]}') for p in json.load(sys.stdin)]"
+
+# 2. View PR details & head SHA
+curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+  "$API/pulls/<pr_number>" | python3 -c "import json,sys; p=json.load(sys.stdin); print(p['number'], p['state'], p['head']['ref'], p['head']['sha'], p['html_url'])"
+
+# 3. Check CI check-runs for a PR's head commit SHA (or workflow runs for a branch)
+curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+  "$API/commits/<head_sha>/check-runs" | python3 -c "import json,sys; [print(c['name'], c['status'], c['conclusion']) for c in json.load(sys.stdin)['check_runs']]"
+curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+  "$API/actions/runs?branch=<branch>&per_page=5" | python3 -c "import json,sys; [print(r['name'], r['status'], r['conclusion'], r['html_url']) for r in json.load(sys.stdin)['workflow_runs']]"
+
+# 4. Read PR review & issue comments
+curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API/pulls/<pr_number>/comments"
+curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API/issues/<pr_number>/comments"
+
+# 5. Create a PR (for branches already pushed via AI Studio GitHub sync)
+python3 -c 'import json; print(json.dumps({"title":"type: short summary","head":"<head_branch>","base":"main","body":"## Summary\n- ..."}))' \
+  | curl -sSfL -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -d @- "$API/pulls"
+
+# 6. Update an existing PR
+python3 -c 'import json; print(json.dumps({"title":"updated title","body":"## Summary\n- ..."}))' \
+  | curl -sSfL -X PATCH -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -d @- "$API/pulls/<pr_number>"
+```
+
+#### Option B: GitHub CLI (`gh`) (For local terminal / CI checkouts with `.git` and `gh`)
+
+- **Setup & Token Configuration**: Ensure `gh` is installed and `GH_TOKEN` is exported from your local environment or git remote credentials:
   ```bash
-  which gh || (curl -sS -L https://github.com/cli/cli/releases/download/v2.52.0/gh_2.52.0_linux_amd64.tar.gz | tar -xz && mkdir -p bin && mv gh_2.52.0_linux_amd64/bin/gh bin/ && rm -rf gh_2.52.0_linux_amd64)
-  export GH_TOKEN=$(git remote get-url origin | sed -n 's|.*https://\([^@]*\)@.*|\1|p')
+  gh auth status || export GH_TOKEN=$(git remote get-url origin | sed -n 's|.*https://\([^@]*\)@.*|\1|p')
   ```
-- **Create a New PR (`gh pr create`)**: Write markdown body to a temp file to avoid shell escaping issues:
+- **Create a New PR (`gh pr create`)**:
   ```bash
   cat << 'EOF' > /tmp/pr_body.md
   ## Summary
@@ -78,21 +112,15 @@ When creating, inspecting, or updating GitHub Pull Requests, use the `gh` CLI:
   EOF
   gh pr create --title "type: short summary" --body-file /tmp/pr_body.md --base main
   ```
-- **Get / View PR Details & CI Status (`gh pr view` / `gh pr checks`)**:
+- **Inspect PR & CI Status (`gh pr view` / `gh pr checks`)**:
   ```bash
   gh pr view <pr_number> --json number,title,state,url,headRefName,baseRefName,statusCheckRollup
   gh pr checks <pr_number>
   ```
-- **List PRs (`gh pr list`)**:
+- **List / Edit / Checkout PRs**:
   ```bash
   gh pr list --state open --json number,title,headRefName,url
-  ```
-- **Update an Existing PR (`gh pr edit`)**:
-  ```bash
   gh pr edit <pr_number> --title "updated title" --body-file /tmp/updated_body.md
-  ```
-- **Checkout a PR Branch (`gh pr checkout`)**:
-  ```bash
   gh pr checkout <pr_number>
   ```
 

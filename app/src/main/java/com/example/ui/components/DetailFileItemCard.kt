@@ -50,7 +50,7 @@ fun DetailFileItemCard(
   isDirty: Boolean = false,
   isDeleted: Boolean = false,
   hasError: Boolean = false,
-  syncStatus: FileSyncStatus? = null
+  syncStatus: FileSyncStatus? = null,
 ) {
   val isMarkdown =
     file.filename.endsWith(".md", ignoreCase = true) ||
@@ -71,13 +71,13 @@ fun DetailFileItemCard(
     modifier = modifier.fillMaxWidth().testTag("detail_file_card_${file.filename}"),
     border = borderButtonStroke(),
     shape = RoundedCornerShape(12.dp),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
   ) {
     Column(modifier = Modifier.padding(16.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Column(modifier = Modifier.weight(1f)) {
           Text(
@@ -86,35 +86,35 @@ fun DetailFileItemCard(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
           )
           Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Text(
               text = "${file.language ?: "Plain Text"} • ${file.size} bytes",
               fontSize = 11.sp,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             val resolvedStatus =
               syncStatus ?: resolveFileSyncStatus(isLocalOnly, isDirty, isDeleted, hasError)
             GistFileSyncStateIndicator(
               status = resolvedStatus,
               compact = true,
-              modifier = Modifier.testTag("detail_file_sync_indicator_${file.filename}")
+              modifier = Modifier.testTag("detail_file_sync_indicator_${file.filename}"),
             )
           }
         }
 
         Row(
           horizontalArrangement = Arrangement.spacedBy(4.dp),
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           if (isMarkdown) {
             TextButton(
               onClick = { previewMode = "raw" },
-              modifier = Modifier.height(36.dp).testTag("file_mode_raw_${file.filename}")
+              modifier = Modifier.height(36.dp).testTag("file_mode_raw_${file.filename}"),
             ) {
               Text(
                 text = "Raw",
@@ -122,12 +122,12 @@ fun DetailFileItemCard(
                 fontWeight = if (previewMode == "raw") FontWeight.Bold else FontWeight.Normal,
                 color =
                   if (previewMode == "raw") MaterialTheme.colorScheme.primary
-                  else MaterialTheme.colorScheme.onSurfaceVariant
+                  else MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
             TextButton(
               onClick = { previewMode = "markdown" },
-              modifier = Modifier.height(36.dp).testTag("file_mode_markdown_${file.filename}")
+              modifier = Modifier.height(36.dp).testTag("file_mode_markdown_${file.filename}"),
             ) {
               Text(
                 text = "Markdown",
@@ -135,7 +135,7 @@ fun DetailFileItemCard(
                 fontWeight = if (previewMode == "markdown") FontWeight.Bold else FontWeight.Normal,
                 color =
                   if (previewMode == "markdown") MaterialTheme.colorScheme.primary
-                  else MaterialTheme.colorScheme.onSurfaceVariant
+                  else MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
           }
@@ -145,7 +145,7 @@ fun DetailFileItemCard(
               clipboardManager.setText(AnnotatedString(file.content))
               isCopied = true
             },
-            modifier = Modifier.size(36.dp).testTag("copy_file_button_${file.filename}")
+            modifier = Modifier.size(36.dp).testTag("copy_file_button_${file.filename}"),
           ) {
             Icon(
               imageVector = if (isCopied) Icons.Default.Check else Icons.Default.ContentCopy,
@@ -153,7 +153,7 @@ fun DetailFileItemCard(
               tint =
                 if (isCopied) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(18.dp)
+              modifier = Modifier.size(18.dp),
             )
           }
         }
@@ -168,7 +168,7 @@ fun DetailFileItemCard(
               .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
               .padding(12.dp),
           color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
-          shape = RoundedCornerShape(8.dp)
+          shape = RoundedCornerShape(8.dp),
         ) {
           MarkdownText(text = file.content)
         }
@@ -179,7 +179,7 @@ fun DetailFileItemCard(
               .heightIn(min = 100.dp, max = 500.dp)
               .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)),
           shape = RoundedCornerShape(8.dp),
-          color = Color(0xFF1E1E1E)
+          color = Color(0xFF1E1E1E),
         ) {
           LazyColumn(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             item {
@@ -187,14 +187,14 @@ fun DetailFileItemCard(
                 remember(file.content, file.filename) {
                   SyntaxHighlighter.highlight(
                     text = file.content.ifEmpty { "// Empty content" },
-                    filename = file.filename
+                    filename = file.filename,
                   )
                 }
               Text(
                 text = highlightedText,
                 fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 12.sp,
-                lineHeight = 16.sp
+                lineHeight = 16.sp,
               )
             }
           }

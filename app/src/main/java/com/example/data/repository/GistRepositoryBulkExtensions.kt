@@ -42,7 +42,7 @@ suspend fun GistRepository.batchAddTag(ids: List<String>, tag: String) {
         files = item.files.map { it.filename to it.content },
         isPublic = item.gist.isPublic,
         isPinned = item.gist.isPinned,
-        tags = updatedTags
+        tags = updatedTags,
       )
     }
   }

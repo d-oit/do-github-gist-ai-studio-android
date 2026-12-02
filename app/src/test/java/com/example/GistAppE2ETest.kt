@@ -72,7 +72,7 @@ class GistAppE2ETest {
         gistDao = database.gistDao(),
         apiService = fakeApiService,
         configPrefs = configPrefs,
-        searchHistoryDao = database.searchHistoryDao()
+        searchHistoryDao = database.searchHistoryDao(),
       )
 
     viewModel =
@@ -82,7 +82,7 @@ class GistAppE2ETest {
         appConfiguration =
           object : com.example.core.config.AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = "fake_key"
-          }
+          },
       )
   }
 
@@ -127,7 +127,7 @@ class GistAppE2ETest {
           appConfiguration =
             object : com.example.core.config.AppConfiguration {
               override fun geminiApiKeyOrNull(): String? = "fake_key"
-            }
+            },
         )
 
       // Verify loaded states match exactly
@@ -152,7 +152,7 @@ class GistAppE2ETest {
           appConfiguration =
             object : com.example.core.config.AppConfiguration {
               override fun geminiApiKeyOrNull(): String? = "fake_key"
-            }
+            },
         )
       testDispatcher.scheduler.advanceUntilIdle()
       assertEquals("test_token", viewModel.token.value)
@@ -201,7 +201,7 @@ class GistAppE2ETest {
         filename = filename,
         content = code,
         isPublic = false,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -231,7 +231,7 @@ class GistAppE2ETest {
         filename = "sync.kt",
         content = "fun main() {}",
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -265,7 +265,7 @@ class GistAppE2ETest {
         filename = "pin.txt",
         content = "pinned",
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -295,7 +295,7 @@ class GistAppE2ETest {
         filename = "star_online.txt",
         content = "online content",
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -344,7 +344,7 @@ class GistAppE2ETest {
           isStarredDirty = false,
           ownerLogin = "testUser",
           ownerId = 12345,
-          ownerAvatarUrl = ""
+          ownerAvatarUrl = "",
         )
       database.gistDao().insertGist(entity)
       testDispatcher.scheduler.advanceUntilIdle()
@@ -361,7 +361,7 @@ class GistAppE2ETest {
           nodeId = "mock_node",
           isPublic = true,
           owner = fakeApiService.userResponse,
-          files = emptyMap()
+          files = emptyMap(),
         )
       )
 
@@ -398,7 +398,7 @@ class GistAppE2ETest {
         filename = "backup_test.txt",
         content = "This content should be backed up.",
         isPublic = true,
-        isPinned = true
+        isPinned = true,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -429,15 +429,15 @@ class GistAppE2ETest {
       assertTrue("JSON should contain backupVersion", fileContent.contains("\"backupVersion\""))
       assertTrue(
         "JSON should contain the correct description",
-        fileContent.contains("Gist for Backup Test")
+        fileContent.contains("Gist for Backup Test"),
       )
       assertTrue(
         "JSON should contain the correct filename",
-        fileContent.contains("backup_test.txt")
+        fileContent.contains("backup_test.txt"),
       )
       assertTrue(
         "JSON should contain the correct content",
-        fileContent.contains("This content should be backed up.")
+        fileContent.contains("This content should be backed up."),
       )
 
       // Clean up
@@ -462,7 +462,7 @@ class GistAppE2ETest {
             GistOwnerResponse(
               login = "otherUser",
               id = 67890,
-              avatarUrl = "https://github.com/otherUser.png"
+              avatarUrl = "https://github.com/otherUser.png",
             ),
           files =
             mapOf(
@@ -473,9 +473,9 @@ class GistAppE2ETest {
                   language = "Python",
                   rawUrl = "https://gist.github.com/raw/original_gist_123/code.py",
                   size = 100L,
-                  content = "print('Hello Fork')"
+                  content = "print('Hello Fork')",
                 )
-            )
+            ),
         )
       fakeApiService.gistsList.add(otherUserGist)
       configPrefs.setGithubToken("ghp_test_token_123")
@@ -488,7 +488,7 @@ class GistAppE2ETest {
       val currentSyncStatus = repository.syncStatus.value
       assertTrue(
         "SyncStatus should be Success",
-        currentSyncStatus is com.example.data.repository.SyncStatus.Success
+        currentSyncStatus is com.example.data.repository.SyncStatus.Success,
       )
       val successMsg = (currentSyncStatus as com.example.data.repository.SyncStatus.Success).message
       assertTrue("Message should contain success word", successMsg.contains("forked"))
@@ -517,13 +517,13 @@ class GistAppE2ETest {
       val currentSyncStatus = repository.syncStatus.value
       assertTrue(
         "SyncStatus should be Error",
-        currentSyncStatus is com.example.data.repository.SyncStatus.Error
+        currentSyncStatus is com.example.data.repository.SyncStatus.Error,
       )
       val errorMsg =
         (currentSyncStatus as com.example.data.repository.SyncStatus.Error).errorMessage
       assertTrue(
         "Error message should clearly state they cannot fork their own gist",
-        errorMsg.contains("cannot fork your own Gist", ignoreCase = true)
+        errorMsg.contains("cannot fork your own Gist", ignoreCase = true),
       )
     }
 

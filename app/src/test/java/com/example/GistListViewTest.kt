@@ -28,7 +28,7 @@ class GistListViewTest {
     isDirty: Boolean = false,
     isDeleted: Boolean = false,
     isPinned: Boolean = false,
-    isStarred: Boolean = false
+    isStarred: Boolean = false,
   ): GistWithFiles {
     return GistWithFiles(
       gist =
@@ -48,7 +48,7 @@ class GistListViewTest {
           isStarred = isStarred,
           ownerLogin = "octocat",
           ownerId = 1,
-          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1"
+          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1",
         ),
       files =
         listOf(
@@ -60,9 +60,9 @@ class GistListViewTest {
             language = "Kotlin",
             rawUrl = "https://gist.githubusercontent.com/raw/$id",
             size = 120L,
-            content = "println(\"Hello from $id\")"
+            content = "println(\"Hello from $id\")",
           )
-        )
+        ),
     )
   }
 
@@ -71,7 +71,7 @@ class GistListViewTest {
     val items =
       listOf(
         createSampleGist("gist_1", "Main.kt", "Main file description"),
-        createSampleGist("gist_2", "Utils.kt", "Utils file description")
+        createSampleGist("gist_2", "Utils.kt", "Utils file description"),
       )
 
     composeTestRule.setContent { GistListView(gists = items) }
@@ -134,7 +134,7 @@ class GistListViewTest {
         gists = listOf(gist),
         onGistClick = { clickedGistId = it.gist.id },
         onTogglePin = { pinnedGistId = it },
-        onToggleStar = { starredGistId = it }
+        onToggleStar = { starredGistId = it },
       )
     }
 

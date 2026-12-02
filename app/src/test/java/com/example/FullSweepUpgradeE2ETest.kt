@@ -85,7 +85,7 @@ class FullSweepUpgradeE2ETest {
         configPrefs = configPrefs,
         searchHistoryDao = database.searchHistoryDao(),
         contentEncryptor = GistContentEncryptor(context),
-        syncHistoryDao = database.syncHistoryDao()
+        syncHistoryDao = database.syncHistoryDao(),
       )
     viewModel =
       GistViewModel(
@@ -94,7 +94,7 @@ class FullSweepUpgradeE2ETest {
         appConfiguration =
           object : AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = null
-          }
+          },
       )
   }
 
@@ -113,7 +113,7 @@ class FullSweepUpgradeE2ETest {
           description = "Compact Navigation Gist",
           files = listOf("Main.kt" to "fun main() = println(\"hi\")"),
           isPublic = true,
-          isPinned = false
+          isPinned = false,
         )
 
       composeTestRule.setContent { MyApplicationTheme { GistHubAppScreen(viewModel) } }
@@ -187,9 +187,9 @@ class FullSweepUpgradeE2ETest {
                   language = "Kotlin",
                   rawUrl = "",
                   size = 18L,
-                  content = "fun util() = true"
+                  content = "fun util() = true",
                 )
-            )
+            ),
         )
       )
       fakeApi.userGistsMap["octocat"] =
@@ -213,9 +213,9 @@ class FullSweepUpgradeE2ETest {
                     language = "Shell",
                     rawUrl = "",
                     size = 15L,
-                    content = "#!/usr/bin/env bash"
+                    content = "#!/usr/bin/env bash",
                   )
-              )
+              ),
           )
         )
 
@@ -271,7 +271,7 @@ class FullSweepUpgradeE2ETest {
         IncomingAppAction.CreateDraftFromShare(
           description = "Shared From Browser",
           filename = "shared_snippet.py",
-          content = "def hello():\n    return 'world'"
+          content = "def hello():\n    return 'world'",
         )
       )
       advanceUntilIdle()
@@ -288,7 +288,7 @@ class FullSweepUpgradeE2ETest {
         savedAfterShare.any {
           it.gist.description == "Shared From Browser" &&
             it.files.firstOrNull()?.filename == "shared_snippet.py"
-        }
+        },
       )
 
       // 2. Open new draft editor and tap Kotlin quick template chip
@@ -305,7 +305,7 @@ class FullSweepUpgradeE2ETest {
       val allAfterTemplate = repository.allGists.first()
       assertTrue(
         "Template draft should persist Main.kt",
-        allAfterTemplate.any { it.files.any { f -> f.filename == "Main.kt" } }
+        allAfterTemplate.any { it.files.any { f -> f.filename == "Main.kt" } },
       )
     }
 }

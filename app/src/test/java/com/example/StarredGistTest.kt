@@ -65,7 +65,7 @@ class StarredGistTest {
         appConfiguration =
           object : com.example.core.config.AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = "fake_key"
-          }
+          },
       )
   }
 
@@ -85,7 +85,7 @@ class StarredGistTest {
         filename = "draft.kt",
         content = "fun draft() {}",
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -112,7 +112,7 @@ class StarredGistTest {
       assertNotNull(unstarredFromDb)
       assertFalse(
         "Gist star must be toggled off in Room database",
-        unstarredFromDb!!.gist.isStarred
+        unstarredFromDb!!.gist.isStarred,
       )
     }
 
@@ -139,7 +139,7 @@ class StarredGistTest {
           tags = emptyList(),
           ownerLogin = "testUser",
           ownerId = 12345,
-          ownerAvatarUrl = "https://avatar.com/user"
+          ownerAvatarUrl = "https://avatar.com/user",
         )
       val syncedFile =
         GistFileEntity(
@@ -150,7 +150,7 @@ class StarredGistTest {
           language = "Kotlin",
           rawUrl = "",
           size = 10L,
-          content = "val x = 1"
+          content = "val x = 1",
         )
       gistDao.upsertGistWithFiles(syncedEntity, listOf(syncedFile))
       testDispatcher.scheduler.advanceUntilIdle()
@@ -165,7 +165,7 @@ class StarredGistTest {
       assertTrue("Synced gist must be marked isStarred = true", dbItem!!.gist.isStarred)
       assertTrue(
         "Synced gist must be marked isStarredDirty = true for future sync",
-        dbItem.gist.isStarredDirty
+        dbItem.gist.isStarredDirty,
       )
     }
 
@@ -178,14 +178,14 @@ class StarredGistTest {
         filename = "a.kt",
         content = "fun a() {}",
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       viewModel.createGist(
         description = "Second Important Gist",
         filename = "b.kt",
         content = "fun b() {}",
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 
@@ -213,10 +213,16 @@ class StarredGistTest {
   private class FakeGitHubApiService : com.example.data.remote.api.GitHubApiService {
     override suspend fun getGists(
       page: Int?,
-      perPage: Int?
+      perPage: Int?,
     ): List<com.example.data.remote.model.GistResponse> = emptyList()
 
     override suspend fun getGist(id: String) = throw Exception()
+
+    override suspend fun getGistCommitsWithResponse(
+      id: String,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistHistoryResponse>())
 
     override suspend fun getGistRevision(id: String, sha: String) = throw Exception()
 
@@ -227,7 +233,7 @@ class StarredGistTest {
 
     override suspend fun updateGist(
       id: String,
-      request: com.example.data.remote.model.GistRequest
+      request: com.example.data.remote.model.GistRequest,
     ) = throw Exception()
 
     override suspend fun deleteGist(id: String): retrofit2.Response<Unit> =
@@ -248,7 +254,7 @@ class StarredGistTest {
 
     override suspend fun createGistComment(
       id: String,
-      request: com.example.data.remote.model.GistCommentRequest
+      request: com.example.data.remote.model.GistCommentRequest,
     ): com.example.data.remote.model.GistCommentResponse = throw Exception()
 
     override suspend fun getGistsWithResponse(ifNoneMatch: String?, page: Int?, perPage: Int?) =
@@ -259,19 +265,39 @@ class StarredGistTest {
     override suspend fun getStarredGistsWithResponse(
       ifNoneMatch: String?,
       page: Int?,
-      perPage: Int?
+      perPage: Int?,
     ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
 
     override suspend fun getPublicGists(page: Int?, perPage: Int?) =
       emptyList<com.example.data.remote.model.GistResponse>()
 
+    override suspend fun getPublicGistsWithResponse(
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
+
     override suspend fun getUserGists(username: String, page: Int?, perPage: Int?) =
       emptyList<com.example.data.remote.model.GistResponse>()
+
+    override suspend fun getUserGistsWithResponse(
+      username: String,
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
+
+    override suspend fun getGistCommentsWithResponse(
+      id: String,
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistCommentResponse>())
 
     override suspend fun updateGistComment(
       id: String,
       commentId: Long,
-      request: com.example.data.remote.model.GistCommentRequest
+      request: com.example.data.remote.model.GistCommentRequest,
     ): com.example.data.remote.model.GistCommentResponse = throw Exception()
 
     override suspend fun deleteGistComment(id: String, commentId: Long): retrofit2.Response<Unit> =

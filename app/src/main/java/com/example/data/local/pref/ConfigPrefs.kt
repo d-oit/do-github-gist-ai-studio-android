@@ -4,8 +4,13 @@ import android.content.Context
 import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.example.data.remote.api.GitHubPagination
+import com.example.data.sync.GistSyncWorker
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 data class DraftFile(val filename: String, val content: String)
 
@@ -16,11 +21,33 @@ data class AutoSavedDraft(
   val isPublic: Boolean,
   val isPinned: Boolean,
   val tags: List<String>,
-  val timestamp: Long
+  val timestamp: Long,
 )
 
 class ConfigPrefs(private val context: Context) {
   private val prefs = context.getSharedPreferences("gist_config_prefs", Context.MODE_PRIVATE)
+
+  private val _offlineOnlyFlow = MutableStateFlow(prefs.getBoolean(KEY_OFFLINE_ONLY_MODE, false))
+  val offlineOnlyFlow: StateFlow<Boolean> = _offlineOnlyFlow.asStateFlow()
+
+  private val _periodicSyncEnabledFlow =
+    MutableStateFlow(prefs.getBoolean(KEY_PERIODIC_SYNC_ENABLED, true))
+  val periodicSyncEnabledFlow: StateFlow<Boolean> = _periodicSyncEnabledFlow.asStateFlow()
+
+  private val _periodicSyncIntervalMinutesFlow =
+    MutableStateFlow(
+      GistSyncWorker.sanitizePeriodicIntervalMinutes(
+        prefs.getLong(
+          KEY_PERIODIC_SYNC_INTERVAL_MINUTES,
+          GistSyncWorker.DEFAULT_PERIODIC_INTERVAL_MINUTES,
+        )
+      )
+    )
+  val periodicSyncIntervalMinutesFlow: StateFlow<Long> =
+    _periodicSyncIntervalMinutesFlow.asStateFlow()
+
+  private val _wifiOnlySyncFlow = MutableStateFlow(prefs.getBoolean(KEY_WIFI_ONLY_SYNC, false))
+  val wifiOnlySyncFlow: StateFlow<Boolean> = _wifiOnlySyncFlow.asStateFlow()
 
   private val masterKey by lazy {
     try {
@@ -40,7 +67,7 @@ class ConfigPrefs(private val context: Context) {
           "secure_gist_config_prefs",
           mKey,
           EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-          EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+          EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
         )
       } else {
         null
@@ -209,11 +236,45 @@ class ConfigPrefs(private val context: Context) {
   }
 
   fun isOfflineOnly(): Boolean {
-    return prefs.getBoolean("offline_only_mode", false)
+    return prefs.getBoolean(KEY_OFFLINE_ONLY_MODE, false)
   }
 
   fun setOfflineOnly(offlineOnly: Boolean) {
-    prefs.edit().putBoolean("offline_only_mode", offlineOnly).apply()
+    prefs.edit().putBoolean(KEY_OFFLINE_ONLY_MODE, offlineOnly).apply()
+    _offlineOnlyFlow.value = offlineOnly
+  }
+
+  fun isPeriodicSyncEnabled(): Boolean {
+    return prefs.getBoolean(KEY_PERIODIC_SYNC_ENABLED, true)
+  }
+
+  fun setPeriodicSyncEnabled(enabled: Boolean) {
+    prefs.edit().putBoolean(KEY_PERIODIC_SYNC_ENABLED, enabled).apply()
+    _periodicSyncEnabledFlow.value = enabled
+  }
+
+  fun getPeriodicSyncIntervalMinutes(): Long {
+    val stored =
+      prefs.getLong(
+        KEY_PERIODIC_SYNC_INTERVAL_MINUTES,
+        GistSyncWorker.DEFAULT_PERIODIC_INTERVAL_MINUTES,
+      )
+    return GistSyncWorker.sanitizePeriodicIntervalMinutes(stored)
+  }
+
+  fun setPeriodicSyncIntervalMinutes(intervalMinutes: Long) {
+    val sanitized = GistSyncWorker.sanitizePeriodicIntervalMinutes(intervalMinutes)
+    prefs.edit().putLong(KEY_PERIODIC_SYNC_INTERVAL_MINUTES, sanitized).apply()
+    _periodicSyncIntervalMinutesFlow.value = sanitized
+  }
+
+  fun isWifiOnlySyncEnabled(): Boolean {
+    return prefs.getBoolean(KEY_WIFI_ONLY_SYNC, false)
+  }
+
+  fun setWifiOnlySyncEnabled(wifiOnly: Boolean) {
+    prefs.edit().putBoolean(KEY_WIFI_ONLY_SYNC, wifiOnly).apply()
+    _wifiOnlySyncFlow.value = wifiOnly
   }
 
   fun getGistsListEtag(): String? {
@@ -245,9 +306,31 @@ class ConfigPrefs(private val context: Context) {
     val editor = prefs.edit()
     editor.remove(KEY_GISTS_LIST_ETAG)
     prefs.all.keys
-      .filter { key -> key.startsWith(PREFIX_RESOURCE_ETAG) }
+      .filter { key ->
+        key.startsWith(PREFIX_RESOURCE_ETAG) || key.startsWith(PREFIX_PAGE_HAS_MORE)
+      }
       .forEach { key -> editor.remove(key) }
     editor.apply()
+  }
+
+  fun getGistsPerPage(): Int {
+    val stored = prefs.getInt(KEY_GISTS_PER_PAGE, GitHubPagination.DEFAULT_PER_PAGE)
+    return GitHubPagination.sanitizePerPage(stored)
+  }
+
+  fun setGistsPerPage(perPage: Int) {
+    val sanitized = GitHubPagination.sanitizePerPage(perPage)
+    prefs.edit().putInt(KEY_GISTS_PER_PAGE, sanitized).apply()
+  }
+
+  fun getPageHasMore(page: Int, perPage: Int): Boolean? {
+    val key = "$PREFIX_PAGE_HAS_MORE${page}_$perPage"
+    return if (prefs.contains(key)) prefs.getBoolean(key, false) else null
+  }
+
+  fun setPageHasMore(page: Int, perPage: Int, hasMore: Boolean) {
+    val key = "$PREFIX_PAGE_HAS_MORE${page}_$perPage"
+    prefs.edit().putBoolean(key, hasMore).apply()
   }
 
   fun clear() {
@@ -258,6 +341,10 @@ class ConfigPrefs(private val context: Context) {
       Log.e("ConfigPrefs", "Failed to clear secure preferences", e)
     }
     overrideToken = ""
+    _offlineOnlyFlow.value = false
+    _periodicSyncEnabledFlow.value = true
+    _periodicSyncIntervalMinutesFlow.value = GistSyncWorker.DEFAULT_PERIODIC_INTERVAL_MINUTES
+    _wifiOnlySyncFlow.value = false
   }
 
   private val draftMoshi by lazy { Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build() }
@@ -287,7 +374,13 @@ class ConfigPrefs(private val context: Context) {
   }
 
   companion object {
+    private const val KEY_OFFLINE_ONLY_MODE = "offline_only_mode"
+    private const val KEY_PERIODIC_SYNC_ENABLED = "periodic_sync_enabled"
+    private const val KEY_PERIODIC_SYNC_INTERVAL_MINUTES = "periodic_sync_interval_minutes"
+    private const val KEY_WIFI_ONLY_SYNC = "wifi_only_sync_enabled"
     private const val KEY_GISTS_LIST_ETAG = "gists_list_etag"
     private const val PREFIX_RESOURCE_ETAG = "etag_"
+    private const val KEY_GISTS_PER_PAGE = "gists_per_page"
+    private const val PREFIX_PAGE_HAS_MORE = "page_has_more_"
   }
 }

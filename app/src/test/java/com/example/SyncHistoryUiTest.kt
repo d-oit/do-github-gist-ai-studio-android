@@ -45,7 +45,7 @@ class SyncHistoryUiTest {
           syncedCount = 3,
           failedCount = 0,
           cachedGistsCount = 7,
-          trigger = "MANUAL"
+          trigger = "MANUAL",
         ),
         SyncHistoryEntity(
           id = 102L,
@@ -55,15 +55,15 @@ class SyncHistoryUiTest {
           syncedCount = 0,
           failedCount = 1,
           cachedGistsCount = 7,
-          trigger = "BACKGROUND"
-        )
+          trigger = "BACKGROUND",
+        ),
       )
 
     composeTestRule.setContent {
       SyncHistoryView(
         history = items,
         onClearHistory = { cleared = true },
-        onDeleteEvent = { deletedId = it }
+        onDeleteEvent = { deletedId = it },
       )
     }
 

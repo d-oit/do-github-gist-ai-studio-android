@@ -56,7 +56,7 @@ fun DraftEditorDialog(
       files: List<Pair<String, String>>,
       isPublic: Boolean,
       isPinned: Boolean,
-      tags: List<String>
+      tags: List<String>,
     ) -> Unit,
   initialDescription: String = "",
   initialFiles: List<Pair<String, String>> = emptyList(),
@@ -73,12 +73,12 @@ fun DraftEditorDialog(
       files: List<Pair<String, String>>,
       isPublic: Boolean,
       isPinned: Boolean,
-      tags: List<String>
+      tags: List<String>,
     ) -> Unit =
     { _, _, _, _, _ ->
     },
   onLoadAutoSave: () -> com.example.data.local.pref.AutoSavedDraft? = { null },
-  onClearAutoSave: () -> Unit = {}
+  onClearAutoSave: () -> Unit = {},
 ) {
   if (!show) return
 
@@ -164,7 +164,7 @@ fun DraftEditorDialog(
 
   Dialog(
     onDismissRequest = onDismiss,
-    properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
   ) {
     Surface(
       modifier =
@@ -173,7 +173,7 @@ fun DraftEditorDialog(
           .statusBarsPadding()
           .navigationBarsPadding()
           .imePadding(),
-      color = MaterialTheme.colorScheme.background
+      color = MaterialTheme.colorScheme.background,
     ) {
       Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         // Reactive spelling, grammar, and link checking
@@ -183,14 +183,14 @@ fun DraftEditorDialog(
         DraftEditorHeader(
           editingGistId = editingGistId,
           isSavedIndicatorVisible = isSavedIndicatorVisible,
-          onDismiss = onDismiss
+          onDismiss = onDismiss,
         )
 
         DraftEditorAutoSaveBanner(
           showRestorePrompt = showRestorePrompt,
           hasAutoSavedDraft = autoSavedDraft != null,
           onRestore = onRestore,
-          onDiscard = onDiscard
+          onDiscard = onDiscard,
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -207,12 +207,12 @@ fun DraftEditorDialog(
             focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline,
             focusedContainerColor = MaterialTheme.colorScheme.surface,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surface
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
           )
 
         LazyColumn(
           modifier = Modifier.weight(1f).fillMaxWidth(),
-          verticalArrangement = Arrangement.spacedBy(16.dp)
+          verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
           if (editingGistId == null) {
             item {
@@ -244,10 +244,10 @@ fun DraftEditorDialog(
                 KeyboardOptions(
                   capitalization = KeyboardCapitalization.Sentences,
                   autoCorrectEnabled = true,
-                  keyboardType = KeyboardType.Text
+                  keyboardType = KeyboardType.Text,
                 ),
               colors = textFieldColors,
-              shape = RoundedCornerShape(12.dp)
+              shape = RoundedCornerShape(12.dp),
             )
           }
 
@@ -263,10 +263,10 @@ fun DraftEditorDialog(
                 KeyboardOptions(
                   capitalization = KeyboardCapitalization.None,
                   autoCorrectEnabled = false,
-                  keyboardType = KeyboardType.Text
+                  keyboardType = KeyboardType.Text,
                 ),
               colors = textFieldColors,
-              shape = RoundedCornerShape(12.dp)
+              shape = RoundedCornerShape(12.dp),
             )
           }
 
@@ -276,7 +276,7 @@ fun DraftEditorDialog(
               text = "Gist Files (${files.size})",
               fontSize = 14.sp,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.primary
+              color = MaterialTheme.colorScheme.primary,
             )
           }
 
@@ -288,18 +288,16 @@ fun DraftEditorDialog(
               content = file.second,
               totalFiles = files.size,
               onFilenameChange = { newName ->
-                files =
-                  files.mapIndexed { idx, item ->
-                    if (idx == index) newName to item.second else item
-                  }
+                files = files.mapIndexed { idx, item ->
+                  if (idx == index) newName to item.second else item
+                }
               },
               onContentChange = { newContent ->
-                files =
-                  files.mapIndexed { idx, item ->
-                    if (idx == index) item.first to newContent else item
-                  }
+                files = files.mapIndexed { idx, item ->
+                  if (idx == index) item.first to newContent else item
+                }
               },
-              onRemove = { files = files.filterIndexed { idx, _ -> idx != index } }
+              onRemove = { files = files.filterIndexed { idx, _ -> idx != index } },
             )
           }
 
@@ -312,9 +310,9 @@ fun DraftEditorDialog(
                 colors =
                   ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                   ),
-                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("add_file_btn")
+                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("add_file_btn"),
               ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Add File")
                 Spacer(modifier = Modifier.width(8.dp))
@@ -333,16 +331,13 @@ fun DraftEditorDialog(
                     description =
                       description.replaceFirst(suggestion.original, suggestion.replacement)
                   } else {
-                    files =
-                      files.map { (name, content) ->
-                        if (
-                          name == suggestion.targetField || content.contains(suggestion.original)
-                        ) {
-                          name to content.replaceFirst(suggestion.original, suggestion.replacement)
-                        } else {
-                          name to content
-                        }
+                    files = files.map { (name, content) ->
+                      if (name == suggestion.targetField || content.contains(suggestion.original)) {
+                        name to content.replaceFirst(suggestion.original, suggestion.replacement)
+                      } else {
+                        name to content
                       }
+                    }
                   }
                 },
                 onFixAllSuggestions = {
@@ -353,22 +348,20 @@ fun DraftEditorDialog(
                       currentDesc =
                         currentDesc.replaceFirst(suggestion.original, suggestion.replacement)
                     } else {
-                      currentFiles =
-                        currentFiles.map { (name, content) ->
-                          if (
-                            name == suggestion.targetField || content.contains(suggestion.original)
-                          ) {
-                            name to
-                              content.replaceFirst(suggestion.original, suggestion.replacement)
-                          } else {
-                            name to content
-                          }
+                      currentFiles = currentFiles.map { (name, content) ->
+                        if (
+                          name == suggestion.targetField || content.contains(suggestion.original)
+                        ) {
+                          name to content.replaceFirst(suggestion.original, suggestion.replacement)
+                        } else {
+                          name to content
                         }
+                      }
                     }
                   }
                   description = currentDesc
                   files = currentFiles
-                }
+                },
               )
             }
           }
@@ -420,12 +413,12 @@ fun DraftEditorDialog(
                     description = description,
                     files = files,
                     tagsInput = tagsInput,
-                    aiAnalysis = aiAnalysis
+                    aiAnalysis = aiAnalysis,
                   )
                 description = newDesc
                 files = newFiles
                 tagsInput = newTagsInput
-              }
+              },
             )
           }
 
@@ -435,7 +428,7 @@ fun DraftEditorDialog(
               title = "Public Gist",
               description = "Decides visibility status of your snippet.",
               checked = isPublic,
-              onCheckedChange = { isPublic = it }
+              onCheckedChange = { isPublic = it },
             )
           }
 
@@ -444,7 +437,7 @@ fun DraftEditorDialog(
               title = "Pin to Favorites",
               description = "Pin this gist locally on top of your vault list.",
               checked = isPinned,
-              onCheckedChange = { isPinned = it }
+              onCheckedChange = { isPinned = it },
             )
           }
         }
@@ -457,7 +450,7 @@ fun DraftEditorDialog(
             val parsedTags = tagsInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }
             onSave(description, files, isPublic, isPinned, parsedTags)
           },
-          saveButtonText = "Save Draft"
+          saveButtonText = "Save Draft",
         )
       }
     }

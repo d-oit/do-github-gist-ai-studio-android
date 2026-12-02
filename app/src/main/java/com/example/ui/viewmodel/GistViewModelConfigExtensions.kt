@@ -1,6 +1,7 @@
 package com.example.ui.viewmodel
 
 import androidx.lifecycle.viewModelScope
+import com.example.data.remote.api.GitHubPagination
 import kotlinx.coroutines.launch
 
 fun GistViewModel.toggleOfflineOnly() {
@@ -64,6 +65,10 @@ fun GistViewModel.validateAndFetchProfile() {
         configPrefs.setGithubToken(tokenVal)
         if (oldToken != tokenVal) {
           repository.clearAllCachedEtagsAndHttpCache()
+          _currentRemotePage.value = GitHubPagination.MIN_PAGE
+          _hasMoreRemotePages.value = true
+          _totalKnownRemotePages.value = null
+          _loadMoreError.value = null
         }
         configPrefs.setOwnerLogin(login)
         configPrefs.setOwnerAvatarUrl(avatar)
@@ -96,6 +101,13 @@ fun GistViewModel.clearConfig() {
   _ownerAvatar.value = ""
   _appTheme.value = "light"
   _tokenVerificationState.value = TokenVerificationState.Idle
+  _currentRemotePage.value = GitHubPagination.MIN_PAGE
+  _hasMoreRemotePages.value = true
+  _totalKnownRemotePages.value = null
+  _loadMoreError.value = null
+  _gistsPerPage.value = GitHubPagination.DEFAULT_PER_PAGE
+  _explorerPage.value = GitHubPagination.MIN_PAGE
+  _explorerHasMorePages.value = false
   _statusMessage.value = "Configuration cleared"
   viewModelScope.launch {
     try {
@@ -109,4 +121,48 @@ fun GistViewModel.clearConfig() {
 fun GistViewModel.updateAppTheme(theme: String) {
   configPrefs.setTheme(theme)
   _appTheme.value = theme
+}
+
+fun GistViewModel.updateGistsPerPage(perPage: Int) {
+  val sanitized = GitHubPagination.sanitizePerPage(perPage)
+  if (_gistsPerPage.value == sanitized) return
+  configPrefs.setGistsPerPage(sanitized)
+  _gistsPerPage.value = sanitized
+  _currentRemotePage.value = GitHubPagination.MIN_PAGE
+  _hasMoreRemotePages.value = true
+  _totalKnownRemotePages.value = null
+  _loadMoreError.value = null
+  _explorerPage.value = GitHubPagination.MIN_PAGE
+  _explorerHasMorePages.value = false
+  _statusMessage.value = "Page size set to $sanitized gists per request"
+}
+
+fun GistViewModel.setPeriodicSyncEnabled(enabled: Boolean) {
+  if (configPrefs.isPeriodicSyncEnabled() == enabled) return
+  configPrefs.setPeriodicSyncEnabled(enabled)
+  _statusMessage.value =
+    if (enabled) {
+      "Periodic background sync enabled (every ${configPrefs.getPeriodicSyncIntervalMinutes()}m)"
+    } else {
+      "Periodic background sync paused"
+    }
+}
+
+fun GistViewModel.updatePeriodicSyncInterval(intervalMinutes: Long) {
+  val sanitized =
+    com.example.data.sync.GistSyncWorker.sanitizePeriodicIntervalMinutes(intervalMinutes)
+  if (configPrefs.getPeriodicSyncIntervalMinutes() == sanitized) return
+  configPrefs.setPeriodicSyncIntervalMinutes(sanitized)
+  _statusMessage.value = "Periodic background sync interval set to every ${sanitized}m"
+}
+
+fun GistViewModel.setWifiOnlySync(wifiOnly: Boolean) {
+  if (configPrefs.isWifiOnlySyncEnabled() == wifiOnly) return
+  configPrefs.setWifiOnlySyncEnabled(wifiOnly)
+  _statusMessage.value =
+    if (wifiOnly) {
+      "Background sync restricted to Wi-Fi / unmetered networks"
+    } else {
+      "Background sync enabled on any connected network"
+    }
 }

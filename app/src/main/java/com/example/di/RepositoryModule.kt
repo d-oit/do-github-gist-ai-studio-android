@@ -21,7 +21,7 @@ object RepositoryModule {
     configPrefs: ConfigPrefs,
     searchHistoryDao: SearchHistoryDao? = null,
     contentEncryptor: GistContentEncryptor? = null,
-    syncHistoryDao: SyncHistoryDao? = null
+    syncHistoryDao: SyncHistoryDao? = null,
   ): GistRepository {
     return GistRepository(
       gistDao = gistDao,
@@ -29,7 +29,7 @@ object RepositoryModule {
       configPrefs = configPrefs,
       searchHistoryDao = searchHistoryDao,
       contentEncryptor = contentEncryptor,
-      syncHistoryDao = syncHistoryDao
+      syncHistoryDao = syncHistoryDao,
     )
   }
 
@@ -39,7 +39,7 @@ object RepositoryModule {
     configPrefs: ConfigPrefs,
     searchHistoryDao: SearchHistoryDao? = null,
     contentEncryptor: GistContentEncryptor? = null,
-    syncHistoryDao: SyncHistoryDao? = null
+    syncHistoryDao: SyncHistoryDao? = null,
   ): GistRepository {
     return GistRepository(
       gistDao = gistDao,
@@ -47,7 +47,7 @@ object RepositoryModule {
       configPrefs = configPrefs,
       searchHistoryDao = searchHistoryDao,
       contentEncryptor = contentEncryptor,
-      syncHistoryDao = syncHistoryDao
+      syncHistoryDao = syncHistoryDao,
     )
   }
 }

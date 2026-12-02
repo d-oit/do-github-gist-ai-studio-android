@@ -68,13 +68,13 @@ class SearchHistoryTest {
         gistDao = gistDao,
         apiService = FakeGitHubApiService(),
         configPrefs = configPrefs,
-        searchHistoryDao = searchHistoryDao
+        searchHistoryDao = searchHistoryDao,
       )
     viewModel =
       GistViewModel(
         repository = repository,
         configPrefs = configPrefs,
-        appConfiguration = com.example.core.config.AppConfigurationImpl()
+        appConfiguration = com.example.core.config.AppConfigurationImpl(),
       )
   }
 
@@ -172,7 +172,7 @@ class SearchHistoryTest {
       assertEquals(
         "Expected 1 item in database but found ${dbHistory.size}: ${dbHistory.map { it.query }}",
         1,
-        dbHistory.size
+        dbHistory.size,
       )
       assertEquals("reactive", dbHistory[0].query)
 

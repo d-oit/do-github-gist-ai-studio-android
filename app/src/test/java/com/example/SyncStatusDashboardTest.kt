@@ -26,7 +26,7 @@ class SyncStatusDashboardTest {
     filename: String,
     isLocalOnly: Boolean = false,
     isDirty: Boolean = false,
-    isDeleted: Boolean = false
+    isDeleted: Boolean = false,
   ): GistWithFiles {
     val gist =
       GistEntity(
@@ -44,7 +44,7 @@ class SyncStatusDashboardTest {
         isDeleted = isDeleted,
         ownerLogin = "testuser",
         ownerId = 1,
-        ownerAvatarUrl = "https://github.com/avatar.png"
+        ownerAvatarUrl = "https://github.com/avatar.png",
       )
     val files =
       listOf(
@@ -56,7 +56,7 @@ class SyncStatusDashboardTest {
           language = "Kotlin",
           rawUrl = "https://gist.githubusercontent.com/$id/raw/$filename",
           size = 100L,
-          content = "println(\"Hello\")"
+          content = "println(\"Hello\")",
         )
       )
     return GistWithFiles(gist = gist, files = files)
@@ -73,7 +73,7 @@ class SyncStatusDashboardTest {
         isOnline = true,
         onSyncClick = {},
         lastSyncTime = System.currentTimeMillis(),
-        syncStatus = SyncStatus.Idle
+        syncStatus = SyncStatus.Idle,
       )
     }
 
@@ -90,7 +90,7 @@ class SyncStatusDashboardTest {
     val gists =
       listOf(
         createSampleGist("1", "draft.kt", isLocalOnly = true),
-        createSampleGist("2", "edited.kt", isDirty = true)
+        createSampleGist("2", "edited.kt", isDirty = true),
       )
 
     composeTestRule.setContent {
@@ -100,7 +100,7 @@ class SyncStatusDashboardTest {
         isOnline = true,
         onSyncClick = {},
         lastSyncTime = System.currentTimeMillis(),
-        syncStatus = SyncStatus.Idle
+        syncStatus = SyncStatus.Idle,
       )
     }
 
@@ -123,7 +123,7 @@ class SyncStatusDashboardTest {
         isOnline = false,
         onSyncClick = {},
         lastSyncTime = System.currentTimeMillis(),
-        syncStatus = SyncStatus.Idle
+        syncStatus = SyncStatus.Idle,
       )
     }
 

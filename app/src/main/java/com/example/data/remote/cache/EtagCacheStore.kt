@@ -17,7 +17,7 @@ data class ConditionalCacheStats(
   val conditionalRequestsSent: Int = 0,
   val notModifiedHits: Int = 0,
   val freshNetworkResponses: Int = 0,
-  val invalidations: Int = 0
+  val invalidations: Int = 0,
 )
 
 /**
@@ -157,7 +157,7 @@ class EtagCacheStore(private val context: Context) {
         conditionalRequestsSent = conditionalRequestsCount.get(),
         notModifiedHits = notModifiedHitsCount.get(),
         freshNetworkResponses = freshResponsesCount.get(),
-        invalidations = invalidationsCount.get()
+        invalidations = invalidationsCount.get(),
       )
   }
 

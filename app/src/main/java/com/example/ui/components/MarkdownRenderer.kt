@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
 fun MarkdownText(text: String, modifier: Modifier = Modifier) {
   Column(
     modifier = modifier.fillMaxWidth().padding(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp)
+    verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     val lines = text.split("\n")
     var inCodeBlock = false
@@ -42,20 +42,20 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
           Surface(
             modifier = Modifier.fillMaxWidth(),
             color = Color(0xFF2D2D2D),
-            shape = RoundedCornerShape(6.dp)
+            shape = RoundedCornerShape(6.dp),
           ) {
             val highlightedText =
               remember(currentContent, currentLang) {
                 SyntaxHighlighter.highlight(
                   text = currentContent.trimEnd(),
-                  filename = "code.$currentLang"
+                  filename = "code.$currentLang",
                 )
               }
             Text(
               text = highlightedText,
               fontFamily = FontFamily.Monospace,
               fontSize = 12.sp,
-              modifier = Modifier.padding(8.dp)
+              modifier = Modifier.padding(8.dp),
             )
           }
           codeBlockContent = ""
@@ -81,7 +81,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
           text = headerText,
           fontSize = size,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.primary
+          color = MaterialTheme.colorScheme.primary,
         )
       } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
         val bulletText = trimmed.substring(2).trim()
@@ -90,12 +90,12 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
             text = "• ",
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
           )
           Text(
             text = parseMarkdownInline(bulletText),
             fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
           )
         }
       } else {
@@ -103,7 +103,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
           Text(
             text = parseMarkdownInline(line),
             fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
           )
         }
       }
@@ -145,7 +145,7 @@ fun parseMarkdownInline(text: String): androidx.compose.ui.text.AnnotatedString 
               SpanStyle(
                 fontFamily = FontFamily.Monospace,
                 background = Color.LightGray.copy(alpha = 0.2f),
-                color = Color(0xFFC7254E)
+                color = Color(0xFFC7254E),
               )
           ) {
             append(text.substring(i + 1, end))

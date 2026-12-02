@@ -45,6 +45,21 @@ val SuccessEmerald = Color(0xFF2E7D32)
 val SuccessEmeraldContainer = Color(0xFFE8F5E9)
 val WarningAmber = Color(0xFFF57C00)
 val WarningAmberContainer = Color(0xFFFFF3E0)
+val StarAmber = Color(0xFFFFA000)
+
+// Revision History & Code Diff Semantic Palette
+val DiffAddedGreen = Color(0xFF2E9A4E)
+val DiffAddedGreenBright = Color(0xFF3FB950)
+val DiffAddedSurface = Color(0xFF2EA44F)
+val DiffDeletedRed = Color(0xFFD9383A)
+val DiffDeletedRedBright = Color(0xFFF85149)
+val DiffDeletedSurface = Color(0xFFCF222E)
+val DiffModifiedBlue = Color(0xFF1F6FEB)
+val DiffCanvasDark = Color(0xFF0D1117)
+val DiffHeaderDark = Color(0xFF161B22)
+val DiffDividerDark = Color(0xFF30363D)
+val DiffCodeTextLight = Color(0xFFC9D1D9)
+val DiffMutedGray = Color(0xFF8B949E)
 
 fun getLanguageColor(filenameOrExt: String): Color {
   val ext = filenameOrExt.substringAfterLast('.', "").lowercase()

@@ -40,7 +40,7 @@ fun DraftEditorFileCard(
   totalFiles: Int,
   onFilenameChange: (String) -> Unit,
   onContentChange: (String) -> Unit,
-  onRemove: () -> Unit
+  onRemove: () -> Unit,
 ) {
   val textFieldColors =
     OutlinedTextFieldDefaults.colors(
@@ -53,7 +53,7 @@ fun DraftEditorFileCard(
       focusedBorderColor = MaterialTheme.colorScheme.primary,
       unfocusedBorderColor = MaterialTheme.colorScheme.outline,
       focusedContainerColor = MaterialTheme.colorScheme.surface,
-      unfocusedContainerColor = MaterialTheme.colorScheme.surface
+      unfocusedContainerColor = MaterialTheme.colorScheme.surface,
     )
 
   val detection =
@@ -65,33 +65,33 @@ fun DraftEditorFileCard(
   Card(
     modifier = Modifier.fillMaxWidth(),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
   ) {
     Column(modifier = Modifier.padding(12.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           Text(
             text = "File #${index + 1}",
             fontWeight = FontWeight.Bold,
             fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
           )
           Spacer(modifier = Modifier.width(8.dp))
           Surface(
             color = MaterialTheme.colorScheme.primaryContainer,
             shape = RoundedCornerShape(6.dp),
-            modifier = Modifier.testTag("editor_language_badge_$index")
+            modifier = Modifier.testTag("editor_language_badge_$index"),
           ) {
             Text(
               text = detection.language,
               fontSize = 11.sp,
               fontWeight = FontWeight.SemiBold,
               color = MaterialTheme.colorScheme.onPrimaryContainer,
-              modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+              modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             )
           }
           if (showApplyChip) {
@@ -104,14 +104,14 @@ fun DraftEditorFileCard(
               },
               color = MaterialTheme.colorScheme.secondaryContainer,
               shape = RoundedCornerShape(6.dp),
-              modifier = Modifier.testTag("editor_apply_extension_$index")
+              modifier = Modifier.testTag("editor_apply_extension_$index"),
             ) {
               Text(
                 text = "+ ${detection.suggestedExtension}",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
               )
             }
           }
@@ -122,7 +122,7 @@ fun DraftEditorFileCard(
               imageVector = Icons.Default.Delete,
               contentDescription = "Remove File",
               tint = MaterialTheme.colorScheme.error,
-              modifier = Modifier.size(20.dp)
+              modifier = Modifier.size(20.dp),
             )
           }
         }
@@ -135,7 +135,7 @@ fun DraftEditorFileCard(
         modifier = Modifier.fillMaxWidth().testTag("editor_filename_$index"),
         singleLine = true,
         colors = textFieldColors,
-        shape = RoundedCornerShape(8.dp)
+        shape = RoundedCornerShape(8.dp),
       )
       Spacer(modifier = Modifier.height(8.dp))
 
@@ -143,7 +143,7 @@ fun DraftEditorFileCard(
         value = content,
         onValueChange = onContentChange,
         placeholder = "Leave a comment or Gist file content...",
-        testTagPrefix = "editor_content_$index"
+        testTagPrefix = "editor_content_$index",
       )
     }
   }

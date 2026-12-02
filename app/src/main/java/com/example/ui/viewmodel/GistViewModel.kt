@@ -6,7 +6,9 @@ import com.example.core.config.AppConfiguration
 import com.example.data.local.dao.GistDao
 import com.example.data.local.entity.GistWithFiles
 import com.example.data.local.pref.ConfigPrefs
+import com.example.data.local.search.SearchScope
 import com.example.data.repository.GistRepository
+import com.example.data.repository.ensureFullTextIndexReady
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +25,7 @@ class GistViewModel(
   val configPrefs: ConfigPrefs,
   val appConfiguration: AppConfiguration,
   private val networkConnectivityMonitor: com.example.core.network.NetworkConnectivityMonitor? =
-    null
+    null,
 ) : ViewModel() {
 
   val gistDao: GistDao
@@ -34,6 +36,9 @@ class GistViewModel(
 
   private val _searchQuery = MutableStateFlow("")
   val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+  private val _searchScope = MutableStateFlow(SearchScope.ALL)
+  val searchScope: StateFlow<SearchScope> = _searchScope.asStateFlow()
 
   private val _selectedTag = MutableStateFlow<String?>(null)
   val selectedTag: StateFlow<String?> = _selectedTag.asStateFlow()
@@ -50,21 +55,21 @@ class GistViewModel(
       .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
+        initialValue = emptyList(),
       )
 
   val searchHistory: StateFlow<List<com.example.data.local.entity.SearchHistoryEntity>> =
     repository.searchHistory.stateIn(
       scope = viewModelScope,
       started = SharingStarted.WhileSubscribed(5000),
-      initialValue = emptyList()
+      initialValue = emptyList(),
     )
 
   val syncHistory: StateFlow<List<com.example.data.local.entity.SyncHistoryEntity>> =
     repository.syncHistory.stateIn(
       scope = viewModelScope,
       started = SharingStarted.WhileSubscribed(5000),
-      initialValue = emptyList()
+      initialValue = emptyList(),
     )
 
   @Suppress("VariableNaming") internal val _isRefreshing = MutableStateFlow(false)
@@ -123,7 +128,7 @@ class GistViewModel(
       .stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
-        initialValue = configPrefs.getLastSyncTime()
+        initialValue = configPrefs.getLastSyncTime(),
       )
 
   // Config form states
@@ -178,6 +183,29 @@ class GistViewModel(
   @Suppress("VariableNaming") internal val _isLoadingMoreGists = MutableStateFlow(false)
   val isLoadingMoreGists: StateFlow<Boolean> = _isLoadingMoreGists.asStateFlow()
 
+  @Suppress("VariableNaming") internal val _totalKnownRemotePages = MutableStateFlow<Int?>(null)
+  val totalKnownRemotePages: StateFlow<Int?> = _totalKnownRemotePages.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _loadMoreError = MutableStateFlow<String?>(null)
+  val loadMoreError: StateFlow<String?> = _loadMoreError.asStateFlow()
+
+  @Suppress("VariableNaming")
+  internal val _gistsPerPage = MutableStateFlow(configPrefs.getGistsPerPage())
+  val gistsPerPage: StateFlow<Int> = _gistsPerPage.asStateFlow()
+
+  val periodicSyncEnabled: StateFlow<Boolean> = configPrefs.periodicSyncEnabledFlow
+  val periodicSyncIntervalMinutes: StateFlow<Long> = configPrefs.periodicSyncIntervalMinutesFlow
+  val wifiOnlySync: StateFlow<Boolean> = configPrefs.wifiOnlySyncFlow
+
+  @Suppress("VariableNaming") internal val _explorerPage = MutableStateFlow(1)
+  val explorerPage: StateFlow<Int> = _explorerPage.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _explorerHasMorePages = MutableStateFlow(false)
+  val explorerHasMorePages: StateFlow<Boolean> = _explorerHasMorePages.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _isLoadingMoreRemote = MutableStateFlow(false)
+  val isLoadingMoreRemote: StateFlow<Boolean> = _isLoadingMoreRemote.asStateFlow()
+
   private val _incomingAction = MutableStateFlow<com.example.core.intent.IncomingAppAction?>(null)
   val incomingAction: StateFlow<com.example.core.intent.IncomingAppAction?> =
     _incomingAction.asStateFlow()
@@ -199,14 +227,17 @@ class GistViewModel(
         _isRefreshing.value = status is com.example.data.repository.SyncStatus.Syncing
       }
     }
+    viewModelScope.launch { repository.ensureFullTextIndexReady() }
     viewModelScope.launch {
-      combine(_searchQuery, _selectedTag) { query, tag -> query to tag }
-        .collectLatest { (query, tag) ->
+      combine(_searchQuery, _selectedTag, _searchScope) { query, tag, scope ->
+          Triple(query, tag, scope)
+        }
+        .collectLatest { (query, tag, scope) ->
           val flow =
             if (query.isBlank()) {
               repository.allGists
             } else {
-              repository.searchLocalGists(query.trim())
+              repository.searchLocalGists(query.trim(), scope)
             }
           flow.collectLatest { list ->
             val filteredList =
@@ -245,6 +276,10 @@ class GistViewModel(
     _searchQuery.value = query
   }
 
+  fun updateSearchScope(scope: SearchScope) {
+    _searchScope.value = scope
+  }
+
   fun updateSelectedTag(tag: String?) {
     _selectedTag.value = tag
   }
@@ -274,11 +309,30 @@ class GistViewModel(
   val isAnalyzingGist: StateFlow<Boolean> = _isAnalyzingGist.asStateFlow()
 
   // Gist Comments States
+  @Suppress("VariableNaming") internal var _commentsObservationJob: kotlinx.coroutines.Job? = null
+
+  @Suppress("VariableNaming") internal var _observedCommentsGistId: String? = null
+
   @Suppress("VariableNaming")
   internal val _commentsList =
     MutableStateFlow<List<com.example.data.remote.model.GistCommentResponse>>(emptyList())
   val commentsList: StateFlow<List<com.example.data.remote.model.GistCommentResponse>> =
     _commentsList.asStateFlow()
+
+  @Suppress("VariableNaming")
+  internal val _commentSyncStates =
+    MutableStateFlow<Map<Long, com.example.data.local.entity.CommentSyncBadgeState>>(emptyMap())
+  val commentSyncStates: StateFlow<Map<Long, com.example.data.local.entity.CommentSyncBadgeState>> =
+    _commentSyncStates.asStateFlow()
+
+  val pendingCommentCount: StateFlow<Int> =
+    repository.unsynchronizedComments
+      .map { it.size }
+      .stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 0,
+      )
 
   @Suppress("VariableNaming") internal val _isLoadingComments = MutableStateFlow(false)
   val isLoadingComments: StateFlow<Boolean> = _isLoadingComments.asStateFlow()
@@ -294,7 +348,7 @@ class GistViewModel(
     files: List<Pair<String, String>>,
     isPublic: Boolean,
     isPinned: Boolean,
-    tags: List<String> = emptyList()
+    tags: List<String> = emptyList(),
   ) {
     viewModelScope.launch {
       clearMessages()
@@ -312,7 +366,7 @@ class GistViewModel(
         files = files,
         isPublic = isPublic,
         isPinned = isPinned,
-        tags = tags
+        tags = tags,
       )
       clearAutoSavedDraft(null)
       _statusMessage.value = "Draft created successfully"
@@ -325,7 +379,7 @@ class GistViewModel(
     content: String,
     isPublic: Boolean,
     isPinned: Boolean,
-    tags: List<String> = emptyList()
+    tags: List<String> = emptyList(),
   ) = createGist(description, listOf(filename to content), isPublic, isPinned, tags)
 
   fun updateGist(
@@ -334,7 +388,7 @@ class GistViewModel(
     files: List<Pair<String, String>>,
     isPublic: Boolean,
     isPinned: Boolean,
-    tags: List<String> = emptyList()
+    tags: List<String> = emptyList(),
   ) {
     viewModelScope.launch {
       clearMessages()
@@ -353,7 +407,7 @@ class GistViewModel(
         files = files,
         isPublic = isPublic,
         isPinned = isPinned,
-        tags = tags
+        tags = tags,
       )
       clearAutoSavedDraft(id)
       _statusMessage.value = "Local changes saved"
@@ -367,19 +421,19 @@ class GistViewModel(
     content: String,
     isPublic: Boolean,
     isPinned: Boolean,
-    tags: List<String> = emptyList()
+    tags: List<String> = emptyList(),
   ) = updateGist(id, description, listOf(filename to content), isPublic, isPinned, tags)
+
+  @Suppress("VariableNaming")
+  internal val _starringGistIds = MutableStateFlow<Set<String>>(emptySet())
+  val starringGistIds: StateFlow<Set<String>> = _starringGistIds.asStateFlow()
 
   fun togglePin(id: String) {
     viewModelScope.launch { repository.togglePin(id) }
   }
 
   fun toggleStar(id: String) {
-    viewModelScope.launch {
-      clearMessages()
-      val result = repository.toggleStar(id)
-      result.onFailure { error -> _errorMessage.value = "Star operation failed: ${error.message}" }
-    }
+    executeToggleStar(id)
   }
 
   fun deleteGist(id: String) {
@@ -428,6 +482,18 @@ class GistViewModel(
 
   @Suppress("VariableNaming") internal val _selectedRevisionSha = MutableStateFlow<String?>(null)
   val selectedRevisionSha: StateFlow<String?> = _selectedRevisionSha.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _compareBaseRevisionSha = MutableStateFlow<String?>(null)
+  val compareBaseRevisionSha: StateFlow<String?> = _compareBaseRevisionSha.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _historyCurrentPage = MutableStateFlow(1)
+  val historyCurrentPage: StateFlow<Int> = _historyCurrentPage.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _hasMoreHistoryPages = MutableStateFlow(false)
+  val hasMoreHistoryPages: StateFlow<Boolean> = _hasMoreHistoryPages.asStateFlow()
+
+  @Suppress("VariableNaming") internal val _isLoadingMoreHistory = MutableStateFlow(false)
+  val isLoadingMoreHistory: StateFlow<Boolean> = _isLoadingMoreHistory.asStateFlow()
 
   @Suppress("VariableNaming")
   internal val _currentRevisionGist =

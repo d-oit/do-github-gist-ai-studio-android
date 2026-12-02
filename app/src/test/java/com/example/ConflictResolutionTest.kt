@@ -80,7 +80,7 @@ class ConflictResolutionTest {
         appConfiguration =
           object : com.example.core.config.AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = "fake_key"
-          }
+          },
       )
   }
 
@@ -106,7 +106,7 @@ class ConflictResolutionTest {
         isDirty = true,
         ownerLogin = "testUser",
         ownerId = 12345,
-        ownerAvatarUrl = ""
+        ownerAvatarUrl = "",
       )
     val localFile =
       GistFileEntity(
@@ -117,7 +117,7 @@ class ConflictResolutionTest {
         language = "Kotlin",
         rawUrl = "",
         size = 25L,
-        content = "fun main() { println(\"local\") }"
+        content = "fun main() { println(\"local\") }",
       )
     val localGistWithFiles = GistWithFiles(localGist, listOf(localFile))
     gistDao.upsertGistWithFiles(localGist, listOf(localFile))
@@ -142,16 +142,16 @@ class ConflictResolutionTest {
                 language = "Kotlin",
                 rawUrl = "",
                 size = 26L,
-                content = "fun main() { println(\"remote\") }"
+                content = "fun main() { println(\"remote\") }",
               )
-          )
+          ),
       )
     fakeApi.gistsList.add(remoteGist)
 
     return ConflictGistData(
       localGist = localGistWithFiles,
       remoteGist = remoteGist,
-      reason = "Remote Gist was modified on GitHub while local changes were pending."
+      reason = "Remote Gist was modified on GitHub while local changes were pending.",
     )
   }
 
@@ -180,7 +180,7 @@ class ConflictResolutionTest {
       assertEquals("Local edits description", remoteGistInApi.description)
       assertEquals(
         "fun main() { println(\"local\") }",
-        remoteGistInApi.files?.get("main.kt")?.content
+        remoteGistInApi.files?.get("main.kt")?.content,
       )
     }
 
@@ -229,7 +229,7 @@ class ConflictResolutionTest {
       assertTrue("Should be flagged as local-only draft", localCopy!!.gist.isLocalOnly)
       assertTrue(
         "Description should include [Local Copy]",
-        localCopy.gist.description?.startsWith("[Local Copy]") == true
+        localCopy.gist.description?.startsWith("[Local Copy]") == true,
       )
       assertEquals("fun main() { println(\"local\") }", localCopy.files.first().content)
 
@@ -262,7 +262,7 @@ class ConflictResolutionTest {
             conflict = conflict,
             isResolving = false,
             onResolve = { resolvedStrategy = it },
-            onDismiss = { dismissed = true }
+            onDismiss = { dismissed = true },
           )
         }
       }

@@ -57,7 +57,7 @@ class GistViewModelLifecycleTest {
       RepositoryModule.provideGistRepository(
         gistDao = db.gistDao(),
         apiService = fakeApi,
-        configPrefs = configPrefs
+        configPrefs = configPrefs,
       )
 
     val factory = GistViewModelFactory(repository, configPrefs, AppConfigurationImpl())
@@ -97,7 +97,7 @@ class GistViewModelLifecycleTest {
         content = "val lifecycle = true",
         isPublic = true,
         isPinned = false,
-        tags = listOf("lifecycle", "stateflow")
+        tags = listOf("lifecycle", "stateflow"),
       )
       testDispatcher.scheduler.advanceUntilIdle()
       ShadowLooper.idleMainLooper()

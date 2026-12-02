@@ -1,21 +1,52 @@
 package com.example.ui.components
 
+import com.example.data.remote.model.GistResponse
+
 enum class DiffLineType {
   ADDED,
   DELETED,
-  UNCHANGED
+  UNCHANGED,
+}
+
+enum class FileChangeStatus {
+  ADDED,
+  MODIFIED,
+  REMOVED,
+  UNCHANGED,
 }
 
 data class DiffLine(
   val type: DiffLineType,
   val text: String,
   val oldLineNum: Int? = null,
-  val newLineNum: Int? = null
+  val newLineNum: Int? = null,
 )
 
 data class SplitDiffRow(val left: DiffLine?, val right: DiffLine?)
 
+data class RevisionFileDiff(
+  val filename: String,
+  val oldContent: String,
+  val newContent: String,
+  val status: FileChangeStatus,
+  val additions: Int,
+  val deletions: Int,
+  val diffLines: List<DiffLine>,
+)
+
 fun computeDiff(oldText: String, newText: String): List<DiffLine> {
+  if (oldText.isEmpty() && newText.isEmpty()) return emptyList()
+  if (oldText.isEmpty()) {
+    return newText.split("\n").mapIndexed { index, line ->
+      DiffLine(type = DiffLineType.ADDED, text = line, oldLineNum = null, newLineNum = index + 1)
+    }
+  }
+  if (newText.isEmpty()) {
+    return oldText.split("\n").mapIndexed { index, line ->
+      DiffLine(type = DiffLineType.DELETED, text = line, oldLineNum = index + 1, newLineNum = null)
+    }
+  }
+
   val oldLines = oldText.split("\n")
   val newLines = newText.split("\n")
   val n = oldLines.size
@@ -83,4 +114,45 @@ fun alignSplitDiff(diff: List<DiffLine>): List<SplitDiffRow> {
   }
   flushPending()
   return rows
+}
+
+/**
+ * Compares all files present across [baseGist] (older/base commit, or null for the initial commit)
+ * and [targetGist] (selected/newer commit), classifying each file as ADDED, MODIFIED, REMOVED, or
+ * UNCHANGED with exact line addition/deletion statistics.
+ */
+fun buildRevisionFileDiffs(
+  baseGist: GistResponse?,
+  targetGist: GistResponse?,
+): List<RevisionFileDiff> {
+  val baseFiles = baseGist?.files.orEmpty()
+  val targetFiles = targetGist?.files.orEmpty()
+  val allFilenames = (baseFiles.keys + targetFiles.keys).toSet().sorted()
+
+  return allFilenames.map { filename ->
+    val oldFile = baseFiles[filename]
+    val newFile = targetFiles[filename]
+    val oldContent = oldFile?.content.orEmpty()
+    val newContent = newFile?.content.orEmpty()
+    val diffLines = computeDiff(oldText = oldContent, newText = newContent)
+    val additions = diffLines.count { it.type == DiffLineType.ADDED }
+    val deletions = diffLines.count { it.type == DiffLineType.DELETED }
+    val status =
+      when {
+        oldFile == null && newFile != null -> FileChangeStatus.ADDED
+        oldFile != null && newFile == null -> FileChangeStatus.REMOVED
+        oldContent != newContent -> FileChangeStatus.MODIFIED
+        else -> FileChangeStatus.UNCHANGED
+      }
+
+    RevisionFileDiff(
+      filename = filename,
+      oldContent = oldContent,
+      newContent = newContent,
+      status = status,
+      additions = additions,
+      deletions = deletions,
+      diffLines = diffLines,
+    )
+  }
 }

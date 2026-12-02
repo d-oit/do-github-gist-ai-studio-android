@@ -35,6 +35,12 @@ class NetworkConnectivityMonitorTest {
 
     override suspend fun getGist(id: String) = throw Exception()
 
+    override suspend fun getGistCommitsWithResponse(
+      id: String,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistHistoryResponse>())
+
     override suspend fun getGistRevision(id: String, sha: String) = throw Exception()
 
     override suspend fun getAuthenticatedUser() = throw Exception()
@@ -44,7 +50,7 @@ class NetworkConnectivityMonitorTest {
 
     override suspend fun updateGist(
       id: String,
-      request: com.example.data.remote.model.GistRequest
+      request: com.example.data.remote.model.GistRequest,
     ) = throw Exception()
 
     override suspend fun deleteGist(id: String) = retrofit2.Response.success(Unit)
@@ -64,7 +70,7 @@ class NetworkConnectivityMonitorTest {
 
     override suspend fun createGistComment(
       id: String,
-      request: com.example.data.remote.model.GistCommentRequest
+      request: com.example.data.remote.model.GistCommentRequest,
     ): com.example.data.remote.model.GistCommentResponse = throw Exception()
 
     override suspend fun getGistsWithResponse(ifNoneMatch: String?, page: Int?, perPage: Int?) =
@@ -75,19 +81,39 @@ class NetworkConnectivityMonitorTest {
     override suspend fun getStarredGistsWithResponse(
       ifNoneMatch: String?,
       page: Int?,
-      perPage: Int?
+      perPage: Int?,
     ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
 
     override suspend fun getPublicGists(page: Int?, perPage: Int?) =
       emptyList<com.example.data.remote.model.GistResponse>()
 
+    override suspend fun getPublicGistsWithResponse(
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
+
     override suspend fun getUserGists(username: String, page: Int?, perPage: Int?) =
       emptyList<com.example.data.remote.model.GistResponse>()
+
+    override suspend fun getUserGistsWithResponse(
+      username: String,
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistResponse>())
+
+    override suspend fun getGistCommentsWithResponse(
+      id: String,
+      ifNoneMatch: String?,
+      page: Int?,
+      perPage: Int?,
+    ) = retrofit2.Response.success(emptyList<com.example.data.remote.model.GistCommentResponse>())
 
     override suspend fun updateGistComment(
       id: String,
       commentId: Long,
-      request: com.example.data.remote.model.GistCommentRequest
+      request: com.example.data.remote.model.GistCommentRequest,
     ): com.example.data.remote.model.GistCommentResponse = throw Exception()
 
     override suspend fun deleteGistComment(id: String, commentId: Long): retrofit2.Response<Unit> =
@@ -112,7 +138,7 @@ class NetworkConnectivityMonitorTest {
       GistRepository(
         gistDao = database.gistDao(),
         apiService = FakeGitHubApiService(),
-        configPrefs = configPrefs
+        configPrefs = configPrefs,
       )
   }
 
@@ -157,7 +183,7 @@ class NetworkConnectivityMonitorTest {
         tags = emptyList(),
         ownerLogin = "test_user",
         ownerId = 12345,
-        ownerAvatarUrl = ""
+        ownerAvatarUrl = "",
       )
     database.gistDao().insertGist(unsyncedGist)
 
@@ -196,7 +222,7 @@ class NetworkConnectivityMonitorTest {
         tags = emptyList(),
         ownerLogin = "test_user",
         ownerId = 12345,
-        ownerAvatarUrl = ""
+        ownerAvatarUrl = "",
       )
     database.gistDao().insertGist(unsyncedGist)
 
@@ -218,7 +244,7 @@ class NetworkConnectivityMonitorTest {
         android.net.ConnectivityManager.TYPE_WIFI,
         0,
         true,
-        true
+        true,
       )
     shadowConnectivityManager.addNetwork(mockNetwork, networkInfo)
 
@@ -269,7 +295,7 @@ class NetworkConnectivityMonitorTest {
         android.net.ConnectivityManager.TYPE_WIFI,
         0,
         true,
-        true
+        true,
       )
     shadowConnectivityManager.addNetwork(mockNetwork, networkInfo)
 

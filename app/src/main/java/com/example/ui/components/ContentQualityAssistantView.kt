@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 fun ContentQualityAssistantView(
   qualitySuggestions: List<SpellSuggestion>,
   onFixSuggestion: (SpellSuggestion) -> Unit,
-  onFixAllSuggestions: () -> Unit
+  onFixAllSuggestions: () -> Unit,
 ) {
   if (qualitySuggestions.isEmpty()) return
 
@@ -46,23 +46,23 @@ fun ContentQualityAssistantView(
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween
+      horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Icon(
           imageVector = Icons.Default.Info,
           contentDescription = "Quality Checkers",
           tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(20.dp)
+          modifier = Modifier.size(20.dp),
         )
         Text(
           text = "Content Quality Assistant",
           fontWeight = FontWeight.Bold,
           fontSize = 14.sp,
-          color = MaterialTheme.colorScheme.onSecondaryContainer
+          color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
       }
       if (qualitySuggestions.size > 1) {
@@ -71,11 +71,11 @@ fun ContentQualityAssistantView(
           colors =
             ButtonDefaults.buttonColors(
               containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary
+              contentColor = MaterialTheme.colorScheme.onPrimary,
             ),
           contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
           modifier = Modifier.height(32.dp).testTag("fix_all_suggestions_btn"),
-          shape = RoundedCornerShape(8.dp)
+          shape = RoundedCornerShape(8.dp),
         ) {
           Text("Fix All", fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
@@ -86,7 +86,7 @@ fun ContentQualityAssistantView(
       text =
         "Spell, grammar, and external links are analyzed live. Click 'Fix' to apply corrections instantly.",
       fontSize = 11.sp,
-      color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+      color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
     )
     Spacer(modifier = Modifier.height(10.dp))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -98,16 +98,16 @@ fun ContentQualityAssistantView(
               .border(
                 1.dp,
                 MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(8.dp),
               )
               .padding(8.dp),
           horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           Column(modifier = Modifier.weight(1f)) {
             Row(
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(4.dp)
+              horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
               Text(
                 text =
@@ -115,7 +115,7 @@ fun ContentQualityAssistantView(
                   else "In ${suggestion.targetField}",
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
               )
               Text(text = "•", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
               Text(
@@ -127,7 +127,7 @@ fun ContentQualityAssistantView(
                     "Spelling" -> MaterialTheme.colorScheme.error
                     "External Link" -> MaterialTheme.colorScheme.tertiary
                     else -> MaterialTheme.colorScheme.primary
-                  }
+                  },
               )
             }
             Spacer(modifier = Modifier.height(2.dp))
@@ -135,12 +135,12 @@ fun ContentQualityAssistantView(
               text = suggestion.explanation,
               fontSize = 12.sp,
               fontWeight = FontWeight.Medium,
-              color = MaterialTheme.colorScheme.onSurface
+              color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.height(2.dp))
             Row(
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(4.dp)
+              horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
               Text(
                 text = suggestion.original,
@@ -149,19 +149,19 @@ fun ContentQualityAssistantView(
                   androidx.compose.ui.text.TextStyle(
                     textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough
                   ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = "to",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(10.dp)
+                modifier = Modifier.size(10.dp),
               )
               Text(
                 text = suggestion.replacement,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
               )
             }
           }
@@ -170,11 +170,11 @@ fun ContentQualityAssistantView(
             colors =
               ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
               ),
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
             modifier = Modifier.height(28.dp).testTag("fix_suggestion_btn_${suggestion.original}"),
-            shape = RoundedCornerShape(6.dp)
+            shape = RoundedCornerShape(6.dp),
           ) {
             Text("Fix", fontSize = 11.sp, fontWeight = FontWeight.Bold)
           }

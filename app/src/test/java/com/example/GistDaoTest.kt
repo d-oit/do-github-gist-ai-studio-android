@@ -59,7 +59,7 @@ class GistDaoTest {
         isStarred = false,
         isStarredDirty = false,
         tags = listOf("tag1", "tag2"),
-        ownerId = 12345
+        ownerId = 12345,
       )
 
     val file =
@@ -71,7 +71,7 @@ class GistDaoTest {
         language = "Kotlin",
         rawUrl = "https://test.com/raw",
         size = 100,
-        content = "fun main() {}"
+        content = "fun main() {}",
       )
 
     dao.upsertGistWithFiles(gist, listOf(file))
@@ -107,7 +107,7 @@ class GistDaoTest {
         isStarred = false,
         isStarredDirty = false,
         tags = emptyList(),
-        ownerId = 111
+        ownerId = 111,
       )
 
     val dirtyGist =
@@ -129,7 +129,7 @@ class GistDaoTest {
         isStarred = false,
         isStarredDirty = false,
         tags = emptyList(),
-        ownerId = 111
+        ownerId = 111,
       )
 
     dao.insertGist(syncedGist)
@@ -162,7 +162,7 @@ class GistDaoTest {
         isStarred = false,
         isStarredDirty = false,
         tags = emptyList(),
-        ownerId = 1
+        ownerId = 1,
       )
     val file1 =
       GistFileEntity(
@@ -173,7 +173,7 @@ class GistDaoTest {
         language = "Kotlin",
         rawUrl = "",
         size = 50,
-        content = "fun helloWorld() { println(\"quantum computing\") }"
+        content = "fun helloWorld() { println(\"quantum computing\") }",
       )
 
     val gist2 =
@@ -195,7 +195,7 @@ class GistDaoTest {
         isStarred = false,
         isStarredDirty = false,
         tags = emptyList(),
-        ownerId = 1
+        ownerId = 1,
       )
     val file2 =
       GistFileEntity(
@@ -206,7 +206,7 @@ class GistDaoTest {
         language = "Python",
         rawUrl = "",
         size = 30,
-        content = "print('hello')"
+        content = "print('hello')",
       )
 
     dao.upsertGistWithFiles(gist1, listOf(file1))
@@ -250,7 +250,7 @@ class GistDaoTest {
         isStarred = false,
         isStarredDirty = false,
         tags = emptyList(),
-        ownerId = 1
+        ownerId = 1,
       )
     dao.insertGist(deletedGist)
 

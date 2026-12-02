@@ -76,7 +76,7 @@ class GistDetailScreenByIdTest {
           isDirty = false,
           ownerLogin = "testdev",
           ownerId = 42,
-          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/42"
+          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/42",
         )
       val file1 =
         GistFileEntity(
@@ -87,7 +87,7 @@ class GistDetailScreenByIdTest {
           language = "Kotlin",
           rawUrl = "https://raw.github.com/NetworkClient.kt",
           size = 120L,
-          content = "class NetworkClient"
+          content = "class NetworkClient",
         )
       val file2 =
         GistFileEntity(
@@ -98,7 +98,7 @@ class GistDetailScreenByIdTest {
           language = "Kotlin",
           rawUrl = "https://raw.github.com/DatabaseHelper.kt",
           size = 150L,
-          content = "class DatabaseHelper"
+          content = "class DatabaseHelper",
         )
       db.gistDao().upsertGistWithFiles(gist, listOf(file1, file2))
     }

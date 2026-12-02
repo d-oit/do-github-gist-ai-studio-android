@@ -36,7 +36,7 @@ object FirebaseGistAiAnalyzer {
           "optimizationSuggestions" to
             Schema.array(Schema.string("Actionable clean-code, security, or performance tip.")),
           "recommendedTags" to
-            Schema.array(Schema.string("Short hashtag starting with #, e.g. #Kotlin."))
+            Schema.array(Schema.string("Short hashtag starting with #, e.g. #Kotlin.")),
         )
       )
 
@@ -48,13 +48,13 @@ object FirebaseGistAiAnalyzer {
             temperature = 0.2f
             responseMimeType = "application/json"
             this.responseSchema = responseSchema
-          }
+          },
       )
   }
 
   suspend fun analyze(
     description: String,
-    files: List<Pair<String, String>>
+    files: List<Pair<String, String>>,
   ): Result<GistAiAnalysis> {
     return try {
       val prompt = buildPrompt(description, files)
@@ -112,7 +112,7 @@ object FirebaseGistAiAnalyzer {
       optimizationSuggestions = suggestions,
       recommendedTags = tags,
       isOnlineGenerated = true,
-      engineLabel = ENGINE_LABEL
+      engineLabel = ENGINE_LABEL,
     )
   }
 

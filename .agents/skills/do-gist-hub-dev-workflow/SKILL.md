@@ -93,39 +93,43 @@ To maintain dev-CI congruence, always execute local validations using the unifie
 ./harness.sh build
 ```
 
-### 3.1 GitHub Pull Request Management (`gh` CLI)
+### 3.1 GitHub Pull Request & CI Verification (REST API `curl` + `gh` CLI)
 
-Always manage GitHub PRs using the `gh` CLI tool:
+In Google AI Studio workspaces, `.git` and `gh` are not present—push commits via AI Studio's **GitHub** tab, then use the **GitHub REST API (`curl`)** with `GH_TOKEN` (fine-grained PAT scoped to this repo; never echo or commit it) to inspect PRs, review comments, and CI status.
 
-- **Environment Setup**:
+- **GitHub REST API (`curl` + `GH_TOKEN`, works without `.git` or `gh`)**:
   ```bash
-  which gh || (curl -sS -L https://github.com/cli/cli/releases/download/v2.52.0/gh_2.52.0_linux_amd64.tar.gz | tar -xz && mkdir -p bin && mv gh_2.52.0_linux_amd64/bin/gh bin/ && rm -rf gh_2.52.0_linux_amd64)
-  export GH_TOKEN=$(git remote get-url origin | sed -n 's|.*https://\([^@]*\)@.*|\1|p')
+  REPO="${GITHUB_REPO:-d-oit/do-github-gist-ai-studio-android}"
+  API="https://api.github.com/repos/$REPO"
+
+  # List open PRs
+  curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+    "$API/pulls?state=open" | python3 -c "import json,sys; [print(f'#{p[\"number\"]} {p[\"title\"]} ({p[\"head\"][\"ref\"]} -> {p[\"base\"][\"ref\"]}) {p[\"html_url\"]}') for p in json.load(sys.stdin)]"
+
+  # View PR details (branch, head SHA, URL)
+  curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+    "$API/pulls/<pr_number>" | python3 -c "import json,sys; p=json.load(sys.stdin); print(p['number'], p['state'], p['head']['ref'], p['head']['sha'], p['html_url'])"
+
+  # Check CI check-runs for head SHA & workflow runs for branch
+  curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+    "$API/commits/<head_sha>/check-runs" | python3 -c "import json,sys; [print(c['name'], c['status'], c['conclusion']) for c in json.load(sys.stdin)['check_runs']]"
+  curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+    "$API/actions/runs?branch=<branch>&per_page=5" | python3 -c "import json,sys; [print(r['name'], r['status'], r['conclusion'], r['html_url']) for r in json.load(sys.stdin)['workflow_runs']]"
+
+  # Create or update PR (between already-pushed branches)
+  python3 -c 'import json; print(json.dumps({"title":"type: short description","head":"<head_branch>","base":"main","body":"## Summary\n- ..."}))' \
+    | curl -sSfL -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -d @- "$API/pulls"
+  python3 -c 'import json; print(json.dumps({"title":"new title","body":"## Summary\n- ..."}))' \
+    | curl -sSfL -X PATCH -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -d @- "$API/pulls/<pr_number>"
   ```
-- **New PR Creation (`gh pr create`)**:
-  ```bash
-  cat << 'EOF' > /tmp/pr_body.md
-  ## Summary
-  - ...
-  EOF
-  gh pr create --title "type: short description" --body-file /tmp/pr_body.md --base main
-  ```
-- **Get / Inspect PR Status & CI Checks (`gh pr view` / `gh pr checks`)**:
-  ```bash
-  gh pr view <pr_number> --json number,title,state,url,headRefName,baseRefName,statusCheckRollup
-  gh pr checks <pr_number>
-  ```
-- **List PRs (`gh pr list`)**:
+
+- **Local / CI checkout with `gh` CLI**:
   ```bash
   gh pr list --state open --json number,title,headRefName,url
-  ```
-- **Update Existing PR (`gh pr edit`)**:
-  ```bash
+  gh pr create --title "type: short description" --body-file /tmp/pr_body.md --base main
+  gh pr view <pr_number> --json number,title,state,url,headRefName,baseRefName,statusCheckRollup
+  gh pr checks <pr_number>
   gh pr edit <pr_number> --title "new title" --body-file /tmp/updated_body.md
-  ```
-- **Checkout PR (`gh pr checkout`)**:
-  ```bash
-  gh pr checkout <pr_number>
   ```
 
 ---
@@ -134,11 +138,11 @@ Always manage GitHub PRs using the `gh` CLI tool:
 
 Before submitting or pushing any task:
 1. [ ] **Format**: Run `./harness.sh format` to apply Ktlint styling.
-2. [ ] **Pre-Push Hook**: Install pre-push hooks using `./harness.sh setup-hooks` to automate local code validation.
+2. [ ] **Pre-Push Hook (when `.git` exists)**: Install pre-push hooks using `./harness.sh setup-hooks` (skip in AI Studio without `.git`).
 3. [ ] **Verify**: Ensure `./harness.sh check` compiles and passes format, Detekt, Lint, and Unit testing with 100% success.
 4. [ ] **Test**: Run `./harness.sh test` to execute E2E and unit test suites locally.
 5. [ ] **Build**: Run `./harness.sh build` to verify clean compilation.
-6. [ ] **PR & CI Verification**: Push to your branch, manage the PR using `gh pr create` / `gh pr edit` / `gh pr view`, and verify via `gh pr view <number> --json statusCheckRollup` or `gh pr checks` that all GitHub Actions CI checks are 100% "green" with zero warnings or failures.
+6. [ ] **PR & CI Verification**: Sync/push to your branch (via AI Studio GitHub sync or `git push`), manage the PR via the GitHub REST API (`curl` + `GH_TOKEN`) or `gh`, and verify all CI checks are 100% "green" when GitHub access is configured.
 
 ---
 

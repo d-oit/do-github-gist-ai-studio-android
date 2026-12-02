@@ -50,7 +50,7 @@ class GistPreviewDialogTest {
           isDirty = false,
           ownerLogin = "testuser",
           ownerId = 1,
-          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1"
+          ownerAvatarUrl = "https://avatars.githubusercontent.com/u/1",
         ),
       files =
         listOf(
@@ -62,9 +62,9 @@ class GistPreviewDialogTest {
             language = "Kotlin",
             rawUrl = "https://gist.githubusercontent.com/sample.kt",
             size = 150,
-            content = "fun sample() {\n  val x = 42\n  println(\"Syntax Highlighted\")\n}"
+            content = "fun sample() {\n  val x = 42\n  println(\"Syntax Highlighted\")\n}",
           )
-        )
+        ),
     )
 
   @Test
@@ -78,7 +78,7 @@ class GistPreviewDialogTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = { previewTriggered = true }
+        onPreview = { previewTriggered = true },
       )
     }
 
@@ -114,7 +114,7 @@ class GistPreviewDialogTest {
             onDismiss = {
               showDialog = false
               isDismissed = true
-            }
+            },
           )
         }
       }

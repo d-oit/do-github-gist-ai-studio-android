@@ -43,12 +43,12 @@ fun GistListEmptyState(
   message: String =
     "Securely synchronize your GitHub snippets to work offline, or start drafting local code blocks immediately. Your drafts persist locally and can be synced anytime.",
   isRefreshing: Boolean = false,
-  onCreateDraftClick: (() -> Unit)? = null
+  onCreateDraftClick: (() -> Unit)? = null,
 ) {
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
-    modifier = modifier.fillMaxWidth().padding(24.dp).testTag("gist_list_empty_state")
+    modifier = modifier.fillMaxWidth().padding(24.dp).testTag("gist_list_empty_state"),
   ) {
     // Friendly, high-fidelity decorative illustration container
     Box(
@@ -56,24 +56,24 @@ fun GistListEmptyState(
         Modifier.size(100.dp)
           .background(
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
-            shape = RoundedCornerShape(32.dp)
+            shape = RoundedCornerShape(32.dp),
           ),
-      contentAlignment = Alignment.Center
+      contentAlignment = Alignment.Center,
     ) {
       Box(
         modifier =
           Modifier.size(68.dp)
             .background(
               color = MaterialTheme.colorScheme.primaryContainer,
-              shape = RoundedCornerShape(22.dp)
+              shape = RoundedCornerShape(22.dp),
             ),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
       ) {
         Icon(
           imageVector = Icons.Default.CloudSync,
           contentDescription = "Cloud Synchronize",
           tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(36.dp)
+          modifier = Modifier.size(36.dp),
         )
       }
     }
@@ -86,7 +86,7 @@ fun GistListEmptyState(
       fontWeight = FontWeight.Bold,
       color = MaterialTheme.colorScheme.onSurface,
       textAlign = TextAlign.Center,
-      modifier = Modifier.testTag("empty_state_title")
+      modifier = Modifier.testTag("empty_state_title"),
     )
 
     Spacer(modifier = Modifier.height(8.dp))
@@ -97,7 +97,7 @@ fun GistListEmptyState(
       lineHeight = 18.sp,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
-      modifier = Modifier.padding(horizontal = 16.dp).testTag("empty_state_message")
+      modifier = Modifier.padding(horizontal = 16.dp).testTag("empty_state_message"),
     )
 
     Spacer(modifier = Modifier.height(28.dp))
@@ -109,16 +109,16 @@ fun GistListEmptyState(
       colors =
         ButtonDefaults.buttonColors(
           containerColor = MaterialTheme.colorScheme.primary,
-          contentColor = MaterialTheme.colorScheme.onPrimary
+          contentColor = MaterialTheme.colorScheme.onPrimary,
         ),
       shape = RoundedCornerShape(16.dp),
-      modifier = Modifier.fillMaxWidth().height(48.dp).testTag("fetch_from_github_btn")
+      modifier = Modifier.fillMaxWidth().height(48.dp).testTag("fetch_from_github_btn"),
     ) {
       if (isRefreshing) {
         CircularProgressIndicator(
           modifier = Modifier.size(20.dp).testTag("empty_state_progress_indicator"),
           strokeWidth = 2.dp,
-          color = MaterialTheme.colorScheme.onPrimary
+          color = MaterialTheme.colorScheme.onPrimary,
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text("Fetching Gists...", fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -126,7 +126,7 @@ fun GistListEmptyState(
         Icon(
           imageVector = Icons.Default.CloudSync,
           contentDescription = "Download icon",
-          modifier = Modifier.size(18.dp)
+          modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text("Fetch from GitHub", fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -141,14 +141,14 @@ fun GistListEmptyState(
         border =
           androidx.compose.foundation.BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
           ),
-        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("empty_state_create_draft_btn")
+        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("empty_state_create_draft_btn"),
       ) {
         Icon(
           imageVector = Icons.Default.Add,
           contentDescription = "New draft icon",
-          modifier = Modifier.size(18.dp)
+          modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text("Create Local Draft", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -161,7 +161,7 @@ fun GistListEmptyState(
         fontSize = 11.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         textAlign = TextAlign.Center,
-        modifier = Modifier.testTag("empty_state_helper_text")
+        modifier = Modifier.testTag("empty_state_helper_text"),
       )
     }
   }

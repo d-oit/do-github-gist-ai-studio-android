@@ -57,6 +57,7 @@ import com.example.ui.components.GistDetailTopBar
 import com.example.ui.components.GistShareExportBottomSheet
 import com.example.ui.components.GistSyncStateIndicator
 import com.example.ui.components.borderButtonStroke
+import com.example.ui.components.buildRevisionFileDiffs
 import com.example.ui.util.GistExportShareHelper
 import com.example.ui.viewmodel.GistViewModel
 import com.example.ui.viewmodel.clearCommentsState
@@ -64,8 +65,11 @@ import com.example.ui.viewmodel.clearPreviewRevisionState
 import com.example.ui.viewmodel.deleteComment
 import com.example.ui.viewmodel.loadComments
 import com.example.ui.viewmodel.loadGistHistory
+import com.example.ui.viewmodel.loadMoreGistHistory
 import com.example.ui.viewmodel.postComment
+import com.example.ui.viewmodel.selectBaseRevision
 import com.example.ui.viewmodel.selectRevision
+import com.example.ui.viewmodel.stepToAdjacentRevision
 import com.example.ui.viewmodel.updateComment
 
 @Composable
@@ -77,7 +81,7 @@ fun GistDetailScreen(
   onEdit: () -> Unit = {},
   onDelete: () -> Unit = {},
   onTogglePin: () -> Unit = {},
-  onToggleStar: () -> Unit = {}
+  onToggleStar: () -> Unit = {},
 ) {
   val gists by viewModel.gists.collectAsStateWithLifecycle()
   val item = gists.find { it.gist.id == gistId }
@@ -85,12 +89,12 @@ fun GistDetailScreen(
   if (item == null) {
     Box(
       modifier = modifier.fillMaxSize().testTag("gist_not_found"),
-      contentAlignment = Alignment.Center
+      contentAlignment = Alignment.Center,
     ) {
       Text(
         text = "Gist not found",
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
   } else {
@@ -102,7 +106,7 @@ fun GistDetailScreen(
       onDelete = onDelete,
       onTogglePin = onTogglePin,
       onToggleStar = onToggleStar,
-      modifier = modifier
+      modifier = modifier,
     )
   }
 }
@@ -119,7 +123,7 @@ fun GistDetailScreen(
   onToggleStar: () -> Unit,
   onFork: (() -> Unit)? = null,
   isForking: Boolean = false,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   var activeDetailTab by remember { mutableStateOf("files") }
   var diffViewMode by remember { mutableStateOf("unified") }
@@ -127,9 +131,15 @@ fun GistDetailScreen(
 
   val historyList = viewModel?.historyList?.collectAsStateWithLifecycle()?.value
   val isLoadingHistory = viewModel?.isLoadingHistory?.collectAsStateWithLifecycle()?.value ?: false
+  val isLoadingMoreHistory =
+    viewModel?.isLoadingMoreHistory?.collectAsStateWithLifecycle()?.value ?: false
+  val hasMoreHistoryPages =
+    viewModel?.hasMoreHistoryPages?.collectAsStateWithLifecycle()?.value ?: false
   val historyError = viewModel?.historyError?.collectAsStateWithLifecycle()?.value
 
   val selectedRevisionSha = viewModel?.selectedRevisionSha?.collectAsStateWithLifecycle()?.value
+  val compareBaseRevisionSha =
+    viewModel?.compareBaseRevisionSha?.collectAsStateWithLifecycle()?.value
   val currentRevisionGist = viewModel?.currentRevisionGist?.collectAsStateWithLifecycle()?.value
   val parentRevisionGist = viewModel?.parentRevisionGist?.collectAsStateWithLifecycle()?.value
   val isLoadingRevisionContent =
@@ -137,11 +147,15 @@ fun GistDetailScreen(
   val revisionContentError = viewModel?.revisionContentError?.collectAsStateWithLifecycle()?.value
 
   val commentsList = viewModel?.commentsList?.collectAsStateWithLifecycle()?.value ?: emptyList()
+  val commentSyncStates =
+    viewModel?.commentSyncStates?.collectAsStateWithLifecycle()?.value ?: emptyMap()
   val isLoadingComments =
     viewModel?.isLoadingComments?.collectAsStateWithLifecycle()?.value ?: false
   val commentsError = viewModel?.commentsError?.collectAsStateWithLifecycle()?.value
   val isPostingComment = viewModel?.isPostingComment?.collectAsStateWithLifecycle()?.value ?: false
   val ownerLogin = viewModel?.ownerLogin?.collectAsStateWithLifecycle()?.value ?: ""
+  val isOnline = viewModel?.isOnline?.collectAsStateWithLifecycle()?.value ?: true
+  val isOfflineOnly = viewModel?.isOfflineOnly?.collectAsStateWithLifecycle()?.value ?: false
 
   LaunchedEffect(item.gist.id, activeDetailTab) {
     if (activeDetailTab == "revisions" && viewModel != null) {
@@ -151,11 +165,7 @@ fun GistDetailScreen(
         viewModel.loadGistHistory(item.gist.id)
       }
     } else if (activeDetailTab == "comments" && viewModel != null) {
-      if (item.gist.isLocalOnly) {
-        viewModel.clearCommentsState()
-      } else {
-        viewModel.loadComments(item.gist.id)
-      }
+      viewModel.loadComments(item.gist.id)
     }
   }
 
@@ -166,16 +176,13 @@ fun GistDetailScreen(
     }
   }
 
-  val filesToCompare =
+  val revisionFileDiffs =
     remember(currentRevisionGist, parentRevisionGist) {
-      val curFiles = currentRevisionGist?.files ?: emptyMap()
-      val parFiles = parentRevisionGist?.files ?: emptyMap()
-      val allNames = (curFiles.keys + parFiles.keys).toSet().toList().sorted()
-      allNames.map { name ->
-        val cur = curFiles[name]
-        val par = parFiles[name]
-        Triple(name, par?.content ?: "", cur?.content ?: "")
-      }
+      buildRevisionFileDiffs(baseGist = parentRevisionGist, targetGist = currentRevisionGist)
+    }
+  val filesToCompare =
+    remember(revisionFileDiffs) {
+      revisionFileDiffs.map { Triple(it.filename, it.oldContent, it.newContent) }
     }
 
   if (showShareSheet) {
@@ -198,7 +205,7 @@ fun GistDetailScreen(
         clipboard?.setPrimaryClip(clip)
         showShareSheet = false
       },
-      onDismiss = { showShareSheet = false }
+      onDismiss = { showShareSheet = false },
     )
   }
 
@@ -220,14 +227,14 @@ fun GistDetailScreen(
         isForking = isForking,
         onToggleStar = onToggleStar,
         onTogglePin = onTogglePin,
-        onShare = { showShareSheet = true }
+        onShare = { showShareSheet = true },
       )
     },
     bottomBar = {
       GistDetailBottomBar(onDelete = onDelete, onEdit = onEdit, editButtonText = "Edit Draft")
     },
     containerColor = MaterialTheme.colorScheme.background,
-    modifier = modifier.fillMaxSize().testTag("gist_detail_screen")
+    modifier = modifier.fillMaxSize().testTag("gist_detail_screen"),
   ) { innerPadding ->
     LazyColumn(
       modifier =
@@ -235,7 +242,7 @@ fun GistDetailScreen(
           .padding(innerPadding)
           .padding(horizontal = 16.dp)
           .testTag("detail_screen_lazy_column"),
-      verticalArrangement = Arrangement.spacedBy(16.dp)
+      verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       item { Spacer(modifier = Modifier.height(8.dp)) }
 
@@ -248,7 +255,7 @@ fun GistDetailScreen(
           isLocalOnly = item.gist.isLocalOnly,
           isDirty = item.gist.isDirty,
           isDeleted = item.gist.isDeleted,
-          compact = false
+          compact = false,
         )
       }
 
@@ -260,27 +267,27 @@ fun GistDetailScreen(
           border =
             androidx.compose.foundation.BorderStroke(
               1.dp,
-              MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)
+              MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f),
             ),
           colors =
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
         ) {
           Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
           ) {
             Icon(
               imageVector = Icons.Default.LockOpen,
               contentDescription = "Auto-Decrypted",
               tint = MaterialTheme.colorScheme.onTertiaryContainer,
-              modifier = Modifier.size(16.dp)
+              modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
               text = "AES-256 Encrypted in Room Storage • Automatically Decrypted for Display",
               fontSize = 11.sp,
               fontWeight = FontWeight.Medium,
-              color = MaterialTheme.colorScheme.onTertiaryContainer
+              color = MaterialTheme.colorScheme.onTertiaryContainer,
             )
           }
         }
@@ -292,19 +299,19 @@ fun GistDetailScreen(
           modifier = Modifier.fillMaxWidth(),
           border = borderButtonStroke(),
           shape = RoundedCornerShape(12.dp),
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
           Column(modifier = Modifier.padding(16.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically
+              verticalAlignment = Alignment.CenterVertically,
             ) {
               Text(
                 text = "Description",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
               )
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -312,13 +319,13 @@ fun GistDetailScreen(
                     if (item.gist.isPublic) Icons.Default.Public else Icons.Default.Lock,
                   contentDescription = "Visibility",
                   tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                  modifier = Modifier.size(14.dp)
+                  modifier = Modifier.size(14.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                   text = if (item.gist.isPublic) "Public" else "Private",
                   fontSize = 11.sp,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
             }
@@ -329,21 +336,21 @@ fun GistDetailScreen(
                   ?: "No description provided",
               fontSize = 14.sp,
               color = MaterialTheme.colorScheme.onSurface,
-              lineHeight = 20.sp
+              lineHeight = 20.sp,
             )
 
             if (item.gist.tags.isNotEmpty()) {
               Spacer(modifier = Modifier.height(12.dp))
               Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
               ) {
                 item.gist.tags.forEach { tag ->
                   Box(
                     modifier =
                       Modifier.background(
                           MaterialTheme.colorScheme.secondaryContainer,
-                          RoundedCornerShape(6.dp)
+                          RoundedCornerShape(6.dp),
                         )
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                         .testTag("gist_detail_tag_$tag")
@@ -352,7 +359,7 @@ fun GistDetailScreen(
                       text = "#$tag",
                       fontSize = 11.sp,
                       fontWeight = FontWeight.SemiBold,
-                      color = MaterialTheme.colorScheme.onSecondaryContainer
+                      color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                   }
                 }
@@ -362,62 +369,70 @@ fun GistDetailScreen(
         }
       }
 
-      // Tab selector: Files vs Revisions vs Comments (if ViewModel is available)
-      if (viewModel != null && !item.gist.isLocalOnly) {
+      // Tab selector: Files vs Revisions (synced only) vs Comments (always available offline-first)
+      if (viewModel != null) {
         item {
-          Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-          ) {
-            listOf(
+          val availableTabs =
+            if (item.gist.isLocalOnly) {
+              listOf(
+                "Files" to Icons.Default.Description,
+                "Comments" to Icons.Default.ChatBubbleOutline,
+              )
+            } else {
+              listOf(
                 "Files" to Icons.Default.Description,
                 "Revisions" to Icons.Default.History,
-                "Comments" to Icons.Default.ChatBubbleOutline
+                "Comments" to Icons.Default.ChatBubbleOutline,
               )
-              .forEach { (tabName, icon) ->
-                val isSelected = activeDetailTab == tabName.lowercase()
-                Row(
-                  modifier =
-                    Modifier.clip(RoundedCornerShape(8.dp))
-                      .background(
-                        if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                        else Color.Transparent
-                      )
-                      .border(
-                        1.dp,
-                        if (isSelected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outlineVariant,
-                        RoundedCornerShape(8.dp)
-                      )
-                      .clickable {
-                        activeDetailTab = tabName.lowercase()
-                        if (tabName.lowercase() == "revisions") {
-                          viewModel.selectRevision(item.gist.id, null)
-                        }
+            }
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            availableTabs.forEach { (tabName, icon) ->
+              val isSelected = activeDetailTab == tabName.lowercase()
+              Row(
+                modifier =
+                  Modifier.clip(RoundedCornerShape(8.dp))
+                    .background(
+                      if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                      else Color.Transparent
+                    )
+                    .border(
+                      1.dp,
+                      if (isSelected) MaterialTheme.colorScheme.primary
+                      else MaterialTheme.colorScheme.outlineVariant,
+                      RoundedCornerShape(8.dp),
+                    )
+                    .clickable {
+                      activeDetailTab = tabName.lowercase()
+                      if (tabName.lowercase() == "revisions") {
+                        viewModel.selectRevision(item.gist.id, null)
                       }
-                      .padding(horizontal = 16.dp, vertical = 10.dp)
-                      .testTag("detail_tab_${tabName.lowercase()}"),
-                  verticalAlignment = Alignment.CenterVertically
-                ) {
-                  Icon(
-                    imageVector = icon,
-                    contentDescription = tabName,
-                    tint =
-                      if (isSelected) MaterialTheme.colorScheme.primary
-                      else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp)
-                  )
-                  Spacer(modifier = Modifier.width(6.dp))
-                  Text(
-                    text = tabName,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color =
-                      if (isSelected) MaterialTheme.colorScheme.primary
-                      else MaterialTheme.colorScheme.onSurface
-                  )
-                }
+                    }
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .testTag("detail_tab_${tabName.lowercase()}"),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Icon(
+                  imageVector = icon,
+                  contentDescription = tabName,
+                  tint =
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                  modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                  text = tabName,
+                  fontSize = 13.sp,
+                  fontWeight = FontWeight.Bold,
+                  color =
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurface,
+                )
               }
+            }
           }
         }
       }
@@ -430,7 +445,7 @@ fun GistDetailScreen(
               file = file,
               isLocalOnly = item.gist.isLocalOnly,
               isDirty = item.gist.isDirty,
-              isDeleted = item.gist.isDeleted
+              isDeleted = item.gist.isDeleted,
             )
           }
         }
@@ -448,7 +463,28 @@ fun GistDetailScreen(
               onDiffViewModeChange = { diffViewMode = it },
               isLoadingRevisionContent = isLoadingRevisionContent,
               revisionContentError = revisionContentError,
-              filesToCompare = filesToCompare
+              filesToCompare = filesToCompare,
+              compareBaseRevisionSha = compareBaseRevisionSha,
+              revisionFileDiffs = revisionFileDiffs,
+              hasMoreHistory = hasMoreHistoryPages,
+              isLoadingMoreHistory = isLoadingMoreHistory,
+              onRetryHistory = { viewModel?.loadGistHistory(item.gist.id) },
+              onLoadMoreHistory = { viewModel?.loadMoreGistHistory(item.gist.id) },
+              onSelectBaseRevision = { baseSha ->
+                viewModel?.selectBaseRevision(item.gist.id, baseSha)
+              },
+              onStepRevision = { older ->
+                viewModel?.stepToAdjacentRevision(item.gist.id, older = older)
+              },
+              onRetryRevisionContent = {
+                selectedRevisionSha?.let { sha ->
+                  viewModel?.selectRevision(
+                    gistId = item.gist.id,
+                    sha = sha,
+                    baseSha = compareBaseRevisionSha,
+                  )
+                }
+              },
             )
           }
         }
@@ -466,7 +502,10 @@ fun GistDetailScreen(
               onRetry = { viewModel?.loadComments(item.gist.id) },
               onUpdateComment = { commentId, body ->
                 viewModel?.updateComment(item.gist.id, commentId, body)
-              }
+              },
+              commentSyncStates = commentSyncStates,
+              isOffline = !isOnline || isOfflineOnly,
+              isLocalOnlyGist = item.gist.isLocalOnly,
             )
           }
         }

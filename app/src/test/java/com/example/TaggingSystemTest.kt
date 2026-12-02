@@ -53,7 +53,7 @@ class TaggingSystemTest {
         tags = listOf("android", "ui", "compose"),
         ownerLogin = "developer",
         ownerId = 1,
-        ownerAvatarUrl = ""
+        ownerAvatarUrl = "",
       )
 
     assertEquals(3, gist.tags.size)
@@ -80,7 +80,7 @@ class TaggingSystemTest {
             tags = listOf("kotlin", "security"),
             ownerLogin = "dev",
             ownerId = 1,
-            ownerAvatarUrl = ""
+            ownerAvatarUrl = "",
           ),
         files =
           listOf(
@@ -92,9 +92,9 @@ class TaggingSystemTest {
               language = "Kotlin",
               rawUrl = "",
               size = 10,
-              content = "val x = 1"
+              content = "val x = 1",
             )
-          )
+          ),
       )
 
     val gist2 =
@@ -115,7 +115,7 @@ class TaggingSystemTest {
             tags = listOf("ui", "compose"),
             ownerLogin = "dev",
             ownerId = 1,
-            ownerAvatarUrl = ""
+            ownerAvatarUrl = "",
           ),
         files =
           listOf(
@@ -127,9 +127,9 @@ class TaggingSystemTest {
               language = "Kotlin",
               rawUrl = "",
               size = 10,
-              content = "fun UI() {}"
+              content = "fun UI() {}",
             )
-          )
+          ),
       )
 
     composeTestRule.setContent {
@@ -141,7 +141,7 @@ class TaggingSystemTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 

@@ -54,7 +54,7 @@ fun GistBulkActionBar(
   onBatchExport: () -> Unit,
   onBatchDelete: () -> Unit,
   onExitSelection: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   val allSelected = selectedCount > 0 && selectedCount == totalCount
 
@@ -66,19 +66,19 @@ fun GistBulkActionBar(
       modifier
         .fillMaxWidth()
         .padding(horizontal = 16.dp, vertical = 6.dp)
-        .testTag("bulk_action_bar")
+        .testTag("bulk_action_bar"),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
       horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(
           onClick = { if (allSelected) onDeselectAll() else onSelectAll() },
           modifier =
             Modifier.size(48.dp)
-              .testTag(if (allSelected) "btn_bulk_deselect_all" else "btn_bulk_select_all")
+              .testTag(if (allSelected) "btn_bulk_deselect_all" else "btn_bulk_select_all"),
         ) {
           Icon(
             imageVector =
@@ -87,7 +87,7 @@ fun GistBulkActionBar(
               stringResource(
                 if (allSelected) R.string.bulk_deselect_all else R.string.bulk_select_all
               ),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
           )
         }
         Spacer(modifier = Modifier.width(4.dp))
@@ -96,88 +96,88 @@ fun GistBulkActionBar(
           style = MaterialTheme.typography.bodyMedium,
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onPrimaryContainer,
-          modifier = Modifier.testTag("bulk_selected_count")
+          modifier = Modifier.testTag("bulk_selected_count"),
         )
       }
 
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.horizontalScroll(rememberScrollState())
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
       ) {
         val hasSelection = selectedCount > 0
         IconButton(
           onClick = onBatchPin,
           enabled = hasSelection,
-          modifier = Modifier.size(48.dp).testTag("btn_bulk_pin")
+          modifier = Modifier.size(48.dp).testTag("btn_bulk_pin"),
         ) {
           Icon(
             imageVector = Icons.Default.Bookmark,
             contentDescription = stringResource(R.string.bulk_action_pin),
             tint =
               if (hasSelection) MaterialTheme.colorScheme.onPrimaryContainer
-              else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.38f)
+              else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.38f),
           )
         }
         IconButton(
           onClick = onBatchStar,
           enabled = hasSelection,
-          modifier = Modifier.size(48.dp).testTag("btn_bulk_star")
+          modifier = Modifier.size(48.dp).testTag("btn_bulk_star"),
         ) {
           Icon(
             imageVector = Icons.Default.Star,
             contentDescription = stringResource(R.string.bulk_action_star),
             tint =
               if (hasSelection) MaterialTheme.colorScheme.onPrimaryContainer
-              else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.38f)
+              else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.38f),
           )
         }
         IconButton(
           onClick = onBatchTag,
           enabled = hasSelection,
-          modifier = Modifier.size(48.dp).testTag("btn_bulk_tag")
+          modifier = Modifier.size(48.dp).testTag("btn_bulk_tag"),
         ) {
           Icon(
             imageVector = Icons.AutoMirrored.Filled.Label,
             contentDescription = stringResource(R.string.bulk_action_tag),
             tint =
               if (hasSelection) MaterialTheme.colorScheme.onPrimaryContainer
-              else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.38f)
+              else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.38f),
           )
         }
         IconButton(
           onClick = onBatchExport,
           enabled = hasSelection,
-          modifier = Modifier.size(48.dp).testTag("btn_bulk_export_zip")
+          modifier = Modifier.size(48.dp).testTag("btn_bulk_export_zip"),
         ) {
           Icon(
             imageVector = Icons.Default.Archive,
             contentDescription = stringResource(R.string.bulk_action_export),
             tint =
               if (hasSelection) MaterialTheme.colorScheme.onPrimaryContainer
-              else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.38f)
+              else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.38f),
           )
         }
         IconButton(
           onClick = onBatchDelete,
           enabled = hasSelection,
-          modifier = Modifier.size(48.dp).testTag("btn_bulk_delete")
+          modifier = Modifier.size(48.dp).testTag("btn_bulk_delete"),
         ) {
           Icon(
             imageVector = Icons.Default.Delete,
             contentDescription = stringResource(R.string.bulk_action_delete),
             tint =
               if (hasSelection) MaterialTheme.colorScheme.error
-              else MaterialTheme.colorScheme.error.copy(alpha = 0.38f)
+              else MaterialTheme.colorScheme.error.copy(alpha = 0.38f),
           )
         }
         IconButton(
           onClick = onExitSelection,
-          modifier = Modifier.size(48.dp).testTag("btn_bulk_exit")
+          modifier = Modifier.size(48.dp).testTag("btn_bulk_exit"),
         ) {
           Icon(
             imageVector = Icons.Default.Close,
             contentDescription = stringResource(R.string.bulk_exit),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
           )
         }
       }
@@ -189,7 +189,7 @@ fun GistBulkActionBar(
 fun GistBatchTagDialog(
   onConfirm: (String) -> Unit,
   onDismiss: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   var tagText by remember { mutableStateOf("") }
 
@@ -199,7 +199,7 @@ fun GistBatchTagDialog(
       Text(
         text = stringResource(R.string.bulk_tag_dialog_title),
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
       )
     },
     text = {
@@ -207,7 +207,7 @@ fun GistBatchTagDialog(
         Text(
           text = stringResource(R.string.bulk_tag_dialog_desc),
           style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedTextField(
@@ -215,7 +215,7 @@ fun GistBatchTagDialog(
           onValueChange = { tagText = it },
           placeholder = { Text(stringResource(R.string.bulk_tag_placeholder)) },
           singleLine = true,
-          modifier = Modifier.fillMaxWidth().testTag("input_bulk_tag")
+          modifier = Modifier.fillMaxWidth().testTag("input_bulk_tag"),
         )
       }
     },
@@ -227,7 +227,7 @@ fun GistBatchTagDialog(
           }
         },
         enabled = tagText.isNotBlank(),
-        modifier = Modifier.testTag("btn_confirm_bulk_tag")
+        modifier = Modifier.testTag("btn_confirm_bulk_tag"),
       ) {
         Text(stringResource(R.string.bulk_tag_confirm), fontWeight = FontWeight.Bold)
       }
@@ -238,7 +238,7 @@ fun GistBatchTagDialog(
       }
     },
     shape = RoundedCornerShape(24.dp),
-    modifier = modifier.testTag("dialog_bulk_tag")
+    modifier = modifier.testTag("dialog_bulk_tag"),
   )
 }
 
@@ -247,7 +247,7 @@ fun GistBatchDeleteDialog(
   count: Int,
   onConfirm: () -> Unit,
   onDismiss: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -256,14 +256,14 @@ fun GistBatchDeleteDialog(
         text = stringResource(R.string.bulk_delete_dialog_title),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface
+        color = MaterialTheme.colorScheme.onSurface,
       )
     },
     text = {
       Text(
         text = stringResource(R.string.bulk_delete_dialog_message, count),
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     },
     confirmButton = {
@@ -271,7 +271,7 @@ fun GistBatchDeleteDialog(
         Text(
           text = stringResource(R.string.delete_dialog_confirm),
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.error
+          color = MaterialTheme.colorScheme.error,
         )
       }
     },
@@ -280,11 +280,11 @@ fun GistBatchDeleteDialog(
         Text(
           text = stringResource(R.string.delete_dialog_cancel),
           fontWeight = FontWeight.Medium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     },
     shape = RoundedCornerShape(24.dp),
-    modifier = modifier.testTag("dialog_bulk_delete")
+    modifier = modifier.testTag("dialog_bulk_delete"),
   )
 }

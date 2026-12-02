@@ -57,7 +57,7 @@ class GistSyncFileDiffAndEtagTest {
         apiService = fakeApi,
         configPrefs = configPrefs,
         contentEncryptor = GistContentEncryptor(context),
-        syncHistoryDao = db.syncHistoryDao()
+        syncHistoryDao = db.syncHistoryDao(),
       )
   }
 
@@ -80,14 +80,14 @@ class GistSyncFileDiffAndEtagTest {
         files =
           linkedMapOf(
             "new_name.kt" to GistFileRequest(content = "fun main() {}"),
-            "old_name.kt" to null
-          )
+            "old_name.kt" to null,
+          ),
       )
 
     val json = adapter.toJson(payload)
     assertTrue(
       "JSON must contain explicit null for old_name.kt: $json",
-      json.contains("\"old_name.kt\":null")
+      json.contains("\"old_name.kt\":null"),
     )
     assertTrue("JSON must contain new_name.kt content: $json", json.contains("\"new_name.kt\""))
 
@@ -121,7 +121,7 @@ class GistSyncFileDiffAndEtagTest {
                 language = "Kotlin",
                 rawUrl = "",
                 size = 10L,
-                content = "val a = 1"
+                content = "val a = 1",
               ),
             "obsolete.txt" to
               GistFileResponse(
@@ -130,9 +130,9 @@ class GistSyncFileDiffAndEtagTest {
                 language = "Text",
                 rawUrl = "",
                 size = 8L,
-                content = "remove me"
-              )
-          )
+                content = "remove me",
+              ),
+          ),
       )
     fakeApi.gistsList.add(remote)
     repository.saveResponseToDb(remote, isPinned = false, isLocalOnly = false, isDirty = false)
@@ -143,7 +143,7 @@ class GistSyncFileDiffAndEtagTest {
       description = "Updated multi-file gist",
       files = listOf("modern.kt" to "val a = 2"),
       isPublic = true,
-      isPinned = false
+      isPinned = false,
     )
 
     val syncResult = repository.syncWithGitHub(trigger = "MANUAL")
@@ -154,12 +154,12 @@ class GistSyncFileDiffAndEtagTest {
     assertEquals("val a = 2", patchRequest!!.files["modern.kt"]?.content)
     assertTrue(
       "PATCH must explicitly include legacy.kt",
-      patchRequest.files.containsKey("legacy.kt")
+      patchRequest.files.containsKey("legacy.kt"),
     )
     assertNull("legacy.kt must be null in PATCH", patchRequest.files["legacy.kt"])
     assertTrue(
       "PATCH must explicitly include obsolete.txt",
-      patchRequest.files.containsKey("obsolete.txt")
+      patchRequest.files.containsKey("obsolete.txt"),
     )
     assertNull("obsolete.txt must be null in PATCH", patchRequest.files["obsolete.txt"])
 
@@ -175,7 +175,7 @@ class GistSyncFileDiffAndEtagTest {
       listOf(
         sampleGist("gist_page1_a", "Page 1 A"),
         sampleGist("gist_page1_b", "Page 1 B"),
-        sampleGist("gist_page2_c", "Page 2 C")
+        sampleGist("gist_page2_c", "Page 2 C"),
       )
     )
 
@@ -221,8 +221,8 @@ class GistSyncFileDiffAndEtagTest {
               language = "Kotlin",
               rawUrl = "",
               size = 12L,
-              content = "val id = \"$id\""
+              content = "val id = \"$id\"",
             )
-        )
+        ),
     )
 }

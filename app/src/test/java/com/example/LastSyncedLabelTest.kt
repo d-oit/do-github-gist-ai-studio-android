@@ -71,7 +71,7 @@ class LastSyncedLabelTest {
       GistRepository(
         gistDao = database.gistDao(),
         apiService = fakeApiService,
-        configPrefs = configPrefs
+        configPrefs = configPrefs,
       )
 
     viewModel =
@@ -81,7 +81,7 @@ class LastSyncedLabelTest {
         appConfiguration =
           object : com.example.core.config.AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = "fake_key"
-          }
+          },
       )
   }
 
@@ -117,7 +117,7 @@ class LastSyncedLabelTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -141,7 +141,7 @@ class LastSyncedLabelTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -163,7 +163,7 @@ class LastSyncedLabelTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 

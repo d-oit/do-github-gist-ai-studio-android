@@ -56,6 +56,7 @@ import com.example.ui.viewmodel.fetchRemoteGistsDirectly
 import com.example.ui.viewmodel.forkGist
 import com.example.ui.viewmodel.importGistById
 import com.example.ui.viewmodel.loadMoreGists
+import com.example.ui.viewmodel.loadMoreRemoteGists
 import com.example.ui.viewmodel.refreshGists
 import com.example.ui.viewmodel.saveSearchQuery
 import com.example.ui.viewmodel.setExplorerMode
@@ -80,6 +81,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
   val isOfflineOnly by viewModel.isOfflineOnly.collectAsStateWithLifecycle()
   val pendingDeleteEvent by viewModel.pendingDeleteEvent.collectAsStateWithLifecycle()
   val syncHistory by viewModel.syncHistory.collectAsStateWithLifecycle()
+  val pendingCommentCount by viewModel.pendingCommentCount.collectAsStateWithLifecycle()
   val activeConflict by viewModel.activeConflict.collectAsStateWithLifecycle()
   val isResolvingConflict by viewModel.isResolvingConflict.collectAsStateWithLifecycle()
   val isDirectImporting by viewModel.isDirectImporting.collectAsStateWithLifecycle()
@@ -88,14 +90,20 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
   val allTags by viewModel.allTags.collectAsStateWithLifecycle()
   val sortOption by viewModel.sortOption.collectAsStateWithLifecycle()
   val showStarredOnly by viewModel.showStarredOnly.collectAsStateWithLifecycle()
+  val currentRemotePage by viewModel.currentRemotePage.collectAsStateWithLifecycle()
   val hasMoreRemotePages by viewModel.hasMoreRemotePages.collectAsStateWithLifecycle()
   val isLoadingMoreGists by viewModel.isLoadingMoreGists.collectAsStateWithLifecycle()
+  val totalKnownRemotePages by viewModel.totalKnownRemotePages.collectAsStateWithLifecycle()
+  val loadMoreError by viewModel.loadMoreError.collectAsStateWithLifecycle()
 
   val remoteGists by viewModel.remoteGists.collectAsStateWithLifecycle()
   val isFetchingRemote by viewModel.isFetchingRemote.collectAsStateWithLifecycle()
   val remoteError by viewModel.remoteError.collectAsStateWithLifecycle()
   val explorerMode by viewModel.explorerMode.collectAsStateWithLifecycle()
   val explorerUsername by viewModel.explorerUsername.collectAsStateWithLifecycle()
+  val explorerPage by viewModel.explorerPage.collectAsStateWithLifecycle()
+  val explorerHasMorePages by viewModel.explorerHasMorePages.collectAsStateWithLifecycle()
+  val isLoadingMoreRemote by viewModel.isLoadingMoreRemote.collectAsStateWithLifecycle()
   val isForking by viewModel.isForking.collectAsStateWithLifecycle()
   val isFetchingProfile by viewModel.isFetchingProfile.collectAsStateWithLifecycle()
   val token by viewModel.token.collectAsStateWithLifecycle()
@@ -109,6 +117,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
   var showDirectImportDialog by remember { mutableStateOf(false) }
   var activeTab by remember { mutableStateOf("home") }
   val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+  val searchScope by viewModel.searchScope.collectAsStateWithLifecycle()
   val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
   var editorSessionCounter by remember { mutableLongStateOf(0L) }
 
@@ -122,14 +131,14 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
         files = emptyList(),
         isPublic = true,
         isPinned = false,
-        tags = emptyList()
+        tags = emptyList(),
       )
     )
   }
 
   fun openNewDraftEditor(
     initialDescription: String = "",
-    initialFiles: List<Pair<String, String>> = emptyList()
+    initialFiles: List<Pair<String, String>> = emptyList(),
   ) {
     editorSessionCounter += 1L
     editorState =
@@ -141,7 +150,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
         isPublic = true,
         isPinned = false,
         tags = emptyList(),
-        sessionNonce = editorSessionCounter
+        sessionNonce = editorSessionCounter,
       )
   }
 
@@ -156,7 +165,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
         isPublic = item.gist.isPublic,
         isPinned = item.gist.isPinned,
         tags = item.gist.tags,
-        sessionNonce = editorSessionCounter
+        sessionNonce = editorSessionCounter,
       )
   }
 
@@ -178,7 +187,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
       is IncomingAppAction.CreateDraftFromShare -> {
         openNewDraftEditor(
           initialDescription = action.description,
-          initialFiles = listOf(action.filename to action.content)
+          initialFiles = listOf(action.filename to action.content),
         )
         viewModel.clearIncomingAction()
       }
@@ -225,7 +234,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
         SyncNotificationUtil.showSyncStatusSnackbar(
           snackbarHostState = snackbarHostState,
           syncStatus = syncStatus,
-          onDismiss = { viewModel.dismissSyncError() }
+          onDismiss = { viewModel.dismissSyncError() },
         )
       }
     }
@@ -240,7 +249,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
           snackbarHostState.showSnackbar(
             message = "\"$filename\" deleted",
             actionLabel = "Undo",
-            duration = SnackbarDuration.Short
+            duration = SnackbarDuration.Short,
           )
         if (result == SnackbarResult.ActionPerformed) {
           viewModel.restoreGist(deletedItem)
@@ -260,7 +269,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
           onTabSelected = {
             activeTab = it
             selectedDetailGistId = null
-          }
+          },
         )
       }
 
@@ -281,7 +290,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
               token = token,
               ownerLogin = ownerLogin,
               onAuthStatusClick = { showAuthDialog = true },
-              onDirectImportClick = { showDirectImportDialog = true }
+              onDirectImportClick = { showDirectImportDialog = true },
             )
           }
         },
@@ -300,13 +309,13 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
               containerColor = MaterialTheme.colorScheme.primary,
               contentColor = MaterialTheme.colorScheme.onPrimary,
               shape = RoundedCornerShape(16.dp),
-              modifier = Modifier.padding(bottom = 16.dp).testTag("fab_create_gist")
+              modifier = Modifier.padding(bottom = 16.dp).testTag("fab_create_gist"),
             ) {
               Icon(imageVector = Icons.Default.Add, contentDescription = "New Draft")
             }
           }
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = MaterialTheme.colorScheme.background,
       ) { innerPadding ->
         if (!isExpanded && selectedDetailGist != null) {
           BackHandler { selectedDetailGistId = null }
@@ -326,13 +335,13 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
               if (selectedDetailGist.gist.isPublic) {
                 { viewModel.forkGist(selectedDetailGist.gist.id) }
               } else null,
-            isForking = isForking == selectedDetailGist.gist.id
+            isForking = isForking == selectedDetailGist.gist.id,
           )
         } else {
           Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             LoadingFeedbackBar(
               isLoading = isSyncing,
-              message = "Synchronizing Gists with GitHub..."
+              message = "Synchronizing Gists with GitHub...",
             )
             when (activeTab) {
               "home" -> {
@@ -365,7 +374,12 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
                       onQuickPreview = { previewGist = it },
                       hasMorePages = hasMoreRemotePages,
                       isLoadingMore = isLoadingMoreGists,
-                      onLoadMore = { viewModel.loadMoreGists() }
+                      onLoadMore = { viewModel.loadMoreGists() },
+                      currentPage = currentRemotePage,
+                      totalKnownPages = totalKnownRemotePages,
+                      loadMoreError = loadMoreError,
+                      searchScope = searchScope,
+                      onSearchScopeChange = { viewModel.updateSearchScope(it) },
                     )
                   }
 
@@ -392,10 +406,10 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
                             if (selectedDetailGist.gist.isPublic) {
                               { viewModel.forkGist(selectedDetailGist.gist.id) }
                             } else null,
-                          isForking = isForking == selectedDetailGist.gist.id
+                          isForking = isForking == selectedDetailGist.gist.id,
                         )
                       }
-                    }
+                    },
                   )
                 } else {
                   homePane { selectedDetailGistId = it.gist.id }
@@ -418,7 +432,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
                   onBatchStar = { ids, star -> viewModel.batchToggleStar(ids, star) },
                   onBatchAddTag = { ids, tag -> viewModel.batchAddTag(ids, tag) },
                   onBatchDelete = { ids -> viewModel.batchDeleteGists(ids) },
-                  onQuickPreview = { previewGist = it }
+                  onQuickPreview = { previewGist = it },
                 )
               }
               "sync" -> {
@@ -444,7 +458,12 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
                   onExplorerModeChange = { viewModel.setExplorerMode(it) },
                   explorerUsername = explorerUsername,
                   onExplorerUsernameChange = { viewModel.updateExplorerUsername(it) },
-                  onImportClick = { id -> viewModel.importGistById(id) { _, _ -> } }
+                  onImportClick = { id -> viewModel.importGistById(id) { _, _ -> } },
+                  explorerPage = explorerPage,
+                  explorerHasMorePages = explorerHasMorePages,
+                  isLoadingMoreRemote = isLoadingMoreRemote,
+                  onLoadMoreRemote = { viewModel.loadMoreRemoteGists() },
+                  pendingCommentsCount = pendingCommentCount,
                 )
               }
               "config" -> {
@@ -492,6 +511,6 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
     onDismissDirectImport = { showDirectImportDialog = false },
     activeConflict = activeConflict,
     isResolvingConflict = isResolvingConflict,
-    isForking = isForking
+    isForking = isForking,
   )
 }

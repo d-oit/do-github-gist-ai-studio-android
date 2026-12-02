@@ -62,7 +62,7 @@ class RetrofitETagConditionalCachingE2ETest {
     val pathWithQuery: String,
     val ifNoneMatch: String?,
     val cacheControl: String?,
-    val authorization: String?
+    val authorization: String?,
   )
 
   @Before
@@ -96,7 +96,7 @@ class RetrofitETagConditionalCachingE2ETest {
           pathWithQuery = pathWithQuery,
           ifNoneMatch = exchange.requestHeaders.getFirst("If-None-Match"),
           cacheControl = exchange.requestHeaders.getFirst("Cache-Control"),
-          authorization = exchange.requestHeaders.getFirst("Authorization")
+          authorization = exchange.requestHeaders.getFirst("Authorization"),
         )
       )
       val customHandler = handlerRef.get()
@@ -115,13 +115,13 @@ class RetrofitETagConditionalCachingE2ETest {
         authInterceptor = authInterceptor,
         context = context,
         etagCacheStore = etagCacheStore,
-        cache = httpCache
+        cache = httpCache,
       )
     val retrofit =
       NetworkModule.provideRetrofit(
         okHttpClient = okHttpClient,
         moshi = NetworkModule.provideMoshi(),
-        baseUrl = baseUrl
+        baseUrl = baseUrl,
       )
     apiService = NetworkModule.provideGitHubApiService(retrofit)
     repository =
@@ -132,7 +132,7 @@ class RetrofitETagConditionalCachingE2ETest {
         contentEncryptor = GistContentEncryptor(context),
         syncHistoryDao = db.syncHistoryDao(),
         etagCacheStore = etagCacheStore,
-        httpCache = httpCache
+        httpCache = httpCache,
       )
   }
 
@@ -155,11 +155,11 @@ class RetrofitETagConditionalCachingE2ETest {
     assertEquals(NetworkModule.HTTP_CACHE_DIR_NAME, client.cache!!.directory.name)
     assertTrue(
       "Application interceptors must include ETagConditionalCacheInterceptor",
-      client.interceptors.any { it is ETagConditionalCacheInterceptor }
+      client.interceptors.any { it is ETagConditionalCacheInterceptor },
     )
     assertTrue(
       "Network interceptors must include ETagCacheControlNetworkInterceptor",
-      client.networkInterceptors.any { it is ETagCacheControlNetworkInterceptor }
+      client.networkInterceptors.any { it is ETagCacheControlNetworkInterceptor },
     )
   }
 
@@ -199,7 +199,7 @@ class RetrofitETagConditionalCachingE2ETest {
       assertEquals(
         "Zero additional response body bytes should be transferred on 304",
         bytesAfterFirst,
-        bodyBytesServed.get()
+        bodyBytesServed.get(),
       )
       assertEquals(1, etagCacheStore.stats.value.notModifiedHits)
 
@@ -252,7 +252,7 @@ class RetrofitETagConditionalCachingE2ETest {
               exchange,
               200,
               gistJson("g1", "First Gist", "one.kt", g1Content.get()),
-              etag = expected
+              etag = expected,
             )
           }
         }
@@ -268,7 +268,7 @@ class RetrofitETagConditionalCachingE2ETest {
               exchange,
               200,
               gistJson("g2", "Second Gist", "two.kt", g2Content.get()),
-              etag = expected
+              etag = expected,
             )
           }
         }
@@ -300,12 +300,12 @@ class RetrofitETagConditionalCachingE2ETest {
     assertTrue(secondSync.isSuccess)
     assertTrue(
       "Sync result should note 304 Not Modified",
-      secondSync.getOrNull()?.contains("304") == true
+      secondSync.getOrNull()?.contains("304") == true,
     )
     assertEquals(
       "Only a single conditional GET /gists request should run on 304",
       requestsBeforeSecondSync + 1,
-      recordedRequests.size
+      recordedRequests.size,
     )
     assertEquals("W/\"list-v1\"", recordedRequests.last().ifNoneMatch)
 
@@ -327,7 +327,7 @@ class RetrofitETagConditionalCachingE2ETest {
       description = "First Gist Edited",
       files = listOf("one.kt" to "val one = 99"),
       isPublic = true,
-      isPinned = false
+      isPinned = false,
     )
     val fourthSync = repository.syncWithGitHub(trigger = "MANUAL")
     assertTrue(fourthSync.isSuccess)
@@ -358,7 +358,7 @@ class RetrofitETagConditionalCachingE2ETest {
               exchange,
               200,
               "[${gistJson("g_p2", "Page 2 Gist", "p2.kt", "val p = 2")}]",
-              etag = expected
+              etag = expected,
             )
           }
         }
@@ -374,7 +374,7 @@ class RetrofitETagConditionalCachingE2ETest {
               exchange,
               200,
               "[${gistJson("g_star", "Starred Gist", "s.kt", "val s = 1")}]",
-              etag = expected
+              etag = expected,
             )
           }
         }
@@ -383,14 +383,14 @@ class RetrofitETagConditionalCachingE2ETest {
             exchange,
             200,
             gistJson("g_p2", "Page 2 Gist", "p2.kt", "val p = 2"),
-            etag = "\"g_p2-v1\""
+            etag = "\"g_p2-v1\"",
           )
         path == "/gists/g_star" ->
           sendJson(
             exchange,
             200,
             gistJson("g_star", "Starred Gist", "s.kt", "val s = 1"),
-            etag = "\"g_star-v1\""
+            etag = "\"g_star-v1\"",
           )
         path.endsWith("/star") -> {
           exchange.sendResponseHeaders(204, -1)
@@ -440,7 +440,7 @@ class RetrofitETagConditionalCachingE2ETest {
           exchange,
           200,
           gistJson("g_nostore", "Hit $count", "secret.kt", "val k = $count"),
-          etag = "\"ns-1\""
+          etag = "\"ns-1\"",
         )
       }
 
@@ -450,7 +450,7 @@ class RetrofitETagConditionalCachingE2ETest {
       assertEquals("Hit 2", second.description)
       assertNull(
         "No-store response must never trigger If-None-Match from OkHttp cache",
-        recordedRequests.last().ifNoneMatch
+        recordedRequests.last().ifNoneMatch,
       )
     }
 
@@ -458,7 +458,7 @@ class RetrofitETagConditionalCachingE2ETest {
     exchange: HttpExchange,
     statusCode: Int,
     json: String,
-    etag: String? = null
+    etag: String? = null,
   ) {
     val bytes = json.toByteArray(Charsets.UTF_8)
     exchange.responseHeaders.add("Content-Type", "application/json; charset=utf-8")

@@ -23,7 +23,7 @@ val Typography =
         fontWeight = FontWeight.Bold,
         fontSize = 28.sp,
         lineHeight = 34.sp,
-        letterSpacing = (-0.5).sp
+        letterSpacing = (-0.5).sp,
       ),
     headlineMedium =
       TextStyle(
@@ -31,7 +31,7 @@ val Typography =
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 30.sp,
-        letterSpacing = (-0.25).sp
+        letterSpacing = (-0.25).sp,
       ),
     headlineSmall =
       TextStyle(
@@ -39,7 +39,7 @@ val Typography =
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 26.sp,
-        letterSpacing = 0.sp
+        letterSpacing = 0.sp,
       ),
     titleLarge =
       TextStyle(
@@ -47,7 +47,7 @@ val Typography =
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.sp
+        letterSpacing = 0.sp,
       ),
     titleMedium =
       TextStyle(
@@ -55,7 +55,7 @@ val Typography =
         fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
         lineHeight = 22.sp,
-        letterSpacing = 0.15.sp
+        letterSpacing = 0.15.sp,
       ),
     titleSmall =
       TextStyle(
@@ -63,7 +63,7 @@ val Typography =
         fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
         lineHeight = 18.sp,
-        letterSpacing = 0.1.sp
+        letterSpacing = 0.1.sp,
       ),
     bodyLarge =
       TextStyle(
@@ -71,7 +71,7 @@ val Typography =
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp,
-        letterSpacing = 0.25.sp
+        letterSpacing = 0.25.sp,
       ),
     bodyMedium =
       TextStyle(
@@ -79,7 +79,7 @@ val Typography =
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp,
-        letterSpacing = 0.2.sp
+        letterSpacing = 0.2.sp,
       ),
     bodySmall =
       TextStyle(
@@ -87,7 +87,7 @@ val Typography =
         fontWeight = FontWeight.Normal,
         fontSize = 11.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.2.sp
+        letterSpacing = 0.2.sp,
       ),
     labelLarge =
       TextStyle(
@@ -95,7 +95,7 @@ val Typography =
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 18.sp,
-        letterSpacing = 0.1.sp
+        letterSpacing = 0.1.sp,
       ),
     labelMedium =
       TextStyle(
@@ -103,7 +103,7 @@ val Typography =
         fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.2.sp
+        letterSpacing = 0.2.sp,
       ),
     labelSmall =
       TextStyle(
@@ -111,6 +111,6 @@ val Typography =
         fontWeight = FontWeight.Medium,
         fontSize = 10.sp,
         lineHeight = 14.sp,
-        letterSpacing = 0.25.sp
-      )
+        letterSpacing = 0.25.sp,
+      ),
   )

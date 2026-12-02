@@ -31,7 +31,7 @@ class AutoSaveDraftTest {
         isPublic = false,
         isPinned = true,
         tags = listOf("test", "autosave"),
-        timestamp = System.currentTimeMillis()
+        timestamp = System.currentTimeMillis(),
       )
 
     configPrefs.saveAutoSavedDraft(draft)
@@ -68,7 +68,7 @@ class AutoSaveDraftTest {
         isPublic = true,
         isPinned = false,
         tags = listOf("js", "existing"),
-        timestamp = System.currentTimeMillis()
+        timestamp = System.currentTimeMillis(),
       )
 
     configPrefs.saveAutoSavedDraft(draft)

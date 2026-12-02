@@ -6,7 +6,7 @@ object DraftEditorAiRefactoringHelper {
     description: String,
     files: List<Pair<String, String>>,
     tagsInput: String,
-    aiAnalysis: GistAiAnalysis?
+    aiAnalysis: GistAiAnalysis?,
   ): Triple<String, List<Pair<String, String>>, String> {
     val currentDesc = description
     val hasPrintFix =
@@ -18,43 +18,42 @@ object DraftEditorAiRefactoringHelper {
         it.contains("files do not have an extension") || it.contains("do not have an extension")
       } == true
 
-    val updatedFiles =
-      files.map { (name, content) ->
-        var fixedContent = content
-        if (hasPrintFix) {
-          fixedContent =
-            fixedContent
-              .lines()
-              .filter { line ->
-                !line.contains("println(") &&
-                  !line.contains("System.out.print") &&
-                  !line.contains("Log.d(") &&
-                  !line.contains("Log.e(")
-              }
-              .joinToString("\n")
-        }
-        if (hasStateFix) {
-          val mutableStateRegex = Regex("(?<!remember\\s*\\{\\s*)mutableStateOf\\((.*?)\\)")
-          fixedContent =
-            mutableStateRegex.replace(fixedContent) { matchResult ->
-              "remember { mutableStateOf(${matchResult.groupValues[1]}) }"
+    val updatedFiles = files.map { (name, content) ->
+      var fixedContent = content
+      if (hasPrintFix) {
+        fixedContent =
+          fixedContent
+            .lines()
+            .filter { line ->
+              !line.contains("println(") &&
+                !line.contains("System.out.print") &&
+                !line.contains("Log.d(") &&
+                !line.contains("Log.e(")
+            }
+            .joinToString("\n")
+      }
+      if (hasStateFix) {
+        val mutableStateRegex = Regex("(?<!remember\\s*\\{\\s*)mutableStateOf\\((.*?)\\)")
+        fixedContent =
+          mutableStateRegex.replace(fixedContent) { matchResult ->
+            "remember { mutableStateOf(${matchResult.groupValues[1]}) }"
+          }
+      }
+      var fixedName = name
+      if (hasExtensionFix) {
+        val nonExtensionSpecialNames =
+          setOf("makefile", "dockerfile", "license", "jenkinsfile", "vagrantfile", "readme")
+        if (!name.contains(".") && !nonExtensionSpecialNames.contains(name.lowercase())) {
+          fixedName =
+            if (fixedContent.contains("@Composable") || fixedContent.contains("fun ")) {
+              "$name.kt"
+            } else {
+              "$name.txt"
             }
         }
-        var fixedName = name
-        if (hasExtensionFix) {
-          val nonExtensionSpecialNames =
-            setOf("makefile", "dockerfile", "license", "jenkinsfile", "vagrantfile", "readme")
-          if (!name.contains(".") && !nonExtensionSpecialNames.contains(name.lowercase())) {
-            fixedName =
-              if (fixedContent.contains("@Composable") || fixedContent.contains("fun ")) {
-                "$name.kt"
-              } else {
-                "$name.txt"
-              }
-          }
-        }
-        fixedName to fixedContent
       }
+      fixedName to fixedContent
+    }
 
     val existingTags =
       tagsInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()

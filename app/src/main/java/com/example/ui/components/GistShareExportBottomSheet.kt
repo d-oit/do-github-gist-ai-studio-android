@@ -46,7 +46,7 @@ fun GistShareExportBottomSheet(
   onExportZip: () -> Unit,
   onCopyLink: (() -> Unit)? = null,
   onDismiss: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -55,28 +55,28 @@ fun GistShareExportBottomSheet(
     sheetState = sheetState,
     containerColor = MaterialTheme.colorScheme.surface,
     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-    modifier = modifier.testTag("gist_share_export_bottom_sheet")
+    modifier = modifier.testTag("gist_share_export_bottom_sheet"),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
           text = stringResource(R.string.share_dialog_title),
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurface
+          color = MaterialTheme.colorScheme.onSurface,
         )
         IconButton(
           onClick = onDismiss,
-          modifier = Modifier.size(48.dp).testTag("btn_share_close")
+          modifier = Modifier.size(48.dp).testTag("btn_share_close"),
         ) {
           Icon(
             imageVector = Icons.Default.Close,
             contentDescription = stringResource(R.string.share_close),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
@@ -91,7 +91,7 @@ fun GistShareExportBottomSheet(
           onShareText()
           onDismiss()
         },
-        testTag = "btn_share_text"
+        testTag = "btn_share_text",
       )
 
       Spacer(modifier = Modifier.height(12.dp))
@@ -104,7 +104,7 @@ fun GistShareExportBottomSheet(
           onExportZip()
           onDismiss()
         },
-        testTag = "btn_export_zip"
+        testTag = "btn_export_zip",
       )
 
       if (onCopyLink != null && !item.gist.htmlUrl.isNullOrBlank()) {
@@ -118,7 +118,7 @@ fun GistShareExportBottomSheet(
             onCopyLink()
             onDismiss()
           },
-          testTag = "btn_copy_link"
+          testTag = "btn_copy_link",
         )
       }
     }
@@ -132,7 +132,7 @@ private fun ShareOptionItem(
   icon: ImageVector,
   onClick: () -> Unit,
   testTag: String,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   Surface(
     shape = RoundedCornerShape(16.dp),
@@ -143,22 +143,22 @@ private fun ShareOptionItem(
         .heightIn(min = 64.dp)
         .clip(RoundedCornerShape(16.dp))
         .clickable(onClick = onClick)
-        .testTag(testTag)
+        .testTag(testTag),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(16.dp),
-      verticalAlignment = Alignment.CenterVertically
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.size(44.dp)
+        modifier = Modifier.size(44.dp),
       ) {
         Icon(
           imageVector = icon,
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onPrimaryContainer,
-          modifier = Modifier.padding(10.dp)
+          modifier = Modifier.padding(10.dp),
         )
       }
       Spacer(modifier = Modifier.width(16.dp))
@@ -167,7 +167,7 @@ private fun ShareOptionItem(
           text = title,
           style = MaterialTheme.typography.bodyLarge,
           fontWeight = FontWeight.SemiBold,
-          color = MaterialTheme.colorScheme.onSurface
+          color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
@@ -175,7 +175,7 @@ private fun ShareOptionItem(
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           fontSize = 12.sp,
-          maxLines = 2
+          maxLines = 2,
         )
       }
     }

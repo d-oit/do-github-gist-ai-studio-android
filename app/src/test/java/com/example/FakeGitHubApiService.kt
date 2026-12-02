@@ -4,6 +4,7 @@ import com.example.data.remote.api.GitHubApiService
 import com.example.data.remote.model.GistCommentRequest
 import com.example.data.remote.model.GistCommentResponse
 import com.example.data.remote.model.GistFileResponse
+import com.example.data.remote.model.GistHistoryResponse
 import com.example.data.remote.model.GistOwnerResponse
 import com.example.data.remote.model.GistRequest
 import com.example.data.remote.model.GistResponse
@@ -25,14 +26,26 @@ class FakeGitHubApiService : GitHubApiService {
   var pageEtags: MutableMap<Int, String> = mutableMapOf()
   var gistEtags: MutableMap<String, String> = mutableMapOf()
   var starredEtagValue: String? = null
+  var publicGistsEtag: String? = null
+  val userGistsEtags: MutableMap<String, String> = mutableMapOf()
+  val commentsEtags: MutableMap<String, String> = mutableMapOf()
   var lastIfNoneMatchHeader: String? = null
   var lastGistIfNoneMatchHeader: String? = null
   var lastStarredIfNoneMatchHeader: String? = null
+  var lastPublicIfNoneMatchHeader: String? = null
+  var lastUserIfNoneMatchHeader: String? = null
+  var lastCommentsIfNoneMatchHeader: String? = null
   val gistDetailNetworkBodyCount = mutableMapOf<String, Int>()
   var lastUpdateRequest: GistRequest? = null
   var shouldFailUser = false
   var shouldFailForkWith422 = false
   var shouldThrowNetworkError = false
+  var emitLinkHeaders = false
+  val requestedPages = mutableListOf<Pair<Int?, Int?>>()
+  val commitsMap = mutableMapOf<String, MutableList<GistHistoryResponse>>()
+  val revisionsMap = mutableMapOf<Pair<String, String>, GistResponse>()
+  val revisionFetchCounts = mutableMapOf<Pair<String, String>, Int>()
+  var emitCommitsLinkHeaders = false
 
   override suspend fun getGists(page: Int?, perPage: Int?): List<GistResponse> {
     if (shouldThrowNetworkError) throw IOException("Network unavailable")
@@ -46,11 +59,13 @@ class FakeGitHubApiService : GitHubApiService {
   override suspend fun getGistsWithResponse(
     ifNoneMatch: String?,
     page: Int?,
-    perPage: Int?
+    perPage: Int?,
   ): Response<List<GistResponse>> {
     if (shouldThrowNetworkError) throw IOException("Network unavailable")
+    requestedPages.add(page to perPage)
     lastIfNoneMatchHeader = ifNoneMatch
-    val effectivePage = page ?: 1
+    val effectivePage = (page ?: 1).coerceAtLeast(1)
+    val effectivePerPage = (perPage ?: 30).coerceAtLeast(1)
     val currentEtag = pageEtags[effectivePage] ?: if (effectivePage == 1) etagValue else null
     if (currentEtag != null && ifNoneMatch == currentEtag) {
       val raw304 =
@@ -64,8 +79,34 @@ class FakeGitHubApiService : GitHubApiService {
       return Response.error("".toResponseBody(null), raw304)
     }
     val pageItems = getGists(page, perPage)
-    return if (currentEtag != null) {
-      Response.success(pageItems, Headers.headersOf("ETag", currentEtag))
+    val headersBuilder = Headers.Builder()
+    if (currentEtag != null) {
+      headersBuilder.add("ETag", currentEtag)
+    }
+    if (emitLinkHeaders && gistsList.isNotEmpty()) {
+      val totalPages = ((gistsList.size + effectivePerPage - 1) / effectivePerPage).coerceAtLeast(1)
+      val links = mutableListOf<String>()
+      if (effectivePage < totalPages) {
+        links.add(
+          "<https://api.github.com/gists?page=${effectivePage + 1}&per_page=$effectivePerPage>; rel=\"next\""
+        )
+        links.add(
+          "<https://api.github.com/gists?page=$totalPages&per_page=$effectivePerPage>; rel=\"last\""
+        )
+      }
+      if (effectivePage > 1) {
+        links.add(
+          "<https://api.github.com/gists?page=${effectivePage - 1}&per_page=$effectivePerPage>; rel=\"prev\""
+        )
+        links.add("<https://api.github.com/gists?page=1&per_page=$effectivePerPage>; rel=\"first\"")
+      }
+      if (links.isNotEmpty()) {
+        headersBuilder.add("Link", links.joinToString(", "))
+      }
+    }
+    val headers = headersBuilder.build()
+    return if (headers.size > 0) {
+      Response.success(pageItems, headers)
     } else {
       Response.success(pageItems)
     }
@@ -73,16 +114,79 @@ class FakeGitHubApiService : GitHubApiService {
 
   override suspend fun getPublicGists(page: Int?, perPage: Int?): List<GistResponse> {
     if (shouldThrowNetworkError) throw IOException("Network unavailable")
-    return publicGistsList.toList()
+    return slicePage(publicGistsList, page, perPage)
+  }
+
+  override suspend fun getPublicGistsWithResponse(
+    ifNoneMatch: String?,
+    page: Int?,
+    perPage: Int?,
+  ): Response<List<GistResponse>> {
+    if (shouldThrowNetworkError) throw IOException("Network unavailable")
+    lastPublicIfNoneMatchHeader = ifNoneMatch
+    val currentEtag = publicGistsEtag
+    if (currentEtag != null && ifNoneMatch == currentEtag) {
+      val raw304 =
+        okhttp3.Response.Builder()
+          .code(304)
+          .message("Not Modified")
+          .protocol(Protocol.HTTP_1_1)
+          .request(Request.Builder().url("https://api.github.com/gists/public").build())
+          .header("ETag", currentEtag)
+          .build()
+      return Response.error("".toResponseBody(null), raw304)
+    }
+    val items = slicePage(publicGistsList, page, perPage)
+    return if (currentEtag != null) {
+      Response.success(items, Headers.headersOf("ETag", currentEtag))
+    } else {
+      Response.success(items)
+    }
   }
 
   override suspend fun getUserGists(
     username: String,
     page: Int?,
-    perPage: Int?
+    perPage: Int?,
   ): List<GistResponse> {
     if (shouldThrowNetworkError) throw IOException("Network unavailable")
-    return userGistsMap[username]?.toList() ?: emptyList()
+    return slicePage(userGistsMap[username].orEmpty(), page, perPage)
+  }
+
+  override suspend fun getUserGistsWithResponse(
+    username: String,
+    ifNoneMatch: String?,
+    page: Int?,
+    perPage: Int?,
+  ): Response<List<GistResponse>> {
+    if (shouldThrowNetworkError) throw IOException("Network unavailable")
+    lastUserIfNoneMatchHeader = ifNoneMatch
+    val currentEtag = userGistsEtags[username]
+    if (currentEtag != null && ifNoneMatch == currentEtag) {
+      val raw304 =
+        okhttp3.Response.Builder()
+          .code(304)
+          .message("Not Modified")
+          .protocol(Protocol.HTTP_1_1)
+          .request(Request.Builder().url("https://api.github.com/users/$username/gists").build())
+          .header("ETag", currentEtag)
+          .build()
+      return Response.error("".toResponseBody(null), raw304)
+    }
+    val items = slicePage(userGistsMap[username].orEmpty(), page, perPage)
+    return if (currentEtag != null) {
+      Response.success(items, Headers.headersOf("ETag", currentEtag))
+    } else {
+      Response.success(items)
+    }
+  }
+
+  private fun slicePage(source: List<GistResponse>, page: Int?, perPage: Int?): List<GistResponse> {
+    val safePage = (page ?: 1).coerceAtLeast(1)
+    val safePerPage = (perPage ?: 30).coerceAtLeast(1)
+    val startIndex = (safePage - 1) * safePerPage
+    if (startIndex >= source.size) return emptyList()
+    return source.subList(startIndex, minOf(startIndex + safePerPage, source.size)).toList()
   }
 
   override suspend fun getGist(id: String): GistResponse {
@@ -94,7 +198,7 @@ class FakeGitHubApiService : GitHubApiService {
 
   override suspend fun getGistWithResponse(
     id: String,
-    ifNoneMatch: String?
+    ifNoneMatch: String?,
   ): Response<GistResponse> {
     if (shouldThrowNetworkError) throw IOException("Network unavailable")
     lastGistIfNoneMatchHeader = ifNoneMatch
@@ -119,8 +223,49 @@ class FakeGitHubApiService : GitHubApiService {
     }
   }
 
+  override suspend fun getGistCommitsWithResponse(
+    id: String,
+    page: Int?,
+    perPage: Int?,
+  ): Response<List<GistHistoryResponse>> {
+    if (shouldThrowNetworkError) throw IOException("Network unavailable")
+    val allCommits = commitsMap[id]?.toList() ?: getGist(id).history.orEmpty()
+    val effectivePage = (page ?: 1).coerceAtLeast(1)
+    val effectivePerPage = (perPage ?: 30).coerceAtLeast(1)
+    val startIndex = (effectivePage - 1) * effectivePerPage
+    val pageItems =
+      if (startIndex >= allCommits.size) emptyList()
+      else allCommits.subList(startIndex, minOf(startIndex + effectivePerPage, allCommits.size))
+    if (!emitCommitsLinkHeaders || allCommits.isEmpty()) {
+      return Response.success(pageItems)
+    }
+    val totalPages = ((allCommits.size + effectivePerPage - 1) / effectivePerPage).coerceAtLeast(1)
+    val links = mutableListOf<String>()
+    if (effectivePage < totalPages) {
+      links.add(
+        "<https://api.github.com/gists/$id/commits?page=${effectivePage + 1}&per_page=$effectivePerPage>; rel=\"next\""
+      )
+      links.add(
+        "<https://api.github.com/gists/$id/commits?page=$totalPages&per_page=$effectivePerPage>; rel=\"last\""
+      )
+    }
+    if (effectivePage > 1) {
+      links.add(
+        "<https://api.github.com/gists/$id/commits?page=${effectivePage - 1}&per_page=$effectivePerPage>; rel=\"prev\""
+      )
+    }
+    return if (links.isNotEmpty()) {
+      Response.success(pageItems, Headers.headersOf("Link", links.joinToString(", ")))
+    } else {
+      Response.success(pageItems)
+    }
+  }
+
   override suspend fun getGistRevision(id: String, sha: String): GistResponse {
-    return getGist(id)
+    if (shouldThrowNetworkError) throw IOException("Network unavailable")
+    val key = id to sha
+    revisionFetchCounts[key] = (revisionFetchCounts[key] ?: 0) + 1
+    return revisionsMap[key] ?: getGist(id)
   }
 
   override suspend fun getAuthenticatedUser(): GistOwnerResponse {
@@ -151,9 +296,9 @@ class FakeGitHubApiService : GitHubApiService {
                 language = "Kotlin",
                 rawUrl = "https://gist.github.com/raw/some_id",
                 size = fileReq?.content?.length?.toLong() ?: 0L,
-                content = fileReq?.content
+                content = fileReq?.content,
               )
-            }
+            },
       )
     gistsList.add(newGist)
     return newGist
@@ -183,9 +328,9 @@ class FakeGitHubApiService : GitHubApiService {
                 language = "Kotlin",
                 rawUrl = "https://gist.github.com/raw/$id",
                 size = fileReq?.content?.length?.toLong() ?: 0L,
-                content = fileReq?.content
+                content = fileReq?.content,
               )
-            }
+            },
       )
     gistsList.removeAll { it.id == id }
     gistsList.add(updatedGist)
@@ -209,11 +354,13 @@ class FakeGitHubApiService : GitHubApiService {
   }
 
   override suspend fun starGist(id: String): Response<Unit> {
+    if (shouldThrowNetworkError) throw IOException("Network unavailable")
     starredGistIds.add(id)
     return Response.success(204, Unit)
   }
 
   override suspend fun unstarGist(id: String): Response<Unit> {
+    if (shouldThrowNetworkError) throw IOException("Network unavailable")
     starredGistIds.remove(id)
     return Response.success(204, Unit)
   }
@@ -226,7 +373,7 @@ class FakeGitHubApiService : GitHubApiService {
   override suspend fun getStarredGistsWithResponse(
     ifNoneMatch: String?,
     page: Int?,
-    perPage: Int?
+    perPage: Int?,
   ): Response<List<GistResponse>> {
     if (shouldThrowNetworkError) throw IOException("Network unavailable")
     lastStarredIfNoneMatchHeader = ifNoneMatch
@@ -256,7 +403,7 @@ class FakeGitHubApiService : GitHubApiService {
         Response.error<Any>(
           422,
           "{\"message\": \"Validation Failed\", \"errors\": [{\"message\": \"You cannot fork your own gist.\"}]}"
-            .toResponseBody(null)
+            .toResponseBody(null),
         )
       )
     }
@@ -266,7 +413,7 @@ class FakeGitHubApiService : GitHubApiService {
       original.copy(
         id = newId,
         htmlUrl = "https://gist.github.com/testUser/$newId",
-        url = "https://api.github.com/gists/$newId"
+        url = "https://api.github.com/gists/$newId",
       )
     gistsList.add(forked)
     return forked
@@ -279,9 +426,37 @@ class FakeGitHubApiService : GitHubApiService {
     return commentsMap[id]?.toList() ?: emptyList()
   }
 
+  override suspend fun getGistCommentsWithResponse(
+    id: String,
+    ifNoneMatch: String?,
+    page: Int?,
+    perPage: Int?,
+  ): Response<List<GistCommentResponse>> {
+    if (shouldThrowNetworkError) throw IOException("Network error")
+    lastCommentsIfNoneMatchHeader = ifNoneMatch
+    val currentEtag = commentsEtags[id]
+    if (currentEtag != null && ifNoneMatch == currentEtag) {
+      val raw304 =
+        okhttp3.Response.Builder()
+          .code(304)
+          .message("Not Modified")
+          .protocol(Protocol.HTTP_1_1)
+          .request(Request.Builder().url("https://api.github.com/gists/$id/comments").build())
+          .header("ETag", currentEtag)
+          .build()
+      return Response.error("".toResponseBody(null), raw304)
+    }
+    val comments = commentsMap[id]?.toList() ?: emptyList()
+    return if (currentEtag != null) {
+      Response.success(comments, Headers.headersOf("ETag", currentEtag))
+    } else {
+      Response.success(comments)
+    }
+  }
+
   override suspend fun createGistComment(
     id: String,
-    request: GistCommentRequest
+    request: GistCommentRequest,
   ): GistCommentResponse {
     if (shouldThrowNetworkError) throw IOException("Network error")
     val comment =
@@ -292,7 +467,7 @@ class FakeGitHubApiService : GitHubApiService {
         body = request.body,
         user = userResponse,
         createdAt = "2026-09-29T12:00:00Z",
-        updatedAt = "2026-09-29T12:00:00Z"
+        updatedAt = "2026-09-29T12:00:00Z",
       )
     commentsMap.getOrPut(id) { mutableListOf() }.add(comment)
     return comment
@@ -301,7 +476,7 @@ class FakeGitHubApiService : GitHubApiService {
   override suspend fun updateGistComment(
     id: String,
     commentId: Long,
-    request: GistCommentRequest
+    request: GistCommentRequest,
   ): GistCommentResponse {
     if (shouldThrowNetworkError) throw IOException("Network error")
     val list = commentsMap.getOrPut(id) { mutableListOf() }
@@ -317,7 +492,7 @@ class FakeGitHubApiService : GitHubApiService {
           body = request.body,
           user = userResponse,
           createdAt = "2026-09-29T12:00:00Z",
-          updatedAt = "2026-09-30T12:00:00Z"
+          updatedAt = "2026-09-30T12:00:00Z",
         )
       }
     if (index >= 0) list[index] = updated else list.add(updated)

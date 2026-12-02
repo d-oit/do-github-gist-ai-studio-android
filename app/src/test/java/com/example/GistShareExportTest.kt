@@ -53,7 +53,7 @@ class GistShareExportTest {
             isDirty = false,
             isLocalOnly = false,
             isDeleted = false,
-            tags = listOf("kotlin", "export")
+            tags = listOf("kotlin", "export"),
           ),
         files =
           listOf(
@@ -65,7 +65,7 @@ class GistShareExportTest {
               content = "fun main() = println(\"Hello Share\")",
               rawUrl = "https://gist.github.com/raw/Main.kt",
               language = "Kotlin",
-              size = 35
+              size = 35,
             ),
             GistFileEntity(
               fileId = "file_2",
@@ -75,9 +75,9 @@ class GistShareExportTest {
               content = "# Export Readme\nShared via d.o.Gist Hub",
               rawUrl = "https://gist.github.com/raw/README.md",
               language = "Markdown",
-              size = 40
-            )
-          )
+              size = 40,
+            ),
+          ),
       )
   }
 
@@ -137,7 +137,7 @@ class GistShareExportTest {
           onShareText = { shareTextClicked = true },
           onExportZip = { exportZipClicked = true },
           onCopyLink = { copyLinkClicked = true },
-          onDismiss = { dismissed = true }
+          onDismiss = { dismissed = true },
         )
       }
     }
@@ -163,7 +163,7 @@ class GistShareExportTest {
           onEdit = {},
           onDelete = {},
           onTogglePin = {},
-          onToggleStar = {}
+          onToggleStar = {},
         )
       }
     }

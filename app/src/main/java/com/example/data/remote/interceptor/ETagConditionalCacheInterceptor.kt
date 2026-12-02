@@ -2,6 +2,7 @@ package com.example.data.remote.interceptor
 
 import com.example.data.remote.cache.EtagCacheStore
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import okhttp3.CacheControl
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -15,7 +16,7 @@ import okhttp3.Response
  *   sync endpoints returning `retrofit2.Response`), preserves the caller's conditional header so
  *   raw `304 Not Modified` responses reach the repository for zero-write short-circuiting.
  * - For all other `GET` requests without explicit cache directives, attaches `Cache-Control:
- *   no-cache` so OkHttp's disk `Cache` automatically revalidates cached entries using
+ *   max-age=0` so OkHttp's disk `Cache` automatically revalidates cached entries using
  *   `If-None-Match` and transparently serves the cached body on `304 Not Modified` without causing
  *   Retrofit deserialization errors.
  * - Tracks `ETag` and `Last-Modified` validators in [EtagCacheStore] and records conditional
@@ -46,9 +47,13 @@ class ETagConditionalCacheInterceptor(private val etagCacheStore: EtagCacheStore
         etagCacheStore.recordConditionalRequestSent()
         originalRequest
       } else if (originalRequest.header(HEADER_CACHE_CONTROL).isNullOrBlank()) {
-        // RFC 9111: "no-cache" allows OkHttp to keep and reuse the disk cache entry AFTER
-        // revalidating it with the origin server using the cached ETag (If-None-Match).
-        originalRequest.newBuilder().cacheControl(CacheControl.Builder().noCache().build()).build()
+        // OkHttp skips the disk cache entirely when request Cache-Control has `no-cache`, whereas
+        // `max-age=0` forces conditional revalidation via `If-None-Match` and transparently serves
+        // the cached response body on HTTP 304 Not Modified.
+        originalRequest
+          .newBuilder()
+          .cacheControl(CacheControl.Builder().maxAge(0, TimeUnit.SECONDS).build())
+          .build()
       } else {
         originalRequest
       }

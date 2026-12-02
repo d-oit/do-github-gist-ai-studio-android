@@ -30,7 +30,7 @@ class PullToRefreshHomeScreenTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -50,7 +50,7 @@ class PullToRefreshHomeScreenTest {
         onToggleStar = {},
         onEdit = {},
         onDelete = {},
-        onPreview = {}
+        onPreview = {},
       )
     }
 
@@ -71,7 +71,7 @@ class PullToRefreshHomeScreenTest {
         onCreateDraftClick = {},
         onPreview = {},
         isRefreshing = true,
-        onRefresh = {}
+        onRefresh = {},
       )
     }
 

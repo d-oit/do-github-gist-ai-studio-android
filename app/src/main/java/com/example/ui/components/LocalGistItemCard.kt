@@ -33,14 +33,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.local.entity.GistWithFiles
+import com.example.data.local.search.GistFullTextSearchEngine
+import com.example.data.local.search.SearchScope
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.StarAmber
+import com.example.ui.theme.WarningAmber
+import com.example.ui.theme.WarningAmberContainer
 
 /**
  * Individual Card component representing a single local Gist, displaying its title, code snippet
@@ -54,7 +60,9 @@ fun LocalGistItemCard(
   onEdit: () -> Unit,
   onDelete: () -> Unit,
   onPreview: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  searchQuery: String = "",
+  searchScope: SearchScope = SearchScope.ALL,
 ) {
   val titleText =
     remember(item) {
@@ -70,6 +78,17 @@ fun LocalGistItemCard(
       if (rawContent.isBlank()) "Empty file"
       else rawContent.lines().take(4).joinToString("\n").take(250)
     }
+  val highlightBg = MaterialTheme.colorScheme.tertiaryContainer
+  val highlightFg = MaterialTheme.colorScheme.onTertiaryContainer
+  val highlightedTitle =
+    remember(titleText, searchQuery, highlightBg, highlightFg) {
+      highlightSearchText(titleText, searchQuery, highlightBg, highlightFg)
+    }
+  val matchSnippet =
+    remember(item, searchQuery, searchScope) {
+      if (searchQuery.isBlank()) null
+      else GistFullTextSearchEngine.extractMatchSnippet(item, searchQuery, searchScope)
+    }
 
   Card(
     onClick = onPreview,
@@ -78,48 +97,49 @@ fun LocalGistItemCard(
     border =
       androidx.compose.foundation.BorderStroke(
         1.dp,
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
       ),
     shape = RoundedCornerShape(16.dp),
-    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
       // Header: Title, Visibility, Sync Status Icon Badge
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.Top,
       ) {
         Column(modifier = Modifier.weight(1f)) {
           Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start
+            horizontalArrangement = Arrangement.Start,
           ) {
             Text(
-              text = titleText,
+              text = highlightedTitle,
               fontSize = 15.sp,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onSurface,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
-              modifier = Modifier.testTag("local_gist_title_${item.gist.id}")
+              modifier = Modifier.testTag("local_gist_title_${item.gist.id}"),
             )
             Spacer(modifier = Modifier.width(6.dp))
             Icon(
               imageVector = if (item.gist.isPublic) Icons.Default.Public else Icons.Default.Lock,
               contentDescription = if (item.gist.isPublic) "Public" else "Secret",
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(14.dp)
+              modifier = Modifier.size(14.dp),
             )
           }
 
           if (primaryFile != null && !item.gist.description.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-              text = primaryFile.filename,
+              text =
+                highlightSearchText(primaryFile.filename, searchQuery, highlightBg, highlightFg),
               fontSize = 12.sp,
               color = MaterialTheme.colorScheme.primary,
-              fontWeight = FontWeight.Medium
+              fontWeight = FontWeight.Medium,
             )
           }
         }
@@ -130,12 +150,21 @@ fun LocalGistItemCard(
             isLocalOnly = item.gist.isLocalOnly,
             isDirty = item.gist.isDirty,
             isDeleted = item.gist.isDeleted,
-            compact = true
+            compact = true,
           )
         }
       }
 
       Spacer(modifier = Modifier.height(10.dp))
+
+      if (matchSnippet != null) {
+        SearchMatchSnippetBox(
+          snippet = matchSnippet,
+          gistId = item.gist.id,
+          searchQuery = searchQuery,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+      }
 
       // Snippet Code Box
       Box(
@@ -146,19 +175,19 @@ fun LocalGistItemCard(
             .border(
               1.dp,
               MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
-              RoundedCornerShape(8.dp)
+              RoundedCornerShape(8.dp),
             )
             .padding(10.dp)
             .testTag("local_gist_snippet_${item.gist.id}")
       ) {
         Text(
-          text = snippetText,
+          text = highlightSearchText(snippetText, searchQuery, highlightBg, highlightFg),
           fontSize = 12.sp,
           fontFamily = JetBrainsMonoFontFamily,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 3,
           overflow = TextOverflow.Ellipsis,
-          lineHeight = 16.sp
+          lineHeight = 16.sp,
         )
       }
 
@@ -168,18 +197,18 @@ fun LocalGistItemCard(
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(
           horizontalArrangement = Arrangement.spacedBy(6.dp),
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           if (item.files.size > 1) {
             Box(
               modifier =
                 Modifier.background(
                     MaterialTheme.colorScheme.secondaryContainer,
-                    RoundedCornerShape(6.dp)
+                    RoundedCornerShape(6.dp),
                   )
                   .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
@@ -187,7 +216,7 @@ fun LocalGistItemCard(
                 text = "${item.files.size} files",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
               )
             }
           }
@@ -197,7 +226,7 @@ fun LocalGistItemCard(
               modifier =
                 Modifier.background(
                     MaterialTheme.colorScheme.tertiaryContainer,
-                    RoundedCornerShape(6.dp)
+                    RoundedCornerShape(6.dp),
                   )
                   .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
@@ -205,7 +234,27 @@ fun LocalGistItemCard(
                 text = "#$tag",
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onTertiaryContainer
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+              )
+            }
+          }
+
+          if (item.gist.isStarredDirty) {
+            Box(
+              modifier =
+                Modifier.background(WarningAmberContainer, RoundedCornerShape(6.dp))
+                  .padding(horizontal = 6.dp, vertical = 2.dp)
+                  .testTag("local_star_pending_badge_${item.gist.id}")
+            ) {
+              Text(
+                text =
+                  stringResource(
+                    if (item.gist.isStarred) R.string.star_badge_star_pending
+                    else R.string.star_badge_unstar_pending
+                  ),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = WarningAmber,
               )
             }
           }
@@ -213,26 +262,29 @@ fun LocalGistItemCard(
 
         Row(
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(2.dp)
+          horizontalArrangement = Arrangement.spacedBy(0.dp),
         ) {
           IconButton(
             onClick = onToggleStar,
-            modifier = Modifier.size(32.dp).testTag("local_star_button_${item.gist.id}")
+            modifier = Modifier.size(48.dp).testTag("local_star_button_${item.gist.id}"),
           ) {
             Icon(
               imageVector =
                 if (item.gist.isStarred) Icons.Default.Star else Icons.Default.StarBorder,
-              contentDescription = "Star",
+              contentDescription =
+                stringResource(
+                  if (item.gist.isStarred) R.string.star_action_unstar
+                  else R.string.star_action_star
+                ),
               tint =
-                if (item.gist.isStarred) Color(0xFFFFA000)
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(18.dp)
+                if (item.gist.isStarred) StarAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(20.dp),
             )
           }
 
           IconButton(
             onClick = onTogglePin,
-            modifier = Modifier.size(32.dp).testTag("local_pin_button_${item.gist.id}")
+            modifier = Modifier.size(48.dp).testTag("local_pin_button_${item.gist.id}"),
           ) {
             Icon(
               imageVector =
@@ -241,31 +293,31 @@ fun LocalGistItemCard(
               tint =
                 if (item.gist.isPinned) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(18.dp)
+              modifier = Modifier.size(20.dp),
             )
           }
 
           IconButton(
             onClick = onEdit,
-            modifier = Modifier.size(32.dp).testTag("local_edit_button_${item.gist.id}")
+            modifier = Modifier.size(48.dp).testTag("local_edit_button_${item.gist.id}"),
           ) {
             Icon(
               imageVector = Icons.Default.Edit,
               contentDescription = "Edit Gist",
               tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(18.dp)
+              modifier = Modifier.size(20.dp),
             )
           }
 
           IconButton(
             onClick = onDelete,
-            modifier = Modifier.size(32.dp).testTag("local_delete_button_${item.gist.id}")
+            modifier = Modifier.size(48.dp).testTag("local_delete_button_${item.gist.id}"),
           ) {
             Icon(
               imageVector = Icons.Default.Delete,
               contentDescription = "Delete Gist",
               tint = MaterialTheme.colorScheme.error,
-              modifier = Modifier.size(18.dp)
+              modifier = Modifier.size(20.dp),
             )
           }
         }

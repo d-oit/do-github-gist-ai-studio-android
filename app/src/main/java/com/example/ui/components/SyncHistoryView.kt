@@ -60,7 +60,7 @@ fun SyncHistoryView(
   history: List<SyncHistoryEntity>,
   onClearHistory: () -> Unit,
   onDeleteEvent: (Long) -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   var selectedFilter by remember { mutableStateOf("ALL") }
 
@@ -76,14 +76,14 @@ fun SyncHistoryView(
   Surface(
     modifier = modifier.fillMaxWidth().testTag("sync_history_container"),
     shape = RoundedCornerShape(16.dp),
-    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
       // Header: Title, Icon & Clear action
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
           Box(
@@ -91,13 +91,13 @@ fun SyncHistoryView(
               Modifier.size(36.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
           ) {
             Icon(
               imageVector = Icons.Default.History,
               contentDescription = null,
               tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(20.dp)
+              modifier = Modifier.size(20.dp),
             )
           }
           Spacer(modifier = Modifier.width(10.dp))
@@ -106,12 +106,12 @@ fun SyncHistoryView(
               text = stringResource(R.string.sync_history_title),
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onSurface
+              color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
               text = stringResource(R.string.sync_history_subtitle),
               style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
@@ -120,12 +120,12 @@ fun SyncHistoryView(
           OutlinedButton(
             onClick = onClearHistory,
             shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.testTag("sync_history_clear_button")
+            modifier = Modifier.testTag("sync_history_clear_button"),
           ) {
             Text(
               text = stringResource(R.string.sync_history_clear_button),
               fontSize = 12.sp,
-              fontWeight = FontWeight.Medium
+              fontWeight = FontWeight.Medium,
             )
           }
         }
@@ -137,7 +137,7 @@ fun SyncHistoryView(
       if (history.isNotEmpty()) {
         Row(
           modifier = Modifier.fillMaxWidth().testTag("sync_history_filter_row"),
-          horizontalArrangement = Arrangement.spacedBy(8.dp)
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           FilterChip(
             selected = selectedFilter == "ALL",
@@ -146,7 +146,7 @@ fun SyncHistoryView(
               Text("${stringResource(R.string.sync_history_filter_all)} (${history.size})")
             },
             colors = FilterChipDefaults.filterChipColors(),
-            modifier = Modifier.testTag("sync_history_filter_all")
+            modifier = Modifier.testTag("sync_history_filter_all"),
           )
           val successCount = history.count { it.status.equals("SUCCESS", ignoreCase = true) }
           FilterChip(
@@ -156,7 +156,7 @@ fun SyncHistoryView(
               Text("${stringResource(R.string.sync_history_filter_success)} ($successCount)")
             },
             colors = FilterChipDefaults.filterChipColors(),
-            modifier = Modifier.testTag("sync_history_filter_success")
+            modifier = Modifier.testTag("sync_history_filter_success"),
           )
           val failedCount = history.count { !it.status.equals("SUCCESS", ignoreCase = true) }
           FilterChip(
@@ -166,7 +166,7 @@ fun SyncHistoryView(
               Text("${stringResource(R.string.sync_history_filter_failed)} ($failedCount)")
             },
             colors = FilterChipDefaults.filterChipColors(),
-            modifier = Modifier.testTag("sync_history_filter_failed")
+            modifier = Modifier.testTag("sync_history_filter_failed"),
           )
         }
 
@@ -178,21 +178,21 @@ fun SyncHistoryView(
         Box(
           modifier =
             Modifier.fillMaxWidth().padding(vertical = 24.dp).testTag("sync_history_empty_state"),
-          contentAlignment = Alignment.Center
+          contentAlignment = Alignment.Center,
         ) {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
               imageVector = Icons.Default.Sync,
               contentDescription = null,
               tint = MaterialTheme.colorScheme.outline,
-              modifier = Modifier.size(36.dp)
+              modifier = Modifier.size(36.dp),
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
               text = stringResource(R.string.sync_history_empty_title),
               fontWeight = FontWeight.SemiBold,
               fontSize = 14.sp,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -200,7 +200,7 @@ fun SyncHistoryView(
               fontSize = 12.sp,
               color = MaterialTheme.colorScheme.outline,
               textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-              modifier = Modifier.padding(horizontal = 24.dp)
+              modifier = Modifier.padding(horizontal = 24.dp),
             )
           }
         }
@@ -227,7 +227,7 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
     modifier = Modifier.fillMaxWidth().testTag("sync_history_item_${item.id}"),
     shape = RoundedCornerShape(12.dp),
     color = MaterialTheme.colorScheme.surface,
-    tonalElevation = 1.dp
+    tonalElevation = 1.dp,
   ) {
     Column(
       modifier =
@@ -240,14 +240,14 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
               } else {
                 MaterialTheme.colorScheme.error.copy(alpha = 0.35f)
               },
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(12.dp),
           )
           .padding(12.dp)
     ) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         // Status Badge + Timestamp
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
@@ -258,11 +258,11 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
                 MaterialTheme.colorScheme.primaryContainer
               } else {
                 MaterialTheme.colorScheme.errorContainer
-              }
+              },
           ) {
             Row(
               verticalAlignment = Alignment.CenterVertically,
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+              modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
               Icon(
                 imageVector =
@@ -274,7 +274,7 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
                   } else {
                     MaterialTheme.colorScheme.onErrorContainer
                   },
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(14.dp),
               )
               Spacer(modifier = Modifier.width(4.dp))
               Text(
@@ -291,7 +291,7 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
                     MaterialTheme.colorScheme.onPrimaryContainer
                   } else {
                     MaterialTheme.colorScheme.onErrorContainer
-                  }
+                  },
               )
             }
           }
@@ -302,20 +302,20 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
             text = formattedDate,
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
           )
         }
 
         // Delete single entry action
         IconButton(
           onClick = onDelete,
-          modifier = Modifier.size(32.dp).testTag("sync_history_delete_btn_${item.id}")
+          modifier = Modifier.size(32.dp).testTag("sync_history_delete_btn_${item.id}"),
         ) {
           Icon(
             imageVector = Icons.Default.DeleteOutline,
             contentDescription = stringResource(R.string.sync_history_delete_item_desc),
             tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(18.dp),
           )
         }
       }
@@ -329,7 +329,7 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
         fontWeight = FontWeight.Normal,
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 3,
-        overflow = TextOverflow.Ellipsis
+        overflow = TextOverflow.Ellipsis,
       )
 
       Spacer(modifier = Modifier.height(8.dp))
@@ -338,20 +338,20 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
           text = "${stringResource(R.string.sync_history_cached_label)} ${item.cachedGistsCount}",
           fontSize = 11.sp,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
-          fontWeight = FontWeight.Medium
+          fontWeight = FontWeight.Medium,
         )
         if (item.syncedCount > 0) {
           Text(
             text = "${stringResource(R.string.sync_history_synced_label)} ${item.syncedCount}",
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
           )
         }
         if (item.failedCount > 0) {
@@ -359,14 +359,14 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
             text = "${stringResource(R.string.sync_history_failed_label)} ${item.failedCount}",
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.error,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
           )
         }
         Text(
           text = "${stringResource(R.string.sync_history_trigger_label)} ${item.trigger}",
           fontSize = 11.sp,
           color = MaterialTheme.colorScheme.outline,
-          fontWeight = FontWeight.Normal
+          fontWeight = FontWeight.Normal,
         )
       }
     }

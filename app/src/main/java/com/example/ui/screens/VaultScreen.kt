@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entity.GistWithFiles
+import com.example.data.local.search.GistFullTextSearchEngine
 import com.example.ui.components.GistBatchDeleteDialog
 import com.example.ui.components.GistBatchTagDialog
 import com.example.ui.components.GistBulkActionBar
@@ -75,7 +76,7 @@ fun VaultScreen(
   onBatchStar: ((List<String>, Boolean) -> Unit)? = null,
   onBatchAddTag: ((List<String>, String) -> Unit)? = null,
   onBatchDelete: ((List<String>) -> Unit)? = null,
-  onQuickPreview: ((GistWithFiles) -> Unit)? = null
+  onQuickPreview: ((GistWithFiles) -> Unit)? = null,
 ) {
   var viewAllLocalGists by remember { mutableStateOf(false) }
 
@@ -84,12 +85,12 @@ fun VaultScreen(
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
           text = "Switch View Mode:",
           fontSize = 12.sp,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           Box(
@@ -99,19 +100,19 @@ fun VaultScreen(
                 .clickable { viewAllLocalGists = false }
                 .padding(horizontal = 10.dp, vertical = 4.dp)
                 .testTag("switch_to_unsynced_drafts_button"),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
           ) {
             Text(
               text = "Unsynced Drafts",
               fontSize = 11.sp,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
           Box(
             modifier =
               Modifier.background(
                   MaterialTheme.colorScheme.primaryContainer,
-                  RoundedCornerShape(8.dp)
+                  RoundedCornerShape(8.dp),
                 )
                 .padding(horizontal = 10.dp, vertical = 4.dp)
           ) {
@@ -119,7 +120,7 @@ fun VaultScreen(
               text = "All Local Gists",
               fontSize = 11.sp,
               fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onPrimaryContainer
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
           }
         }
@@ -136,7 +137,7 @@ fun VaultScreen(
         onPreview = onPreview,
         onCreateDraftClick = onCreateDraftClick,
         isRefreshing = isRefreshing,
-        onRefresh = onRefresh
+        onRefresh = onRefresh,
       )
     }
   } else {
@@ -156,21 +157,10 @@ fun VaultScreen(
               .thenByDescending { it.gist.createdAt }
           )
         } else {
-          draftGists
-            .filter { item ->
-              val desc = item.gist.description ?: ""
-              val matchesDescription = desc.contains(searchQuery, ignoreCase = true)
-              val matchesFiles =
-                item.files.any { file ->
-                  file.filename.contains(searchQuery, ignoreCase = true) ||
-                    file.content.contains(searchQuery, ignoreCase = true)
-                }
-              matchesDescription || matchesFiles
-            }
-            .sortedWith(
-              compareByDescending<GistWithFiles> { it.gist.isPinned }
-                .thenByDescending { it.gist.createdAt }
-            )
+          val matched = draftGists.filter { item ->
+            GistFullTextSearchEngine.matchesGist(item, searchQuery)
+          }
+          GistFullTextSearchEngine.rankSearchResults(matched, searchQuery)
         }
       }
 
@@ -180,19 +170,19 @@ fun VaultScreen(
         Row(
           modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
           horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
             text = "Vault Mode:",
             fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
               modifier =
                 Modifier.background(
                     MaterialTheme.colorScheme.primaryContainer,
-                    RoundedCornerShape(8.dp)
+                    RoundedCornerShape(8.dp),
                   )
                   .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
@@ -200,7 +190,7 @@ fun VaultScreen(
                 text = "Unsynced Drafts",
                 fontSize = 11.sp,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
               )
             }
             Box(
@@ -210,12 +200,12 @@ fun VaultScreen(
                   .clickable { viewAllLocalGists = true }
                   .padding(horizontal = 10.dp, vertical = 4.dp)
                   .testTag("switch_to_all_local_gists_button"),
-              contentAlignment = Alignment.Center
+              contentAlignment = Alignment.Center,
             ) {
               Text(
                 text = "All Local Gists (${gists.size})",
                 fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
           }
@@ -230,19 +220,19 @@ fun VaultScreen(
             Icon(
               imageVector = Icons.Default.Search,
               contentDescription = "Search icon",
-              tint = MaterialTheme.colorScheme.onSurfaceVariant
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           },
           trailingIcon = {
             if (searchQuery.isNotEmpty()) {
               IconButton(
                 onClick = { onSearchQueryChange("") },
-                modifier = Modifier.testTag("clear_vault_search_button")
+                modifier = Modifier.testTag("clear_vault_search_button"),
               ) {
                 Icon(
                   imageVector = Icons.Default.Close,
                   contentDescription = "Clear search",
-                  tint = MaterialTheme.colorScheme.onSurfaceVariant
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
             }
@@ -257,38 +247,38 @@ fun VaultScreen(
               unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
               focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
               unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
-            )
+            ),
         )
 
         Row(
           modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
           horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically
+          verticalAlignment = Alignment.CenterVertically,
         ) {
           Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Text(
               text = "Unsaved Drafts & Local Vault",
               fontSize = 12.sp,
               fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
               color = MaterialTheme.colorScheme.primary,
-              letterSpacing = 1.sp
+              letterSpacing = 1.sp,
             )
             IconButton(
               onClick = {
                 isMultiSelectMode = !isMultiSelectMode
                 if (!isMultiSelectMode) selectedGistIds = emptySet()
               },
-              modifier = Modifier.testTag("btn_vault_toggle_multiselect")
+              modifier = Modifier.testTag("btn_vault_toggle_multiselect"),
             ) {
               Icon(
                 imageVector = Icons.Default.Checklist,
                 contentDescription = "Toggle Multiselect",
                 tint =
                   if (isMultiSelectMode) MaterialTheme.colorScheme.primary
-                  else MaterialTheme.colorScheme.onSurfaceVariant
+                  else MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
           }
@@ -296,7 +286,7 @@ fun VaultScreen(
             modifier =
               Modifier.background(
                   MaterialTheme.colorScheme.primaryContainer,
-                  RoundedCornerShape(10.dp)
+                  RoundedCornerShape(10.dp),
                 )
                 .padding(horizontal = 8.dp, vertical = 2.dp)
           ) {
@@ -304,7 +294,7 @@ fun VaultScreen(
               text = "${filtered.size} Unsynced",
               fontSize = 11.sp,
               fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onPrimaryContainer
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
           }
         }
@@ -355,7 +345,7 @@ fun VaultScreen(
             onExitSelection = {
               isMultiSelectMode = false
               selectedGistIds = emptySet()
-            }
+            },
           )
           Spacer(modifier = Modifier.height(8.dp))
         }
@@ -367,7 +357,7 @@ fun VaultScreen(
               onBatchAddTag?.invoke(ids, tag)
               showBatchTagDialog = false
             },
-            onDismiss = { showBatchTagDialog = false }
+            onDismiss = { showBatchTagDialog = false },
           )
         }
 
@@ -385,13 +375,13 @@ fun VaultScreen(
               isMultiSelectMode = false
               showBatchDeleteDialog = false
             },
-            onDismiss = { showBatchDeleteDialog = false }
+            onDismiss = { showBatchDeleteDialog = false },
           )
         }
 
         LazyColumn(
           modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(12.dp)
+          verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
           if (!isMultiSelectMode) {
             item {
@@ -404,7 +394,7 @@ fun VaultScreen(
                     .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
                     .clickable(onClick = onCreateDraftClick)
                     .padding(vertical = 24.dp),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
               ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                   Box(
@@ -412,12 +402,12 @@ fun VaultScreen(
                       Modifier.size(40.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surface),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                   ) {
                     Icon(
                       imageVector = Icons.Default.Add,
                       contentDescription = "Add Draft",
-                      tint = MaterialTheme.colorScheme.primary
+                      tint = MaterialTheme.colorScheme.primary,
                     )
                   }
                   Spacer(modifier = Modifier.height(8.dp))
@@ -425,12 +415,12 @@ fun VaultScreen(
                     text = "New Local Draft",
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                     fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                   )
                   Text(
                     text = "Auto-tracks with isLocalOnly: true",
                     fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                 }
               }
@@ -441,12 +431,12 @@ fun VaultScreen(
             item {
               Box(
                 modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
               ) {
                 Text(
                   text = "No offline changes or local drafts.",
                   fontSize = 13.sp,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
             }
@@ -469,7 +459,7 @@ fun VaultScreen(
 
               Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
               ) {
                 if (isMultiSelectMode) {
                   Checkbox(
@@ -480,7 +470,7 @@ fun VaultScreen(
                         else selectedGistIds - item.gist.id
                     },
                     modifier =
-                      Modifier.padding(end = 8.dp).testTag("checkbox_select_${item.gist.id}")
+                      Modifier.padding(end = 8.dp).testTag("checkbox_select_${item.gist.id}"),
                   )
                 }
                 Box(modifier = Modifier.weight(1f)) {
@@ -503,42 +493,42 @@ fun VaultScreen(
                             Alignment.CenterStart
                           } else {
                             Alignment.CenterEnd
-                          }
+                          },
                       ) {
                         if (isDismissed) {
                           Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                           ) {
                             if (dismissState.targetValue == SwipeToDismissBoxValue.StartToEnd) {
                               Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Swipe to delete",
-                                tint = MaterialTheme.colorScheme.onErrorContainer
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
                               )
                               Text(
                                 text = "Delete",
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                fontSize = 14.sp
+                                fontSize = 14.sp,
                               )
                             } else {
                               Text(
                                 text = "Delete",
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                fontSize = 14.sp
+                                fontSize = 14.sp,
                               )
                               Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Swipe to delete",
-                                tint = MaterialTheme.colorScheme.onErrorContainer
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
                               )
                             }
                           }
                         }
                       }
-                    }
+                    },
                   ) {
                     GistCard(
                       item = item,
@@ -550,7 +540,8 @@ fun VaultScreen(
                       onQuickPreview =
                         if (onQuickPreview != null) {
                           { onQuickPreview(item) }
-                        } else null
+                        } else null,
+                      searchQuery = searchQuery,
                     )
                   }
                 }
@@ -575,9 +566,9 @@ fun VaultScreen(
             isRefreshing = isRefreshing,
             modifier = Modifier.align(Alignment.TopCenter).testTag("vault_pull_refresh_indicator"),
             containerColor = MaterialTheme.colorScheme.surface,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
           )
-        }
+        },
       ) {
         vaultContent()
       }

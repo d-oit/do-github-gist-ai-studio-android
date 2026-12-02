@@ -64,7 +64,7 @@ class BackupImportExportTest {
         gistDao = db.gistDao(),
         apiService = fakeApi,
         configPrefs = configPrefs,
-        contentEncryptor = encryptor
+        contentEncryptor = encryptor,
       )
   }
 
@@ -94,7 +94,7 @@ class BackupImportExportTest {
         isStarred = false,
         isStarredDirty = false,
         tags = listOf("android", "kotlin"),
-        ownerId = 42
+        ownerId = 42,
       )
     val file =
       GistFileEntity(
@@ -105,7 +105,7 @@ class BackupImportExportTest {
         language = "Kotlin",
         rawUrl = "",
         size = 25L,
-        content = "println(\"Hello World\")"
+        content = "println(\"Hello World\")",
       )
 
     val gistWithFiles = listOf(GistWithFiles(gist = gist, files = listOf(file)))
@@ -122,7 +122,7 @@ class BackupImportExportTest {
         context = context,
         uri = uri,
         ioDispatcher = testDispatcher,
-        mainDispatcher = testDispatcher
+        mainDispatcher = testDispatcher,
       ) { success, msg ->
         exportResultSuccess = success
         exportResultMessage = msg
@@ -192,7 +192,7 @@ class BackupImportExportTest {
         context = context,
         uri = uri,
         ioDispatcher = testDispatcher,
-        mainDispatcher = testDispatcher
+        mainDispatcher = testDispatcher,
       ) { success, _, count ->
         importSuccess = success
         importedCount = count
@@ -226,7 +226,7 @@ class BackupImportExportTest {
         context = context,
         uri = uri,
         ioDispatcher = testDispatcher,
-        mainDispatcher = testDispatcher
+        mainDispatcher = testDispatcher,
       ) { success, msg, _ ->
         importSuccess = success
         errorMessage = msg
@@ -243,7 +243,7 @@ class BackupImportExportTest {
       description = "Roundtrip description",
       files = listOf("Test.kt" to "fun main() = println(42)"),
       isPublic = false,
-      isPinned = true
+      isPinned = true,
     )
 
     val initialGists = repository.allGists.first()
@@ -259,7 +259,7 @@ class BackupImportExportTest {
         context = context,
         uri = uri,
         ioDispatcher = testDispatcher,
-        mainDispatcher = testDispatcher
+        mainDispatcher = testDispatcher,
       ) { success, _ ->
         assertTrue(success)
       }
@@ -278,7 +278,7 @@ class BackupImportExportTest {
         context = context,
         uri = uri,
         ioDispatcher = testDispatcher,
-        mainDispatcher = testDispatcher
+        mainDispatcher = testDispatcher,
       ) { success, _, count ->
         assertTrue(success)
         assertEquals(1, count)

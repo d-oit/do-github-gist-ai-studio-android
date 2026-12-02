@@ -69,7 +69,7 @@ class AdaptiveLayoutTest {
         appConfiguration =
           object : com.example.core.config.AppConfiguration {
             override fun geminiApiKeyOrNull(): String? = "fake_key"
-          }
+          },
       )
   }
 
@@ -125,7 +125,7 @@ class AdaptiveLayoutTest {
           },
           detailPane = {
             Text("Right Detail Pane Content", modifier = Modifier.testTag("mock_right_pane"))
-          }
+          },
         )
       }
     }
@@ -176,7 +176,7 @@ class AdaptiveLayoutTest {
         filename = "adaptive_demo.kt",
         content = "fun main() = println(\"Adaptive\")",
         isPublic = true,
-        isPinned = false
+        isPinned = false,
       )
       testDispatcher.scheduler.advanceUntilIdle()
 

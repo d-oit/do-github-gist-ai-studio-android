@@ -73,7 +73,7 @@ fun AuthStatusIndicatorChip(
   token: String,
   ownerLogin: String,
   onClick: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   val isAuthenticated = token.trim().isNotEmpty()
   val statusColor = if (isAuthenticated) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error
@@ -91,13 +91,13 @@ fun AuthStatusIndicatorChip(
       modifier
         .defaultMinSize(
           minWidth = AUTH_CHIP_MIN_TOUCH_TARGET_DP.dp,
-          minHeight = AUTH_CHIP_MIN_TOUCH_TARGET_DP.dp
+          minHeight = AUTH_CHIP_MIN_TOUCH_TARGET_DP.dp,
         )
         .widthIn(max = AUTH_CHIP_MAX_WIDTH_DP.dp)
         .clip(RoundedCornerShape(AUTH_CHIP_CORNER_RADIUS_DP.dp))
         .clickable(onClick = onClick)
         .testTag("auth_status_chip"),
-    contentAlignment = Alignment.Center
+    contentAlignment = Alignment.Center,
   ) {
     Surface(
       shape = RoundedCornerShape(AUTH_CHIP_CORNER_RADIUS_DP.dp),
@@ -105,17 +105,17 @@ fun AuthStatusIndicatorChip(
       border =
         androidx.compose.foundation.BorderStroke(
           1.dp,
-          statusColor.copy(alpha = AUTH_CHIP_BORDER_ALPHA)
-        )
+          statusColor.copy(alpha = AUTH_CHIP_BORDER_ALPHA),
+        ),
     ) {
       Row(
         modifier =
           Modifier.padding(
             horizontal = AUTH_CHIP_HORIZONTAL_PADDING_DP.dp,
-            vertical = AUTH_CHIP_VERTICAL_PADDING_DP.dp
+            vertical = AUTH_CHIP_VERTICAL_PADDING_DP.dp,
           ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AUTH_CHIP_ITEM_SPACING_DP.dp)
+        horizontalArrangement = Arrangement.spacedBy(AUTH_CHIP_ITEM_SPACING_DP.dp),
       ) {
         Box(
           modifier =
@@ -125,7 +125,7 @@ fun AuthStatusIndicatorChip(
           imageVector = if (isAuthenticated) Icons.Default.Key else Icons.Default.KeyOff,
           contentDescription = "Auth Status",
           tint = statusColor,
-          modifier = Modifier.size(AUTH_CHIP_ICON_SIZE_DP.dp)
+          modifier = Modifier.size(AUTH_CHIP_ICON_SIZE_DP.dp),
         )
         Text(
           text = labelText,
@@ -134,7 +134,7 @@ fun AuthStatusIndicatorChip(
           color = statusColor,
           maxLines = 1,
           softWrap = false,
-          overflow = TextOverflow.Ellipsis
+          overflow = TextOverflow.Ellipsis,
         )
       }
     }
@@ -152,7 +152,7 @@ fun AuthStatusDialog(
   onUpdateToken: (String) -> Unit,
   onVerifyToken: () -> Unit,
   onClearToken: () -> Unit,
-  onDismiss: () -> Unit
+  onDismiss: () -> Unit,
 ) {
   if (!show) return
 
@@ -166,26 +166,26 @@ fun AuthStatusDialog(
     title = {
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Icon(
           imageVector = if (isAuthenticated) Icons.Default.Key else Icons.Default.KeyOff,
           contentDescription = null,
           tint = if (isAuthenticated) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-          modifier = Modifier.size(24.dp)
+          modifier = Modifier.size(24.dp),
         )
         Text(
           text = "GitHub PAT Authentication",
           fontWeight = FontWeight.Bold,
           fontSize = 18.sp,
-          color = MaterialTheme.colorScheme.onSurface
+          color = MaterialTheme.colorScheme.onSurface,
         )
       }
     },
     text = {
       Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         // Current Status Card
         Surface(
@@ -197,28 +197,28 @@ fun AuthStatusDialog(
             androidx.compose.foundation.BorderStroke(
               1.dp,
               if (isAuthenticated) Color(0xFF2E7D32).copy(alpha = 0.3f)
-              else MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
+              else MaterialTheme.colorScheme.error.copy(alpha = 0.3f),
             ),
-          modifier = Modifier.fillMaxWidth().testTag("auth_status_info_card")
+          modifier = Modifier.fillMaxWidth().testTag("auth_status_info_card"),
         ) {
           Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
           ) {
             Icon(
               imageVector =
                 if (isAuthenticated) Icons.Default.CheckCircle else Icons.Default.ErrorOutline,
               contentDescription = null,
               tint = if (isAuthenticated) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-              modifier = Modifier.size(22.dp)
+              modifier = Modifier.size(22.dp),
             )
             Column {
               Text(
                 text = if (isAuthenticated) "Authenticated" else "Unauthenticated (No Token)",
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
                 text =
@@ -230,7 +230,7 @@ fun AuthStatusDialog(
                     "Provide a GitHub Personal Access Token with 'gist' scope to enable cloud synchronization."
                   },
                 fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
           }
@@ -240,7 +240,7 @@ fun AuthStatusDialog(
           text = "Personal Access Token (PAT)",
           fontWeight = FontWeight.SemiBold,
           fontSize = 13.sp,
-          color = MaterialTheme.colorScheme.onSurface
+          color = MaterialTheme.colorScheme.onSurface,
         )
 
         OutlinedTextField(
@@ -257,13 +257,13 @@ fun AuthStatusDialog(
           trailingIcon = {
             IconButton(
               onClick = { isTokenVisible = !isTokenVisible },
-              modifier = Modifier.testTag("auth_toggle_visibility")
+              modifier = Modifier.testTag("auth_toggle_visibility"),
             ) {
               Icon(
                 imageVector =
                   if (isTokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                 contentDescription = if (isTokenVisible) "Hide token" else "Show token",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
           },
@@ -271,9 +271,9 @@ fun AuthStatusDialog(
           colors =
             OutlinedTextFieldDefaults.colors(
               focusedBorderColor = MaterialTheme.colorScheme.primary,
-              unfocusedBorderColor = MaterialTheme.colorScheme.outline
+              unfocusedBorderColor = MaterialTheme.colorScheme.outline,
             ),
-          shape = RoundedCornerShape(12.dp)
+          shape = RoundedCornerShape(12.dp),
         )
 
         // Verification Status Feedback
@@ -282,54 +282,54 @@ fun AuthStatusDialog(
             is TokenVerificationState.Verifying -> {
               Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
               ) {
                 CircularProgressIndicator(
                   modifier = Modifier.size(16.dp),
                   strokeWidth = 2.dp,
-                  color = MaterialTheme.colorScheme.primary
+                  color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                   text = "Verifying token with GitHub...",
                   fontSize = 12.sp,
-                  color = MaterialTheme.colorScheme.primary
+                  color = MaterialTheme.colorScheme.primary,
                 )
               }
             }
             is TokenVerificationState.Success -> {
               Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
               ) {
                 Icon(
                   imageVector = Icons.Default.CheckCircle,
                   contentDescription = null,
                   tint = Color(0xFF2E7D32),
-                  modifier = Modifier.size(16.dp)
+                  modifier = Modifier.size(16.dp),
                 )
                 Text(
                   text = "Token verified & saved successfully!",
                   fontSize = 12.sp,
                   fontWeight = FontWeight.Medium,
-                  color = Color(0xFF2E7D32)
+                  color = Color(0xFF2E7D32),
                 )
               }
             }
             is TokenVerificationState.Error -> {
               Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
               ) {
                 Icon(
                   imageVector = Icons.Default.ErrorOutline,
                   contentDescription = null,
                   tint = MaterialTheme.colorScheme.error,
-                  modifier = Modifier.size(16.dp)
+                  modifier = Modifier.size(16.dp),
                 )
                 Text(
                   text = verificationState.message,
                   fontSize = 12.sp,
-                  color = MaterialTheme.colorScheme.error
+                  color = MaterialTheme.colorScheme.error,
                 )
               }
             }
@@ -339,7 +339,7 @@ fun AuthStatusDialog(
 
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp)
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Button(
             onClick = onVerifyToken,
@@ -347,16 +347,16 @@ fun AuthStatusDialog(
             colors =
               ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                contentColor = MaterialTheme.colorScheme.onPrimary,
               ),
             shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.weight(1f).height(44.dp).testTag("auth_save_button")
+            modifier = Modifier.weight(1f).height(44.dp).testTag("auth_save_button"),
           ) {
             if (isVerifying) {
               CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimary
+                color = MaterialTheme.colorScheme.onPrimary,
               )
             } else {
               Text("Verify & Save Token", fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -369,7 +369,7 @@ fun AuthStatusDialog(
               colors =
                 ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
               shape = RoundedCornerShape(10.dp),
-              modifier = Modifier.height(44.dp).testTag("auth_clear_button")
+              modifier = Modifier.height(44.dp).testTag("auth_clear_button"),
             ) {
               Text("Clear", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             }
@@ -384,6 +384,6 @@ fun AuthStatusDialog(
     },
     containerColor = MaterialTheme.colorScheme.surface,
     shape = RoundedCornerShape(28.dp),
-    modifier = Modifier.testTag("auth_status_dialog")
+    modifier = Modifier.testTag("auth_status_dialog"),
   )
 }

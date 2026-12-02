@@ -1,21 +1,29 @@
 package com.example.data.repository
 
 import com.example.data.local.entity.GistWithFiles
+import com.example.data.local.search.GistFullTextSearchEngine
 import com.example.data.remote.model.GistFileRequest
 import com.example.data.remote.model.GistRequest
 import com.example.data.remote.model.GistResponse
+import kotlinx.coroutines.sync.withLock
 
 private const val HTTP_NO_CONTENT = 204
 private const val HTTP_NOT_FOUND = 404
 
-suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<String> {
+suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<String> =
+  syncMutex.withLock {
+    syncWithGitHubLocked(trigger)
+  }
+
+private suspend fun GistRepository.syncWithGitHubLocked(trigger: String): Result<String> {
   if (configPrefs.getGithubToken().trim().isEmpty()) {
     val msg = "GitHub token is not configured"
     recordSyncEvent(status = "ERROR", message = msg, failedCount = 1, trigger = trigger)
     return Result.failure(Exception(msg))
   }
   val unsynced = getUnsynchronizedGists()
-  if (unsynced.isEmpty()) {
+  val unsyncedComments = getUnsynchronizedComments()
+  if (unsynced.isEmpty() && unsyncedComments.isEmpty()) {
     return try {
       val fetchResult = fetchFromRemoteConditional(page = 1)
       if (fetchResult.isSuccess) {
@@ -31,7 +39,7 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
           status = "SUCCESS",
           message = msg,
           cachedCount = cachedCount,
-          trigger = trigger
+          trigger = trigger,
         )
         Result.success(msg)
       } else {
@@ -40,7 +48,7 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
           status = "ERROR",
           message = error.localizedMessage ?: "Remote fetch failed",
           failedCount = 1,
-          trigger = trigger
+          trigger = trigger,
         )
         Result.failure(error)
       }
@@ -49,7 +57,7 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
         status = "ERROR",
         message = e.localizedMessage ?: "Remote fetch failed",
         failedCount = 1,
-        trigger = trigger
+        trigger = trigger,
       )
       Result.failure(e)
     }
@@ -64,7 +72,8 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
       if (item.gist.isDeleted) {
         val response = apiService.deleteGist(item.gist.id)
         if (response.isSuccessful || response.code() == HTTP_NOT_FOUND) {
-          gistDao.deleteGistById(item.gist.id)
+          gistDao.deleteGistAndFtsById(item.gist.id)
+          gistCommentDao?.deleteCommentsForGist(item.gist.id)
           successCount++
         } else {
           failCount++
@@ -74,14 +83,26 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
         val matchingGist = findMatchingSyncedGist(syncedGists, item)
 
         if (matchingGist != null) {
-          val updatedSyncedGist =
-            matchingGist.gist.copy(
-              isPinned = item.gist.isPinned || matchingGist.gist.isPinned,
-              isStarred = item.gist.isStarred || matchingGist.gist.isStarred,
-              tags = (matchingGist.gist.tags + item.gist.tags).distinct()
-            )
-          gistDao.deleteGistById(item.gist.id)
-          gistDao.insertGist(updatedSyncedGist)
+          val mergedPinned = item.gist.isPinned || matchingGist.gist.isPinned
+          val mergedStarred = item.gist.isStarred || matchingGist.gist.isStarred
+          val mergedTags = (matchingGist.gist.tags + item.gist.tags).distinct()
+          val needsRemoteStar = item.gist.isStarred && !matchingGist.gist.isStarred
+          var starDirty = matchingGist.gist.isStarredDirty
+          if (needsRemoteStar) {
+            starDirty =
+              try {
+                val starResp = apiService.starGist(matchingGist.gist.id)
+                !(starResp.isSuccessful || starResp.code() == HTTP_NO_CONTENT)
+              } catch (e: Exception) {
+                true
+              }
+          }
+          gistCommentDao?.remapGistId(item.gist.id, matchingGist.gist.id)
+          gistDao.deleteGistAndFtsById(item.gist.id)
+          gistDao.updatePinState(matchingGist.gist.id, mergedPinned)
+          gistDao.updateStarState(matchingGist.gist.id, mergedStarred, starDirty)
+          gistDao.updateTags(matchingGist.gist.id, mergedTags)
+          reindexGistFts(matchingGist.gist.id)
           successCount++
         } else {
           val fileRequests =
@@ -92,29 +113,32 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
             GistRequest(
               description = item.gist.description,
               isPublic = item.gist.isPublic,
-              files = fileRequests
+              files = fileRequests,
             )
           val response = apiService.createGist(request)
           val remoteId = response.id
           if (remoteId.isNullOrBlank()) {
             failCount++
           } else {
+            var starSynced = !item.gist.isStarred
             if (item.gist.isStarred) {
               try {
-                apiService.starGist(remoteId)
+                val starResp = apiService.starGist(remoteId)
+                starSynced = starResp.isSuccessful || starResp.code() == HTTP_NO_CONTENT
               } catch (e: Exception) {
-                // Keep synced gist even if optional star request fails
+                starSynced = false
               }
             }
-            gistDao.deleteGistById(item.gist.id)
+            gistCommentDao?.remapGistId(item.gist.id, remoteId)
+            gistDao.deleteGistAndFtsById(item.gist.id)
             saveResponseToDb(
               response = response,
               isPinned = item.gist.isPinned,
               isLocalOnly = false,
               isDirty = false,
               isStarred = item.gist.isStarred,
-              isStarredDirty = false,
-              overrideTags = item.gist.tags
+              isStarredDirty = !starSynced,
+              overrideTags = item.gist.tags,
             )
             successCount++
           }
@@ -158,7 +182,7 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
               GistRequest(
                 description = item.gist.description,
                 isPublic = item.gist.isPublic,
-                files = fileRequests
+                files = fileRequests,
               )
             val response = apiService.updateGist(item.gist.id, request)
             saveResponseToDb(
@@ -168,12 +192,13 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
               isDirty = false,
               isStarred = isStarred,
               isStarredDirty = isStarredDirty,
-              overrideTags = item.gist.tags
+              overrideTags = item.gist.tags,
             )
             successCount++
           }
         } else if (item.gist.isStarredDirty && !isStarredDirty) {
-          gistDao.insertGist(item.gist.copy(isStarred = isStarred, isStarredDirty = false))
+          gistDao.updateStarState(id = item.gist.id, isStarred = isStarred, isStarredDirty = false)
+          invalidateStarredEtag()
           successCount++
         } else if (item.gist.isStarredDirty) {
           failCount++
@@ -183,6 +208,10 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
       failCount++
     }
   }
+
+  val (commentSyncedCount, commentFailCount) = syncPendingComments()
+  successCount += commentSyncedCount
+  failCount += commentFailCount
 
   if (successCount > 0) {
     configPrefs.clearAllEtags()
@@ -197,7 +226,7 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
         status = "ERROR",
         message = e.localizedMessage ?: "Failed to refresh from remote",
         failedCount = 1,
-        trigger = trigger
+        trigger = trigger,
       )
       return Result.failure(e)
     }
@@ -213,7 +242,7 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
         syncedCount = successCount,
         failedCount = failCount + conflictCount,
         cachedCount = cachedCount,
-        trigger = trigger
+        trigger = trigger,
       )
       Result.failure(Exception(conflictMsg))
     }
@@ -224,7 +253,7 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
         message = msg,
         syncedCount = successCount,
         cachedCount = cachedCount,
-        trigger = trigger
+        trigger = trigger,
       )
       Result.success(msg)
     }
@@ -241,7 +270,7 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
         syncedCount = successCount,
         failedCount = failCount,
         cachedCount = cachedCount,
-        trigger = trigger
+        trigger = trigger,
       )
       Result.failure(Exception(errorDetails))
     }
@@ -250,7 +279,7 @@ suspend fun GistRepository.syncWithGitHub(trigger: String = "MANUAL"): Result<St
 
 private fun findMatchingSyncedGist(
   syncedGists: List<GistWithFiles>,
-  localDraft: GistWithFiles
+  localDraft: GistWithFiles,
 ): GistWithFiles? {
   return syncedGists.find { synced ->
     val descMatches =
@@ -286,7 +315,7 @@ private suspend fun GistRepository.detectRemoteConflict(item: GistWithFiles): Co
     localGist = item,
     remoteGist = remoteLatest,
     reason =
-      "Remote Gist was updated on GitHub ($remoteUpdatedAt) since last sync ($baselineUpdatedAt)."
+      "Remote Gist was updated on GitHub ($remoteUpdatedAt) since last sync ($baselineUpdatedAt).",
   )
 }
 
@@ -297,7 +326,7 @@ suspend fun GistRepository.saveResponseToDb(
   isDirty: Boolean,
   isStarred: Boolean = false,
   isStarredDirty: Boolean = false,
-  overrideTags: List<String>? = null
+  overrideTags: List<String>? = null,
 ) {
   val id = response.id ?: return
   val existing = gistDao.getGistById(id)
@@ -315,13 +344,14 @@ suspend fun GistRepository.saveResponseToDb(
       tags = tags,
       ownerLogin = configPrefs.getOwnerLogin(),
       ownerId = configPrefs.getOwnerId(),
-      ownerAvatarUrl = configPrefs.getOwnerAvatarUrl()
+      ownerAvatarUrl = configPrefs.getOwnerAvatarUrl(),
     )
 
   val rawFiles = GistMapper.mapToFiles(response, id) { detectLanguage(it) }
   val encryptedFiles = rawFiles.map { file -> file.copy(content = encryptContent(file.content)) }
+  val ftsEntry = GistFullTextSearchEngine.buildFtsEntity(entity, rawFiles)
 
-  gistDao.upsertGistWithFiles(entity, encryptedFiles)
+  gistDao.upsertGistWithFilesAndFts(entity, encryptedFiles, ftsEntry)
 }
 
 fun parseGistId(input: String?): String? {

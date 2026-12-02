@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,14 +35,18 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.local.entity.GistWithFiles
+import com.example.ui.theme.StarAmber
 
 @Composable
 fun GistDetailTopBar(
@@ -53,17 +60,17 @@ fun GistDetailTopBar(
   isForking: Boolean,
   onToggleStar: () -> Unit,
   onTogglePin: () -> Unit,
-  onShare: (() -> Unit)? = null
+  onShare: (() -> Unit)? = null,
 ) {
   Surface(
     color = MaterialTheme.colorScheme.background,
     tonalElevation = 2.dp,
-    modifier = Modifier.fillMaxWidth().statusBarsPadding()
+    modifier = Modifier.fillMaxWidth().statusBarsPadding(),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween
+      horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         if (showBackArrow) {
@@ -71,7 +78,7 @@ fun GistDetailTopBar(
             Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowBack,
               contentDescription = "Back",
-              tint = MaterialTheme.colorScheme.onBackground
+              tint = MaterialTheme.colorScheme.onBackground,
             )
           }
           Spacer(modifier = Modifier.width(8.dp))
@@ -80,7 +87,7 @@ fun GistDetailTopBar(
           text = "Gist Details",
           fontSize = 18.sp,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onBackground
+          color = MaterialTheme.colorScheme.onBackground,
         )
       }
 
@@ -88,7 +95,7 @@ fun GistDetailTopBar(
         if (hasViewModel && !item.gist.isLocalOnly) {
           IconButton(
             onClick = onToggleRevisions,
-            modifier = Modifier.testTag("detail_revisions_toggle_button")
+            modifier = Modifier.testTag("detail_revisions_toggle_button"),
           ) {
             Icon(
               imageVector = Icons.Default.History,
@@ -96,7 +103,7 @@ fun GistDetailTopBar(
               tint =
                 if (activeDetailTab == "revisions") MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(22.dp)
+              modifier = Modifier.size(22.dp),
             )
           }
         }
@@ -106,26 +113,38 @@ fun GistDetailTopBar(
               CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 1.5.dp,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
               )
             } else {
               Icon(
                 imageVector = Icons.AutoMirrored.Filled.CallSplit,
                 contentDescription = "Fork Gist",
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(22.dp),
               )
             }
           }
         }
+        val starScale by
+          animateFloatAsState(
+            targetValue = if (item.gist.isStarred) 1.12f else 1f,
+            animationSpec =
+              spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMedium,
+              ),
+            label = "detail_star_scale",
+          )
         IconButton(onClick = onToggleStar, modifier = Modifier.testTag("detail_star_button")) {
           Icon(
             imageVector = if (item.gist.isStarred) Icons.Default.Star else Icons.Default.StarBorder,
-            contentDescription = "Star",
+            contentDescription =
+              stringResource(
+                if (item.gist.isStarred) R.string.star_action_unstar else R.string.star_action_star
+              ),
             tint =
-              if (item.gist.isStarred) Color(0xFFFFA000)
-              else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(22.dp)
+              if (item.gist.isStarred) StarAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp).scale(starScale),
           )
         }
         IconButton(onClick = onTogglePin, modifier = Modifier.testTag("detail_pin_button")) {
@@ -136,7 +155,7 @@ fun GistDetailTopBar(
             tint =
               if (item.gist.isPinned) MaterialTheme.colorScheme.primary
               else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(22.dp),
           )
         }
         if (onShare != null) {
@@ -145,7 +164,7 @@ fun GistDetailTopBar(
               imageVector = Icons.Default.Share,
               contentDescription = "Share",
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(22.dp)
+              modifier = Modifier.size(22.dp),
             )
           }
         }
@@ -158,17 +177,17 @@ fun GistDetailTopBar(
 fun GistDetailBottomBar(
   onDelete: () -> Unit,
   onEdit: () -> Unit,
-  editButtonText: String = "Edit Draft"
+  editButtonText: String = "Edit Draft",
 ) {
   Surface(
     color = MaterialTheme.colorScheme.background,
     tonalElevation = 2.dp,
-    modifier = Modifier.fillMaxWidth().navigationBarsPadding()
+    modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(16.dp),
       horizontalArrangement = Arrangement.spacedBy(16.dp),
-      verticalAlignment = Alignment.CenterVertically
+      verticalAlignment = Alignment.CenterVertically,
     ) {
       OutlinedButton(
         onClick = onDelete,
@@ -176,12 +195,12 @@ fun GistDetailBottomBar(
           ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error),
         shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.weight(1f).height(48.dp).testTag("detail_delete_button")
+        modifier = Modifier.weight(1f).height(48.dp).testTag("detail_delete_button"),
       ) {
         Icon(
           imageVector = Icons.Default.Delete,
           contentDescription = null,
-          modifier = Modifier.size(18.dp)
+          modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text("Delete", fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -192,15 +211,15 @@ fun GistDetailBottomBar(
         colors =
           ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            contentColor = MaterialTheme.colorScheme.onPrimary,
           ),
         shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.weight(1f).height(48.dp).testTag("detail_edit_button")
+        modifier = Modifier.weight(1f).height(48.dp).testTag("detail_edit_button"),
       ) {
         Icon(
           imageVector = Icons.Default.Edit,
           contentDescription = null,
-          modifier = Modifier.size(18.dp)
+          modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(editButtonText, fontWeight = FontWeight.Bold, fontSize = 14.sp)

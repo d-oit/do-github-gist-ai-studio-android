@@ -26,7 +26,7 @@ object BackupImporter {
     uri: Uri,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
-    onResult: (Boolean, String, Int) -> Unit
+    onResult: (Boolean, String, Int) -> Unit,
   ): Job {
     return scope.launch(ioDispatcher) {
       try {
@@ -67,7 +67,7 @@ object BackupImporter {
               ownerLogin = item.ownerLogin,
               ownerId = item.ownerId,
               ownerAvatarUrl = item.ownerAvatarUrl,
-              tags = emptyList()
+              tags = emptyList(),
             )
 
           val fileEntities =
@@ -80,7 +80,7 @@ object BackupImporter {
                 language = file.language ?: repository.detectLanguage(file.filename),
                 rawUrl = "",
                 size = file.size,
-                content = file.content
+                content = file.content,
               )
             }
 

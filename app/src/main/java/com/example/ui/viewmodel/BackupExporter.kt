@@ -24,41 +24,40 @@ object BackupExporter {
     uri: Uri,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
-    onResult: (Boolean, String) -> Unit
+    onResult: (Boolean, String) -> Unit,
   ): Job {
     return scope.launch(ioDispatcher) {
       try {
-        val backupItems =
-          localGists.map { item ->
-            GistBackupItem(
-              id = item.gist.id,
-              description = item.gist.description,
-              htmlUrl = item.gist.htmlUrl,
-              url = item.gist.url,
-              createdAt = item.gist.createdAt,
-              updatedAt = item.gist.updatedAt,
-              isPublic = item.gist.isPublic,
-              isPinned = item.gist.isPinned,
-              isLocalOnly = item.gist.isLocalOnly,
-              isDirty = item.gist.isDirty,
-              isDeleted = item.gist.isDeleted,
-              isStarred = item.gist.isStarred,
-              isStarredDirty = item.gist.isStarredDirty,
-              ownerLogin = item.gist.ownerLogin,
-              ownerId = item.gist.ownerId,
-              ownerAvatarUrl = item.gist.ownerAvatarUrl,
-              files =
-                item.files.map { file ->
-                  GistBackupFile(
-                    filename = file.filename,
-                    content = file.content,
-                    type = file.type,
-                    language = file.language,
-                    size = file.size
-                  )
-                }
-            )
-          }
+        val backupItems = localGists.map { item ->
+          GistBackupItem(
+            id = item.gist.id,
+            description = item.gist.description,
+            htmlUrl = item.gist.htmlUrl,
+            url = item.gist.url,
+            createdAt = item.gist.createdAt,
+            updatedAt = item.gist.updatedAt,
+            isPublic = item.gist.isPublic,
+            isPinned = item.gist.isPinned,
+            isLocalOnly = item.gist.isLocalOnly,
+            isDirty = item.gist.isDirty,
+            isDeleted = item.gist.isDeleted,
+            isStarred = item.gist.isStarred,
+            isStarredDirty = item.gist.isStarredDirty,
+            ownerLogin = item.gist.ownerLogin,
+            ownerId = item.gist.ownerId,
+            ownerAvatarUrl = item.gist.ownerAvatarUrl,
+            files =
+              item.files.map { file ->
+                GistBackupFile(
+                  filename = file.filename,
+                  content = file.content,
+                  type = file.type,
+                  language = file.language,
+                  size = file.size,
+                )
+              },
+          )
+        }
 
         val exportedAt = UtcTimeFormatter.nowIsoUtc()
 

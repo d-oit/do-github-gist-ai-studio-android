@@ -83,7 +83,7 @@ fun SyncStatusBar(
   lastSyncTime: Long,
   syncStatus: SyncStatus,
   isOfflineOnly: Boolean = false,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   val formattedTime = formatLastSyncTime(lastSyncTime)
 
@@ -94,28 +94,28 @@ fun SyncStatusBar(
           "Paused",
           MaterialTheme.colorScheme.errorContainer,
           MaterialTheme.colorScheme.onErrorContainer,
-          Icons.Default.CloudOff
+          Icons.Default.CloudOff,
         )
       syncStatus is SyncStatus.Syncing ->
         StatusUiState(
           "Syncing...",
           MaterialTheme.colorScheme.primaryContainer,
           MaterialTheme.colorScheme.onPrimaryContainer,
-          null
+          null,
         )
       syncStatus is SyncStatus.Success ->
         StatusUiState(
           "Synced",
           MaterialTheme.colorScheme.secondaryContainer,
           MaterialTheme.colorScheme.onSecondaryContainer,
-          Icons.Default.CloudDone
+          Icons.Default.CloudDone,
         )
       syncStatus is SyncStatus.Error ->
         StatusUiState(
           "Sync Error",
           MaterialTheme.colorScheme.errorContainer,
           MaterialTheme.colorScheme.onErrorContainer,
-          Icons.Default.ErrorOutline
+          Icons.Default.ErrorOutline,
         )
       else -> {
         if (lastSyncTime > 0L) {
@@ -123,14 +123,14 @@ fun SyncStatusBar(
             "Synced",
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
-            Icons.Default.CloudDone
+            Icons.Default.CloudDone,
           )
         } else {
           StatusUiState(
             "Not Synced",
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant,
-            Icons.Default.CloudOff
+            Icons.Default.CloudOff,
           )
         }
       }
@@ -150,18 +150,18 @@ fun SyncStatusBar(
         .padding(horizontal = 10.dp, vertical = 6.dp)
         .testTag("sync_status_bar"),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween
+    horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     Row(
       modifier = Modifier.weight(1f).padding(end = 8.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.Start
+      horizontalArrangement = Arrangement.Start,
     ) {
       Icon(
         imageVector = Icons.Default.Sync,
         contentDescription = "Last Synced Icon",
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(14.dp)
+        modifier = Modifier.size(14.dp),
       )
       Spacer(modifier = Modifier.width(6.dp))
       Text(
@@ -172,7 +172,7 @@ fun SyncStatusBar(
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.testTag("last_synced_text")
+        modifier = Modifier.testTag("last_synced_text"),
       )
     }
 
@@ -183,14 +183,14 @@ fun SyncStatusBar(
           .background(statusBg)
           .padding(horizontal = 6.dp, vertical = 2.dp)
           .testTag("sync_status_indicator"),
-      contentAlignment = Alignment.Center
+      contentAlignment = Alignment.Center,
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         if (syncStatus is SyncStatus.Syncing) {
           CircularProgressIndicator(
             modifier = Modifier.size(10.dp),
             strokeWidth = 1.5.dp,
-            color = statusFg
+            color = statusFg,
           )
           Spacer(modifier = Modifier.width(4.dp))
         } else if (statusIcon != null) {
@@ -198,7 +198,7 @@ fun SyncStatusBar(
             imageVector = statusIcon,
             contentDescription = null,
             tint = statusFg,
-            modifier = Modifier.size(11.dp)
+            modifier = Modifier.size(11.dp),
           )
           Spacer(modifier = Modifier.width(4.dp))
         }
@@ -208,7 +208,7 @@ fun SyncStatusBar(
           fontWeight = FontWeight.Bold,
           color = statusFg,
           maxLines = 1,
-          softWrap = false
+          softWrap = false,
         )
       }
     }
