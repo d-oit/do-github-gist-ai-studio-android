@@ -116,14 +116,14 @@ fun LocalGistsScreen(
       } else {
         matched.sortedWith(
           compareByDescending<GistWithFiles> { it.gist.isPinned }
-            .thenByDescending { it.gist.updatedAt }
+            .thenByDescending { it.gist.updatedAt },
         )
       }
     }
 
   val localContent: @Composable () -> Unit = {
     Column(
-      modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("local_gists_screen")
+      modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("local_gists_screen"),
     ) {
       // Top Bar Header & Count Badge
       Row(
@@ -169,7 +169,7 @@ fun LocalGistsScreen(
                   RoundedCornerShape(12.dp),
                 )
                 .padding(horizontal = 10.dp, vertical = 4.dp)
-                .testTag("local_gists_count_badge")
+                .testTag("local_gists_count_badge"),
           ) {
             Text(
               text = "${filteredGists.size} Local",

@@ -11,6 +11,8 @@ import com.example.data.remote.cache.EtagCacheStore
 import com.example.data.remote.interceptor.ETagCacheControlNetworkInterceptor
 import com.example.data.remote.interceptor.ETagConditionalCacheInterceptor
 import com.example.data.remote.interceptor.GitHubAuthInterceptor
+import com.example.data.remote.model.GistFileRequest
+import com.example.data.remote.model.UpdateGistRequest
 import com.example.data.repository.GistRepository
 import com.example.data.repository.fetchFromRemoteConditional
 import com.example.data.repository.fetchStarredGists
@@ -97,7 +99,7 @@ class RetrofitETagConditionalCachingE2ETest {
           ifNoneMatch = exchange.requestHeaders.getFirst("If-None-Match"),
           cacheControl = exchange.requestHeaders.getFirst("Cache-Control"),
           authorization = exchange.requestHeaders.getFirst("Authorization"),
-        )
+        ),
       )
       val customHandler = handlerRef.get()
       if (customHandler != null) {
@@ -153,6 +155,9 @@ class RetrofitETagConditionalCachingE2ETest {
 
     assertNotNull("OkHttpClient must configure an HTTP disk cache", client.cache)
     assertEquals(NetworkModule.HTTP_CACHE_DIR_NAME, client.cache!!.directory.name)
+    assertEquals(15_000, client.connectTimeoutMillis)
+    assertEquals(15_000, client.readTimeoutMillis)
+    assertEquals(15_000, client.writeTimeoutMillis)
     assertTrue(
       "Application interceptors must include ETagConditionalCacheInterceptor",
       client.interceptors.any { it is ETagConditionalCacheInterceptor },
@@ -452,6 +457,102 @@ class RetrofitETagConditionalCachingE2ETest {
         "No-store response must never trigger If-None-Match from OkHttp cache",
         recordedRequests.last().ifNoneMatch,
       )
+    }
+
+  @Test
+  fun syncWithGitHub_e2e_wirePatchSerializesExplicitNullDeletes_andPatchGistEndpointWorks() =
+    runBlocking {
+      val capturedPatchBodies = CopyOnWriteArrayList<String>()
+      val remoteDescription = AtomicReference("Before")
+      val remoteFilename = AtomicReference("old.kt")
+      val remoteContent = AtomicReference("val v = 1")
+
+      handlerRef.set { exchange ->
+        val method = exchange.requestMethod
+        val path = exchange.requestURI.rawPath
+        val bodyText = exchange.requestBody.bufferedReader(Charsets.UTF_8).readText()
+        if (method == "PATCH") {
+          capturedPatchBodies.add(bodyText)
+        }
+        when {
+          method == "GET" && path == "/gists" ->
+            sendJson(
+              exchange,
+              200,
+              "[${gistJson("g_patch", remoteDescription.get(), remoteFilename.get(), remoteContent.get())}]",
+            )
+          method == "GET" && path == "/gists/g_patch" ->
+            sendJson(
+              exchange,
+              200,
+              gistJson(
+                "g_patch",
+                remoteDescription.get(),
+                remoteFilename.get(),
+                remoteContent.get(),
+              ),
+            )
+          method == "GET" && path.endsWith("/star") -> {
+            exchange.sendResponseHeaders(404, -1)
+            exchange.close()
+          }
+          method == "PATCH" && path == "/gists/g_patch" -> {
+            remoteDescription.set("After")
+            remoteFilename.set("new.kt")
+            remoteContent.set("val v = 2")
+            sendJson(exchange, 200, gistJson("g_patch", "After", "new.kt", "val v = 2"))
+          }
+          else -> sendJson(exchange, 200, "{}")
+        }
+      }
+
+      // 1. Fetch initial gist from GitHub over Retrofit + Moshi into Room
+      assertTrue(repository.syncWithGitHub(trigger = "MANUAL").isSuccess)
+      assertEquals(listOf("old.kt"), repository.getGist("g_patch")?.gist?.syncedFilenames)
+
+      // 2. Rename old.kt -> new.kt locally and sync -> verify wire JSON includes "old.kt":null
+      repository.updateGistLocal(
+        id = "g_patch",
+        description = "After",
+        files = listOf("new.kt" to "val v = 2"),
+        isPublic = true,
+        isPinned = false,
+      )
+      assertTrue(repository.syncWithGitHub(trigger = "MANUAL").isSuccess)
+      assertEquals(1, capturedPatchBodies.size)
+      val wireJson = capturedPatchBodies.single()
+      assertTrue(
+        "Wire PATCH must include explicit null: $wireJson",
+        wireJson.contains("\"old.kt\":null"),
+      )
+      assertTrue("Wire PATCH must include new.kt: $wireJson", wireJson.contains("\"new.kt\""))
+      assertEquals(listOf("new.kt"), repository.getGist("g_patch")?.gist?.syncedFilenames)
+
+      // 3. Verify dedicated GistApiService.patchGist omits "public" on wire PATCH
+      val retrofit =
+        NetworkModule.provideRetrofit(
+          okHttpClient =
+            NetworkModule.provideOkHttpClient(GitHubAuthInterceptor(configPrefs), context),
+          moshi = NetworkModule.provideMoshi(),
+          baseUrl = "http://127.0.0.1:${server.address.port}/",
+        )
+      val dedicatedService = NetworkModule.provideGistApiService(retrofit)
+      val patched =
+        dedicatedService.patchGist(
+          id = "g_patch",
+          request =
+            UpdateGistRequest(
+              description = "Strict PATCH",
+              files = linkedMapOf("new.kt" to GistFileRequest("val v = 3"), "old.kt" to null),
+            ),
+        )
+      assertEquals("After", patched.description)
+      val strictWireJson = capturedPatchBodies.last()
+      assertFalse(
+        "Strict PATCH payload must omit public: $strictWireJson",
+        strictWireJson.contains("\"public\""),
+      )
+      assertTrue(strictWireJson.contains("\"old.kt\":null"))
     }
 
   private fun sendJson(

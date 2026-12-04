@@ -61,7 +61,7 @@ class GistListViewTest {
             rawUrl = "https://gist.githubusercontent.com/raw/$id",
             size = 120L,
             content = "println(\"Hello from $id\")",
-          )
+          ),
         ),
     )
   }

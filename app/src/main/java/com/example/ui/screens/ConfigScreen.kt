@@ -113,7 +113,7 @@ fun ConfigScreen(viewModel: GistViewModel) {
 
   val exportLauncher =
     rememberLauncherForActivityResult(
-      contract = ActivityResultContracts.CreateDocument("application/json")
+      contract = ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
       if (uri != null) {
         viewModel.exportBackup(context, uri) { success, msg ->

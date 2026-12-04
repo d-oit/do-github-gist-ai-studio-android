@@ -52,7 +52,7 @@ class ExpandableGistViewTest {
             rawUrl = "https://gist.githubusercontent.com/main.kt",
             size = 120,
             content = "fun main() { println(\"Decrypted Secret Code\") }",
-          )
+          ),
         ),
     )
 

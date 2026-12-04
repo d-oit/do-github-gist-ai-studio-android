@@ -143,12 +143,12 @@ suspend fun GistRepository.fetchFromRemoteConditional(
           perPage = safePerPage,
           nextPage = pageLinks.nextPage ?: if (cachedHasMore) safePage + 1 else null,
           lastPage = pageLinks.lastPage,
-        )
+        ),
       )
     }
     if (!response.isSuccessful) {
       return Result.failure(
-        Exception("GitHub API error: HTTP ${response.code()} ${response.message()}")
+        Exception("GitHub API error: HTTP ${response.code()} ${response.message()}"),
       )
     }
     val newEtag = response.headers()["ETag"] ?: response.headers()["etag"]
@@ -177,7 +177,7 @@ suspend fun GistRepository.fetchFromRemoteConditional(
         perPage = safePerPage,
         nextPage = pageLinks.nextPage ?: if (hasMore) safePage + 1 else null,
         lastPage = pageLinks.lastPage,
-      )
+      ),
     )
   } catch (e: Exception) {
     Result.failure(e)
@@ -202,7 +202,7 @@ suspend fun GistRepository.fetchGistsDirectlyPaginated(
       apiService.getGistsWithResponse(ifNoneMatch = null, page = safePage, perPage = safePerPage)
     if (!response.isSuccessful) {
       return Result.failure(
-        Exception("GitHub API error: HTTP ${response.code()} ${response.message()}")
+        Exception("GitHub API error: HTTP ${response.code()} ${response.message()}"),
       )
     }
     val items = response.body().orEmpty()
@@ -222,7 +222,7 @@ suspend fun GistRepository.fetchGistsDirectlyPaginated(
         hasMorePages = hasMore,
         nextPage = pageLinks.nextPage ?: if (hasMore) safePage + 1 else null,
         lastPage = pageLinks.lastPage,
-      )
+      ),
     )
   } catch (e: Exception) {
     Result.failure(e)
@@ -257,7 +257,7 @@ suspend fun GistRepository.fetchUserGists(
   val safePerPage = GitHubPagination.sanitizePerPage(perPage)
   return try {
     Result.success(
-      apiService.getUserGists(username = trimmed, page = safePage, perPage = safePerPage)
+      apiService.getUserGists(username = trimmed, page = safePage, perPage = safePerPage),
     )
   } catch (e: Exception) {
     Result.failure(e)
@@ -329,7 +329,7 @@ suspend fun GistRepository.fetchPublicGistsConditional(
             eTag = conditional.eTag ?: savedEtag,
             lastModified = conditional.lastModified,
             linkHeader = conditional.linkHeader,
-          )
+          ),
         )
       }
       is ConditionalApiResult.Modified -> {
@@ -360,7 +360,7 @@ suspend fun GistRepository.fetchPublicGistsConditional(
             eTag = freshEtag,
             lastModified = conditional.lastModified,
             linkHeader = linkHeader,
-          )
+          ),
         )
       }
     }
@@ -400,7 +400,7 @@ suspend fun GistRepository.fetchUserGistsConditional(
             eTag = conditional.eTag ?: savedEtag,
             lastModified = conditional.lastModified,
             linkHeader = conditional.linkHeader,
-          )
+          ),
         )
       }
       is ConditionalApiResult.Modified -> {
@@ -431,7 +431,7 @@ suspend fun GistRepository.fetchUserGistsConditional(
             eTag = freshEtag,
             lastModified = conditional.lastModified,
             linkHeader = linkHeader,
-          )
+          ),
         )
       }
     }

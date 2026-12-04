@@ -103,7 +103,7 @@ private class FakeGistDao : com.example.data.local.dao.GistDao {
     kotlinx.coroutines.flow.flowOf(emptyList())
 
   override fun observeGistById(
-    id: String
+    id: String,
   ): kotlinx.coroutines.flow.Flow<com.example.data.local.entity.GistWithFiles?> =
     kotlinx.coroutines.flow.flowOf(null)
 
@@ -112,23 +112,23 @@ private class FakeGistDao : com.example.data.local.dao.GistDao {
     kotlinx.coroutines.flow.flowOf(emptyList())
 
   override fun searchLocalGists(
-    query: String
+    query: String,
   ): kotlinx.coroutines.flow.Flow<List<com.example.data.local.entity.GistWithFiles>> =
     kotlinx.coroutines.flow.flowOf(emptyList())
 
   override fun searchLocalGistsFts(
-    ftsQuery: String
+    ftsQuery: String,
   ): kotlinx.coroutines.flow.Flow<List<com.example.data.local.entity.GistWithFiles>> =
     kotlinx.coroutines.flow.flowOf(emptyList())
 
   override suspend fun searchLocalGistsFtsDirect(
-    ftsQuery: String
+    ftsQuery: String,
   ): List<com.example.data.local.entity.GistWithFiles> = emptyList()
 
   override suspend fun getGistById(id: String): com.example.data.local.entity.GistWithFiles? = null
 
   override suspend fun getGistByIdIncludingDeleted(
-    id: String
+    id: String,
   ): com.example.data.local.entity.GistWithFiles? = null
 
   override suspend fun insertGist(gist: com.example.data.local.entity.GistEntity) {}

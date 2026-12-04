@@ -50,7 +50,7 @@ fun UnifiedDiffView(
       Modifier.fillMaxWidth()
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
         .background(DiffCanvasDark, RoundedCornerShape(8.dp))
-        .padding(vertical = 4.dp)
+        .padding(vertical = 4.dp),
   ) {
     if (diffLines.isEmpty()) {
       Text(
@@ -140,7 +140,7 @@ fun SplitDiffView(
       Modifier.fillMaxWidth()
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
         .background(DiffCanvasDark, RoundedCornerShape(8.dp))
-        .padding(vertical = 4.dp)
+        .padding(vertical = 4.dp),
   ) {
     if (splitRows.isEmpty()) {
       Text(
@@ -157,7 +157,7 @@ fun SplitDiffView(
             modifier =
               Modifier.fillMaxWidth()
                 .background(DiffHeaderDark)
-                .padding(vertical = 6.dp, horizontal = 8.dp)
+                .padding(vertical = 6.dp, horizontal = 8.dp),
           ) {
             Text(
               text = baseLabel,

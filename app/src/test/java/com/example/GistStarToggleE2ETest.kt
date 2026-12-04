@@ -399,11 +399,11 @@ class GistStarToggleE2ETest {
         files =
           mapOf(
             "remote.kt" to
-              GistFileResponse("remote.kt", "text/plain", "Kotlin", "", 10, "val r = 1")
+              GistFileResponse("remote.kt", "text/plain", "Kotlin", "", 10, "val r = 1"),
           ),
         createdAt = "2026-11-30T11:00:00Z",
         updatedAt = "2026-11-30T11:00:00Z",
-      )
+      ),
     )
     fakeApi.starredGistIds.add("g_remote_star")
 
@@ -449,7 +449,7 @@ class GistStarToggleE2ETest {
     assertEquals("Starred offline — queued for sync", viewModel.statusMessage.value)
     assertFalse(fakeApi.starredGistIds.contains("vm_gist_1"))
     assertNotNull(
-      repository.getGist("vm_gist_1")?.gist?.takeIf { it.isStarred && it.isStarredDirty }
+      repository.getGist("vm_gist_1")?.gist?.takeIf { it.isStarred && it.isStarredDirty },
     )
   }
 
@@ -470,9 +470,9 @@ class GistStarToggleE2ETest {
                 rawUrl = "",
                 size = 12,
                 content = "val star = 1",
-              )
+              ),
             ),
-        )
+        ),
       )
 
     composeTestRule.setContent {
@@ -563,7 +563,7 @@ class GistStarToggleE2ETest {
               rawUrl = "",
               size = 8,
               content = "val q = 1",
-            )
+            ),
           ),
       )
 

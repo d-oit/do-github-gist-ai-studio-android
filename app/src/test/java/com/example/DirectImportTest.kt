@@ -138,7 +138,7 @@ class DirectImportTest {
                   rawUrl = "https://gist.github.com/raw/$testGistId",
                   size = 42L,
                   content = "fun importedCode() = Unit",
-                )
+                ),
             ),
         )
       apiService.gistsList.add(fakeRemoteGist)

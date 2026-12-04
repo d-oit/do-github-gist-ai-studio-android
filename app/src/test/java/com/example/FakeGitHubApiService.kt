@@ -88,15 +88,15 @@ class FakeGitHubApiService : GitHubApiService {
       val links = mutableListOf<String>()
       if (effectivePage < totalPages) {
         links.add(
-          "<https://api.github.com/gists?page=${effectivePage + 1}&per_page=$effectivePerPage>; rel=\"next\""
+          "<https://api.github.com/gists?page=${effectivePage + 1}&per_page=$effectivePerPage>; rel=\"next\"",
         )
         links.add(
-          "<https://api.github.com/gists?page=$totalPages&per_page=$effectivePerPage>; rel=\"last\""
+          "<https://api.github.com/gists?page=$totalPages&per_page=$effectivePerPage>; rel=\"last\"",
         )
       }
       if (effectivePage > 1) {
         links.add(
-          "<https://api.github.com/gists?page=${effectivePage - 1}&per_page=$effectivePerPage>; rel=\"prev\""
+          "<https://api.github.com/gists?page=${effectivePage - 1}&per_page=$effectivePerPage>; rel=\"prev\"",
         )
         links.add("<https://api.github.com/gists?page=1&per_page=$effectivePerPage>; rel=\"first\"")
       }
@@ -243,15 +243,15 @@ class FakeGitHubApiService : GitHubApiService {
     val links = mutableListOf<String>()
     if (effectivePage < totalPages) {
       links.add(
-        "<https://api.github.com/gists/$id/commits?page=${effectivePage + 1}&per_page=$effectivePerPage>; rel=\"next\""
+        "<https://api.github.com/gists/$id/commits?page=${effectivePage + 1}&per_page=$effectivePerPage>; rel=\"next\"",
       )
       links.add(
-        "<https://api.github.com/gists/$id/commits?page=$totalPages&per_page=$effectivePerPage>; rel=\"last\""
+        "<https://api.github.com/gists/$id/commits?page=$totalPages&per_page=$effectivePerPage>; rel=\"last\"",
       )
     }
     if (effectivePage > 1) {
       links.add(
-        "<https://api.github.com/gists/$id/commits?page=${effectivePage - 1}&per_page=$effectivePerPage>; rel=\"prev\""
+        "<https://api.github.com/gists/$id/commits?page=${effectivePage - 1}&per_page=$effectivePerPage>; rel=\"prev\"",
       )
     }
     return if (links.isNotEmpty()) {
@@ -404,7 +404,7 @@ class FakeGitHubApiService : GitHubApiService {
           422,
           "{\"message\": \"Validation Failed\", \"errors\": [{\"message\": \"You cannot fork your own gist.\"}]}"
             .toResponseBody(null),
-        )
+        ),
       )
     }
     val original = getGist(id)

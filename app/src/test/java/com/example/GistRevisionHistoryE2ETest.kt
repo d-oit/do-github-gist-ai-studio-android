@@ -235,7 +235,7 @@ class GistRevisionHistoryE2ETest {
             rawUrl = "",
             size = 50L,
             content = "fun main() {\n  println(\"v3\")\n}",
-          )
+          ),
         ),
     )
   }

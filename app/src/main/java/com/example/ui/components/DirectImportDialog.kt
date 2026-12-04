@@ -154,7 +154,7 @@ fun DirectImportDialog(
                 if (inputText.isNotBlank() && isValidFormat && !isImporting) {
                   onImport(inputText.trim())
                 }
-              }
+              },
             ),
           modifier = Modifier.fillMaxWidth().testTag("import_gist_input"),
           shape = RoundedCornerShape(12.dp),

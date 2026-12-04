@@ -293,15 +293,15 @@ fun ConfigConnectionStatusCard(
             Modifier.size(8.dp)
               .clip(CircleShape)
               .background(
-                if (token.isNotEmpty()) Color(0xFF4CAF50) else MaterialTheme.colorScheme.error
-              )
+                if (token.isNotEmpty()) Color(0xFF4CAF50) else MaterialTheme.colorScheme.error,
+              ),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
           text =
             stringResource(
               if (token.isNotEmpty()) R.string.config_status_configured
-              else R.string.config_status_no_token
+              else R.string.config_status_no_token,
             ),
           fontSize = 13.sp,
           fontWeight = FontWeight.Medium,

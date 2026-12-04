@@ -65,7 +65,7 @@ fun getContentSuggestions(
           replacement = word,
           explanation = "Repeated word: '$word'",
           targetField = fieldName,
-        )
+        ),
       )
     }
 
@@ -90,7 +90,7 @@ fun getContentSuggestions(
               replacement = finalReplacement,
               explanation = "Possible typo: '$w'",
               targetField = fieldName,
-            )
+            ),
           )
         }
       }
@@ -110,7 +110,7 @@ fun getContentSuggestions(
           replacement = replacement,
           explanation = "Capitalize sentence starter: '$lowercaseStart'",
           targetField = fieldName,
-        )
+        ),
       )
     }
 
@@ -127,7 +127,7 @@ fun getContentSuggestions(
           replacement = "$word1$comma $word2",
           explanation = "Add a space after comma",
           targetField = fieldName,
-        )
+        ),
       )
     }
 
@@ -141,7 +141,7 @@ fun getContentSuggestions(
           replacement = punct,
           explanation = "No space before '$punct'",
           targetField = fieldName,
-        )
+        ),
       )
     }
 
@@ -161,7 +161,7 @@ fun getContentSuggestions(
             explanation =
               "Insecure external link. Recommended upgrading to HTTPS secure connection.",
             targetField = fieldName,
-          )
+          ),
         )
       } else if (urlString.contains("\\") || urlString.contains("[") || urlString.contains("]")) {
         val cleaned = urlString.replace("\\", "").replace("[", "").replace("]", "")
@@ -172,7 +172,7 @@ fun getContentSuggestions(
             replacement = cleaned,
             explanation = "Malformed URL character escape detected.",
             targetField = fieldName,
-          )
+          ),
         )
       }
     }

@@ -100,13 +100,13 @@ interface GistDao {
 
   @Transaction
   @Query(
-    "SELECT * FROM gists WHERE isDirty = 1 OR isLocalOnly = 1 OR isDeleted = 1 OR isStarredDirty = 1"
+    "SELECT * FROM gists WHERE isDirty = 1 OR isLocalOnly = 1 OR isDeleted = 1 OR isStarredDirty = 1",
   )
   suspend fun getUnsynchronizedGists(): List<GistWithFiles>
 
   @Transaction
   @Query(
-    "SELECT * FROM gists WHERE isDirty = 1 OR isLocalOnly = 1 OR isDeleted = 1 OR isStarredDirty = 1"
+    "SELECT * FROM gists WHERE isDirty = 1 OR isLocalOnly = 1 OR isDeleted = 1 OR isStarredDirty = 1",
   )
   fun observeUnsynchronizedGists(): Flow<List<GistWithFiles>>
 
@@ -121,7 +121,7 @@ interface GistDao {
         INNER JOIN gists_fts ON gists.id = gists_fts.gistId
         WHERE gists.isDeleted = 0 AND gists_fts MATCH :ftsQuery
         ORDER BY gists.isPinned DESC, gists.updatedAt DESC
-    """
+    """,
   )
   fun searchLocalGistsFts(ftsQuery: String): Flow<List<GistWithFiles>>
 
@@ -132,7 +132,7 @@ interface GistDao {
         INNER JOIN gists_fts ON gists.id = gists_fts.gistId
         WHERE gists.isDeleted = 0 AND gists_fts MATCH :ftsQuery
         ORDER BY gists.isPinned DESC, gists.updatedAt DESC
-    """
+    """,
   )
   suspend fun searchLocalGistsFtsDirect(ftsQuery: String): List<GistWithFiles>
 
@@ -145,7 +145,7 @@ interface GistDao {
            OR gist_files.filename LIKE '%' || :query || '%'
            OR gist_files.content LIKE '%' || :query || '%')
         ORDER BY gists.createdAt DESC
-    """
+    """,
   )
   fun searchLocalGists(query: String): Flow<List<GistWithFiles>>
 

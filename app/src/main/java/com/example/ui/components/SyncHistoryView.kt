@@ -242,7 +242,7 @@ private fun SyncHistoryItemCard(item: SyncHistoryEntity, onDelete: () -> Unit) {
               },
             shape = RoundedCornerShape(12.dp),
           )
-          .padding(12.dp)
+          .padding(12.dp),
     ) {
       Row(
         modifier = Modifier.fillMaxWidth(),

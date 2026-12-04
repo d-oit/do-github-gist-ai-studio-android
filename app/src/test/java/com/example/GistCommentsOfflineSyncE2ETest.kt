@@ -130,7 +130,7 @@ class GistCommentsOfflineSyncE2ETest {
                 language = "Kotlin",
                 size = 24,
                 content = "fun main() = println(42)",
-              )
+              ),
           ),
       )
     offlineApi.gistsList.add(remote)
@@ -185,7 +185,7 @@ class GistCommentsOfflineSyncE2ETest {
           updatedAt = "2026-09-01T10:15:00Z",
           isLocalOnly = true,
         ),
-      )
+      ),
     )
 
     // Remote has deleted #10, has outdated #20/#30, and added #40
@@ -284,7 +284,7 @@ class GistCommentsOfflineSyncE2ETest {
     assertEquals(2, activeOffline.size)
     assertTrue(activeOffline.any { it.id == localId && it.isLocalOnly })
     assertTrue(
-      activeOffline.any { it.id == 101L && it.isDirty && it.body == "Edited while offline" }
+      activeOffline.any { it.id == 101L && it.isDirty && it.body == "Edited while offline" },
     )
     val unsyncedBefore = repository.getUnsynchronizedComments()
     assertEquals(3, unsyncedBefore.size) // 1 create + 1 edit + 1 soft-delete
@@ -405,7 +405,7 @@ class GistCommentsOfflineSyncE2ETest {
               rawUrl = "",
               size = 20,
               content = "val draft = true",
-            )
+            ),
           ),
       )
     database.gistDao().upsertGistWithFiles(localDraft.gist, localDraft.files)
@@ -507,7 +507,7 @@ class GistCommentsOfflineSyncE2ETest {
               rawUrl = "",
               size = 20,
               content = "val ok = true",
-            )
+            ),
           ),
       )
     database.gistDao().upsertGistWithFiles(localDraft.gist, localDraft.files)

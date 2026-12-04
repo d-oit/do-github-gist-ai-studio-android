@@ -83,7 +83,7 @@ class GitHubGistConditionalApiServiceTest {
     configPrefs.clear()
     configPrefs.setGithubToken("ghp_conditional_test_token")
     configPrefs.setOwnerLogin("octocat")
-    configPrefs.setOwnerId(1L)
+    configPrefs.setOwnerId(1)
 
     etagCacheStore = NetworkModule.provideEtagCacheStore(context)
     etagCacheStore.clearAll()
@@ -104,7 +104,7 @@ class GitHubGistConditionalApiServiceTest {
           ifModifiedSince =
             exchange.requestHeaders.getFirst(GitHubHttpHeaders.HEADER_IF_MODIFIED_SINCE),
           authorization = exchange.requestHeaders.getFirst("Authorization"),
-        )
+        ),
       )
       val handler = handlerRef.get()
       if (handler != null) {
@@ -289,66 +289,66 @@ class GitHubGistConditionalApiServiceTest {
 
       assertTrue(
         conditionalApi.fetchPublicGists(page = 1, perPage = 10).toConditionalApiResult()
-          is ConditionalApiResult.Modified
+          is ConditionalApiResult.Modified,
       )
       assertTrue(
         conditionalApi.fetchPublicGists(ifNoneMatch = "\"e1\"").toConditionalApiResult()
-          is ConditionalApiResult.NotModified
+          is ConditionalApiResult.NotModified,
       )
 
       assertTrue(
         conditionalApi.fetchStarredGists(page = 1, perPage = 10).toConditionalApiResult()
-          is ConditionalApiResult.Modified
+          is ConditionalApiResult.Modified,
       )
       assertTrue(
         conditionalApi.fetchStarredGists(ifNoneMatch = "\"e1\"").toConditionalApiResult()
-          is ConditionalApiResult.NotModified
+          is ConditionalApiResult.NotModified,
       )
 
       assertTrue(
         conditionalApi.fetchUserGists("octocat", page = 1, perPage = 10).toConditionalApiResult()
-          is ConditionalApiResult.Modified
+          is ConditionalApiResult.Modified,
       )
       assertTrue(
         conditionalApi.fetchUserGists("octocat", ifNoneMatch = "\"e1\"").toConditionalApiResult()
-          is ConditionalApiResult.NotModified
+          is ConditionalApiResult.NotModified,
       )
 
       assertTrue(
         conditionalApi.fetchGistCommits("g_ep", page = 1, perPage = 10).toConditionalApiResult()
-          is ConditionalApiResult.Modified
+          is ConditionalApiResult.Modified,
       )
       assertTrue(
         conditionalApi.fetchGistCommits("g_ep", ifNoneMatch = "\"c1\"").toConditionalApiResult()
-          is ConditionalApiResult.NotModified
+          is ConditionalApiResult.NotModified,
       )
 
       assertTrue(
         conditionalApi.fetchGistRevision("g_ep", "sha1").toConditionalApiResult()
-          is ConditionalApiResult.Modified
+          is ConditionalApiResult.Modified,
       )
       assertTrue(
         conditionalApi
           .fetchGistRevision("g_ep", "sha1", ifNoneMatch = "\"r1\"")
-          .toConditionalApiResult() is ConditionalApiResult.NotModified
+          .toConditionalApiResult() is ConditionalApiResult.NotModified,
       )
 
       assertTrue(
         conditionalApi.fetchGistComments("g_ep").toConditionalApiResult()
-          is ConditionalApiResult.Modified
+          is ConditionalApiResult.Modified,
       )
       assertTrue(
         conditionalApi.fetchGistComments("g_ep", ifNoneMatch = "\"cm1\"").toConditionalApiResult()
-          is ConditionalApiResult.NotModified
+          is ConditionalApiResult.NotModified,
       )
 
       assertTrue(
         conditionalApi.fetchAuthenticatedUser().toConditionalApiResult()
-          is ConditionalApiResult.Modified
+          is ConditionalApiResult.Modified,
       )
       assertTrue(
         conditionalApi.fetchAuthenticatedUser(ifNoneMatch = "\"u1\"").toConditionalApiResult()
-          is ConditionalApiResult.NotModified
+          is ConditionalApiResult.NotModified,
       )
     }
 
@@ -498,7 +498,7 @@ class GitHubGistConditionalApiServiceTest {
             createdAt = "2026-09-01T10:30:00Z",
             updatedAt = "2026-09-01T10:30:00Z",
             isLocalOnly = true,
-          )
+          ),
         )
 
       // 2. Second fetch sends If-None-Match, gets 304, preserves both cached & local comments

@@ -132,7 +132,7 @@ fun GistHubAppScreen(viewModel: GistViewModel) {
         isPublic = true,
         isPinned = false,
         tags = emptyList(),
-      )
+      ),
     )
   }
 

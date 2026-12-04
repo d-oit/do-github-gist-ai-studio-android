@@ -57,7 +57,7 @@ class SyncStatusDashboardTest {
           rawUrl = "https://gist.githubusercontent.com/$id/raw/$filename",
           size = 100L,
           content = "println(\"Hello\")",
-        )
+        ),
       )
     return GistWithFiles(gist = gist, files = files)
   }

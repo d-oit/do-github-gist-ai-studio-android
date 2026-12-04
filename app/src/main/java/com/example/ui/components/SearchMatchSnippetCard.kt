@@ -116,7 +116,7 @@ fun SearchMatchSnippetBox(
           shape = RoundedCornerShape(10.dp),
         )
         .padding(horizontal = 10.dp, vertical = 7.dp)
-        .testTag("search_match_snippet_$gistId")
+        .testTag("search_match_snippet_$gistId"),
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Icon(
@@ -172,7 +172,7 @@ fun SearchScopeBar(
               RoundedCornerShape(10.dp),
             )
             .padding(horizontal = 8.dp, vertical = 5.dp)
-            .testTag("offline_fts_match_count")
+            .testTag("offline_fts_match_count"),
       ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           Icon(

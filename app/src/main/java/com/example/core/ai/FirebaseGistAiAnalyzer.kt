@@ -37,7 +37,7 @@ object FirebaseGistAiAnalyzer {
             Schema.array(Schema.string("Actionable clean-code, security, or performance tip.")),
           "recommendedTags" to
             Schema.array(Schema.string("Short hashtag starting with #, e.g. #Kotlin.")),
-        )
+        ),
       )
 
     Firebase.ai(backend = GenerativeBackend.googleAI())
@@ -131,7 +131,7 @@ object FirebaseGistAiAnalyzer {
   private fun buildPrompt(description: String, files: List<Pair<String, String>>): String {
     return buildString {
       appendLine(
-        "You are a senior software engineer reviewing a GitHub Gist. Analyze all files carefully and return the structured JSON object."
+        "You are a senior software engineer reviewing a GitHub Gist. Analyze all files carefully and return the structured JSON object.",
       )
       appendLine("Description: ${description.ifBlank { "(none)" }}")
       files.forEachIndexed { index, (name, content) ->
@@ -139,7 +139,7 @@ object FirebaseGistAiAnalyzer {
         appendLine(content.take(MAX_PROMPT_CHARS_PER_FILE))
       }
       appendLine(
-        "Provide 2-5 concise, actionable optimizationSuggestions (security, correctness, maintainability) and 3-5 recommendedTags starting with #."
+        "Provide 2-5 concise, actionable optimizationSuggestions (security, correctness, maintainability) and 3-5 recommendedTags starting with #.",
       )
     }
   }

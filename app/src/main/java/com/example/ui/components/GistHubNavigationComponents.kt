@@ -69,7 +69,7 @@ fun GistHubTopAppBar(
       Modifier.fillMaxWidth()
         .background(MaterialTheme.colorScheme.background)
         .statusBarsPadding()
-        .padding(horizontal = 16.dp, vertical = 8.dp)
+        .padding(horizontal = 16.dp, vertical = 8.dp),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),
@@ -90,8 +90,11 @@ fun GistHubTopAppBar(
                 brush =
                   Brush.linearGradient(
                     colors =
-                      listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
-                  )
+                      listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.secondary,
+                      ),
+                  ),
               ),
           contentAlignment = Alignment.Center,
         ) {
@@ -311,7 +314,7 @@ fun TabButton(
           .height(32.dp)
           .clip(RoundedCornerShape(16.dp))
           .background(
-            if (isActive) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+            if (isActive) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
           ),
       contentAlignment = Alignment.Center,
     ) {

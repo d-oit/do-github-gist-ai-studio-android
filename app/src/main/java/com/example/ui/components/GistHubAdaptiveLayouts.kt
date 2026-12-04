@@ -141,7 +141,7 @@ fun AdaptiveDualPaneLayout(
     Box(modifier = Modifier.weight(0.42f).fillMaxHeight()) { listPane() }
     Box(
       modifier =
-        Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant)
+        Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant),
     )
     Box(modifier = Modifier.weight(0.58f).fillMaxHeight()) { detailPane() }
   }

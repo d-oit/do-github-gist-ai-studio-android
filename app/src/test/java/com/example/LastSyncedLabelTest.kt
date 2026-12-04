@@ -175,7 +175,7 @@ class LastSyncedLabelTest {
     val expectedSyncText = "Last Synced: ${formatLastSynced(syncTimestamp)}"
 
     repository.updateSyncStatus(
-      SyncStatus.Success("Synced successfully via background worker", syncTimestamp)
+      SyncStatus.Success("Synced successfully via background worker", syncTimestamp),
     )
 
     testDispatcher.scheduler.advanceUntilIdle()

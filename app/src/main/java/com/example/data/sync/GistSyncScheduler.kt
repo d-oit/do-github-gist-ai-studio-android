@@ -77,7 +77,7 @@ class GistSyncScheduler(
         isEnabled = configPrefs.isPeriodicSyncEnabled(),
         intervalMinutes = configPrefs.getPeriodicSyncIntervalMinutes(),
         requireUnmetered = configPrefs.isWifiOnlySyncEnabled(),
-      )
+      ),
     )
   }
 

@@ -18,7 +18,7 @@ class DoGistHubApp : Application(), Configuration.Provider {
       Configuration.Builder()
         .setWorkerFactory(com.example.data.sync.GistSyncWorkerFactory(repository))
         .setMinimumLoggingLevel(
-          if (com.example.BuildConfig.DEBUG) android.util.Log.DEBUG else android.util.Log.ERROR
+          if (com.example.BuildConfig.DEBUG) android.util.Log.DEBUG else android.util.Log.ERROR,
         )
         .build()
 
@@ -66,14 +66,14 @@ class DoGistHubApp : Application(), Configuration.Provider {
           .detectDiskWrites()
           .detectNetwork()
           .penaltyLog()
-          .build()
+          .build(),
       )
       android.os.StrictMode.setVmPolicy(
         android.os.StrictMode.VmPolicy.Builder()
           .detectLeakedSqlLiteObjects()
           .detectLeakedRegistrationObjects()
           .penaltyLog()
-          .build()
+          .build(),
       )
     }
     super.onCreate()
@@ -115,7 +115,7 @@ class DoGistHubApp : Application(), Configuration.Provider {
     // so offline mutations are queued and periodic WorkManager sync stays aligned with settings
     val applicationScope =
       kotlinx.coroutines.CoroutineScope(
-        kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()
+        kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob(),
       )
     syncScheduler = GistSyncScheduler(this, repository, configPrefs)
     try {

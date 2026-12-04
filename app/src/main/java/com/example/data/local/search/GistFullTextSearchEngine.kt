@@ -128,7 +128,7 @@ object GistFullTextSearchEngine {
 
       if (tokenText.isNotEmpty()) {
         tokens.add(
-          ParsedSearchToken(text = tokenText, isPhrase = isPhrase, scopeOverride = scopeOverride)
+          ParsedSearchToken(text = tokenText, isPhrase = isPhrase, scopeOverride = scopeOverride),
         )
       }
     }
@@ -315,7 +315,7 @@ object GistFullTextSearchEngine {
     return items.sortedWith(
       compareByDescending<GistWithFiles> { computeRelevanceScore(it, parsed, scope) }
         .thenByDescending { it.gist.isPinned }
-        .thenByDescending { it.gist.updatedAt.ifBlank { it.gist.createdAt } }
+        .thenByDescending { it.gist.updatedAt.ifBlank { it.gist.createdAt } },
     )
   }
 

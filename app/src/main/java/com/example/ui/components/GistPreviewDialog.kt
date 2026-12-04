@@ -151,7 +151,7 @@ fun GistPreviewDialog(
                 contentDescription =
                   stringResource(
                     if (liveItem.gist.isStarred) R.string.star_action_unstar
-                    else R.string.star_action_star
+                    else R.string.star_action_star,
                   ),
                 tint =
                   if (liveItem.gist.isStarred) StarAmber
@@ -182,7 +182,7 @@ fun GistPreviewDialog(
                   Modifier.clip(RoundedCornerShape(8.dp))
                     .background(
                       if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                      else Color.Transparent
+                      else Color.Transparent,
                     )
                     .border(
                       1.dp,

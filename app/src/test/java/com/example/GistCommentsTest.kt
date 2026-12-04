@@ -233,7 +233,7 @@ class GistCommentsTest {
           user = testOwner,
           createdAt = "2026-09-29T09:00:00Z",
           updatedAt = "2026-09-29T09:00:00Z",
-        )
+        ),
       )
 
     // 1. Load comments
@@ -333,7 +333,7 @@ class GistCommentsTest {
               rawUrl = "",
               size = 40,
               content = "print('hello')",
-            )
+            ),
           ),
       )
 

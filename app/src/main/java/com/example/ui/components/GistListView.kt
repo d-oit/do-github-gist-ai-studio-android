@@ -105,14 +105,14 @@ fun GistListView(
       loadMoreError,
     ) {
       snapshotFlow {
-          val layoutInfo = listState.layoutInfo
-          val totalItems = layoutInfo.totalItemsCount
-          val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-          val firstVisible = listState.firstVisibleItemIndex
-          firstVisible > 0 &&
-            totalItems > 0 &&
-            lastVisible >= totalItems - GitHubPagination.PREFETCH_SCROLL_THRESHOLD
-        }
+        val layoutInfo = listState.layoutInfo
+        val totalItems = layoutInfo.totalItemsCount
+        val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+        val firstVisible = listState.firstVisibleItemIndex
+        firstVisible > 0 &&
+          totalItems > 0 &&
+          lastVisible >= totalItems - GitHubPagination.PREFETCH_SCROLL_THRESHOLD
+      }
         .distinctUntilChanged()
         .filter { shouldPrefetch -> shouldPrefetch }
         .collect { onLoadMore() }
@@ -206,7 +206,7 @@ fun GistListView(
                 } else {
                   false
                 }
-              }
+              },
             )
 
           SwipeToDismissBox(

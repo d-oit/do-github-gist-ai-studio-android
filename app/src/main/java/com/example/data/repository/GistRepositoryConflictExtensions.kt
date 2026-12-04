@@ -12,11 +12,20 @@ suspend fun GistRepository.resolveConflict(
   return try {
     when (strategy) {
       ConflictResolutionStrategy.KEEP_LOCAL -> {
-        // Force-push decrypted local modifications to remote GitHub
-        val fileRequests =
-          conflict.localGist.files.associate { file ->
-            file.filename to GistFileRequest(content = decryptContent(file.content))
-          }
+        // Force-push decrypted local modifications to remote GitHub, including explicit nulls for
+        // files removed or renamed locally
+        val fileRequests = linkedMapOf<String, GistFileRequest?>()
+        conflict.localGist.files.forEach { file ->
+          fileRequests[file.filename] = GistFileRequest(content = decryptContent(file.content))
+        }
+        val currentFilenames = conflict.localGist.files.map { it.filename }.toSet()
+        val previouslyKnownFilenames =
+          (conflict.localGist.gist.syncedFilenames + conflict.remoteGist.files?.keys.orEmpty())
+            .distinct()
+        previouslyKnownFilenames
+          .filter { oldName -> oldName.isNotBlank() && !currentFilenames.contains(oldName) }
+          .forEach { removedName -> fileRequests[removedName] = null }
+
         val request =
           GistRequest(
             description = conflict.localGist.gist.description,

@@ -203,7 +203,7 @@ fun HomeScreen(
             onSearch = {
               onSaveSearchQuery(searchQuery)
               focusManager.clearFocus()
-            }
+            },
           ),
         shape = RoundedCornerShape(16.dp),
         colors =
@@ -314,7 +314,7 @@ fun HomeScreen(
                   MaterialTheme.colorScheme.primaryContainer,
                   RoundedCornerShape(12.dp),
                 )
-                .padding(horizontal = 10.dp, vertical = 4.dp)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
           ) {
             Text(
               text = "${filtered.size} Items",

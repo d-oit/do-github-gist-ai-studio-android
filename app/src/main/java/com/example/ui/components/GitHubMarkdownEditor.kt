@@ -66,7 +66,7 @@ fun GitHubMarkdownEditor(
   var textFieldValue by
     remember(value) {
       mutableStateOf(
-        TextFieldValue(text = value, selection = androidx.compose.ui.text.TextRange(value.length))
+        TextFieldValue(text = value, selection = androidx.compose.ui.text.TextRange(value.length)),
       )
     }
 
@@ -75,7 +75,7 @@ fun GitHubMarkdownEditor(
       modifier
         .fillMaxWidth()
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
-        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
+        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp)),
   ) {
     // Tab Header & Toolbar Row
     Row(
@@ -444,6 +444,6 @@ fun ToolbarDivider() {
       Modifier.padding(horizontal = 4.dp)
         .width(1.dp)
         .height(24.dp)
-        .background(MaterialTheme.colorScheme.outlineVariant)
+        .background(MaterialTheme.colorScheme.outlineVariant),
   )
 }

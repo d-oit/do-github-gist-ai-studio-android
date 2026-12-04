@@ -14,7 +14,7 @@ import androidx.room.PrimaryKey
         parentColumns = ["id"],
         childColumns = ["gistId"],
         onDelete = ForeignKey.CASCADE,
-      )
+      ),
     ],
   indices = [Index(value = ["gistId"])],
 )

@@ -191,14 +191,14 @@ private fun RevisionTimelineRow(
                 isLatest -> MaterialTheme.colorScheme.primary
                 isInitial -> MaterialTheme.colorScheme.tertiary
                 else -> MaterialTheme.colorScheme.outline
-              }
-            )
+              },
+            ),
       )
       if (index < totalCount - 1) {
         Spacer(modifier = Modifier.height(4.dp))
         Box(
           modifier =
-            Modifier.width(2.dp).height(42.dp).background(MaterialTheme.colorScheme.outlineVariant)
+            Modifier.width(2.dp).height(42.dp).background(MaterialTheme.colorScheme.outlineVariant),
         )
       }
     }
@@ -208,7 +208,7 @@ private fun RevisionTimelineRow(
     Card(
       modifier =
         Modifier.weight(1f).heightIn(min = 48.dp).testTag("revision_item_$sha").clickable(
-          enabled = sha.isNotEmpty()
+          enabled = sha.isNotEmpty(),
         ) {
           onSelectRevision(sha)
         },

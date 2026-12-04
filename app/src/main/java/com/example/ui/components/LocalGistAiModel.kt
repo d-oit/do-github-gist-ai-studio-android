@@ -45,7 +45,7 @@ object LocalGistAiModel {
           return@withContext analyzeOffline(description, files)
             .copy(
               fallbackNotice =
-                "Cloud Gemini unavailable right now; completed with on-device heuristic engine."
+                "Cloud Gemini unavailable right now; completed with on-device heuristic engine.",
             )
         } catch (e: CancellationException) {
           throw e
@@ -54,7 +54,7 @@ object LocalGistAiModel {
           return@withContext analyzeOffline(description, files)
             .copy(
               fallbackNotice =
-                "Cloud Gemini unavailable right now; completed with on-device heuristic engine."
+                "Cloud Gemini unavailable right now; completed with on-device heuristic engine.",
             )
         }
       }
@@ -215,7 +215,7 @@ object LocalGistAiModel {
       // Performance/maintainability suggestions
       if (content.lines().size > 150) {
         optims.add(
-          "File '$name' is quite long (${content.lines().size} lines). Consider splitting it into smaller, decoupled helper modules."
+          "File '$name' is quite long (${content.lines().size} lines). Consider splitting it into smaller, decoupled helper modules.",
         )
       }
     }
@@ -251,22 +251,22 @@ object LocalGistAiModel {
     // Collect optimization proposals
     if (hasHardcodedSecrets) {
       optims.add(
-        "Security Warn: Hardcoded API tokens or credential markers detected! Avoid embedding secrets directly in source files."
+        "Security Warn: Hardcoded API tokens or credential markers detected! Avoid embedding secrets directly in source files.",
       )
     }
     if (hasComposeWithoutRemember) {
       optims.add(
-        "Compose Warn: Detected state creation (mutableStateOf) without 'remember'. State will be lost on recomposition."
+        "Compose Warn: Detected state creation (mutableStateOf) without 'remember'. State will be lost on recomposition.",
       )
     }
     if (hasPrintStatements) {
       optims.add(
-        "Clean Code: Remove debug print/log statements (e.g., println) before checking in code."
+        "Clean Code: Remove debug print/log statements (e.g., println) before checking in code.",
       )
     }
     if (files.any { it.first.isBlank() }) {
       optims.add(
-        "Filenames: Ensure all files have a valid name. While GitHub Gist supports files without extensions, specifying an extension (e.g. '.kt', '.py', '.json') enables rich syntax highlighting."
+        "Filenames: Ensure all files have a valid name. While GitHub Gist supports files without extensions, specifying an extension (e.g. '.kt', '.py', '.json') enables rich syntax highlighting.",
       )
     } else {
       val nonExtensionSpecialNames =
@@ -276,13 +276,13 @@ object LocalGistAiModel {
       }
       if (hasFileWithoutExtension) {
         optims.add(
-          "Syntax Highlighting: Some files do not have an extension. GitHub Gist supports any name, but adding a standard file extension ensures proper color formatting and syntax rendering."
+          "Syntax Highlighting: Some files do not have an extension. GitHub Gist supports any name, but adding a standard file extension ensures proper color formatting and syntax rendering.",
         )
       }
     }
     if (optims.isEmpty()) {
       optims.add(
-        "Code looks extremely pristine and follows modern offline development architecture."
+        "Code looks extremely pristine and follows modern offline development architecture.",
       )
     }
 

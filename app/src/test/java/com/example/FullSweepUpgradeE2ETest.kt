@@ -188,9 +188,9 @@ class FullSweepUpgradeE2ETest {
                   rawUrl = "",
                   size = 18L,
                   content = "fun util() = true",
-                )
+                ),
             ),
-        )
+        ),
       )
       fakeApi.userGistsMap["octocat"] =
         mutableListOf(
@@ -214,9 +214,9 @@ class FullSweepUpgradeE2ETest {
                     rawUrl = "",
                     size = 15L,
                     content = "#!/usr/bin/env bash",
-                  )
+                  ),
               ),
-          )
+          ),
         )
 
       composeTestRule.setContent { MyApplicationTheme { GistHubAppScreen(viewModel) } }
@@ -272,7 +272,7 @@ class FullSweepUpgradeE2ETest {
           description = "Shared From Browser",
           filename = "shared_snippet.py",
           content = "def hello():\n    return 'world'",
-        )
+        ),
       )
       advanceUntilIdle()
       composeTestRule.waitForIdle()

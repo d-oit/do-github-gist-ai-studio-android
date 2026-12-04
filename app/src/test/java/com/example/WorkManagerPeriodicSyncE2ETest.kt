@@ -325,7 +325,7 @@ class WorkManagerPeriodicSyncE2ETest {
 
       assertTrue(database.gistDao().getUnsynchronizedGists().isEmpty())
       assertTrue(
-        fakeApiService.gistsList.any { it.description == "Draft Created In Offline-Only Mode" }
+        fakeApiService.gistsList.any { it.description == "Draft Created In Offline-Only Mode" },
       )
     }
 
@@ -469,9 +469,9 @@ class WorkManagerPeriodicSyncE2ETest {
                 rawUrl = file.rawUrl,
                 size = file.size,
                 content = content,
-              )
+              ),
           ),
-      )
+      ),
     )
   }
 }

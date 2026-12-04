@@ -145,7 +145,7 @@ class DraftEditorAiSuggestionsTest {
             val value = mutableStateOf("test")
           }
           """
-            .trimIndent()
+            .trimIndent(),
       )
 
     composeTestRule.setContent {

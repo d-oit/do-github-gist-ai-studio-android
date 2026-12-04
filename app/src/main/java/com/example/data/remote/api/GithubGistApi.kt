@@ -177,7 +177,7 @@ interface GithubGistApi {
   /** Retrieve the authenticated user's profile information. */
   @GET("user")
   suspend fun getAuthenticatedUser(
-    @Header("Authorization") authHeader: String? = null
+    @Header("Authorization") authHeader: String? = null,
   ): GistOwnerResponse
 
   /** Fork a gist to the authenticated user's account. */

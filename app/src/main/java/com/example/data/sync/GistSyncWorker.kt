@@ -85,7 +85,7 @@ class GistSyncWorker(
 
       Log.d(TAG, "Gist synchronization succeeded (trigger=$trigger): $lastSuccessMessage")
       repository.updateSyncStatus(
-        SyncStatus.Success(lastSuccessMessage, System.currentTimeMillis())
+        SyncStatus.Success(lastSuccessMessage, System.currentTimeMillis()),
       )
       Result.success()
     } catch (e: Exception) {

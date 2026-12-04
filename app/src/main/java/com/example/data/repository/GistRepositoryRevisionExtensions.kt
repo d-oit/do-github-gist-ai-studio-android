@@ -28,11 +28,11 @@ object GistRevisionSnapshotCache {
     Collections.synchronizedMap(
       object : LinkedHashMap<String, GistResponse>(MAX_ENTRIES, 0.75f, true) {
         override fun removeEldestEntry(
-          eldest: MutableMap.MutableEntry<String, GistResponse>?
+          eldest: MutableMap.MutableEntry<String, GistResponse>?,
         ): Boolean {
           return size > MAX_ENTRIES
         }
-      }
+      },
     )
 
   private fun cacheKey(gistId: String, sha: String): String = "$gistId@$sha"
@@ -76,7 +76,7 @@ suspend fun GistRepository.fetchGistCommitsPage(
       if (commits.isEmpty() && safePage == GitHubPagination.MIN_PAGE) {
         val fallbackHistory = fetchFallbackHistoryFromGistDetail(gistId)
         Result.success(
-          PagedGistHistoryResult(commits = fallbackHistory, page = safePage, hasMore = false)
+          PagedGistHistoryResult(commits = fallbackHistory, page = safePage, hasMore = false),
         )
       } else {
         val linkHeader = response.headers()["Link"] ?: response.headers()["link"]
@@ -87,14 +87,14 @@ suspend fun GistRepository.fetchGistCommitsPage(
             perPage = safePerPage,
           )
         Result.success(
-          PagedGistHistoryResult(commits = commits, page = safePage, hasMore = hasMore)
+          PagedGistHistoryResult(commits = commits, page = safePage, hasMore = hasMore),
         )
       }
     } else if (response.code() == HTTP_NOT_FOUND_CODE && safePage == GitHubPagination.MIN_PAGE) {
       val fallbackHistory = fetchFallbackHistoryFromGistDetail(gistId)
       if (fallbackHistory.isNotEmpty()) {
         Result.success(
-          PagedGistHistoryResult(commits = fallbackHistory, page = safePage, hasMore = false)
+          PagedGistHistoryResult(commits = fallbackHistory, page = safePage, hasMore = false),
         )
       } else {
         Result.failure(HttpException(response))
@@ -114,7 +114,7 @@ suspend fun GistRepository.fetchGistCommitsPage(
 }
 
 private suspend fun GistRepository.fetchFallbackHistoryFromGistDetail(
-  gistId: String
+  gistId: String,
 ): List<GistHistoryResponse> {
   return try {
     apiService.getGist(gistId).history.orEmpty()

@@ -140,7 +140,7 @@ fun GistDetailTopBar(
             imageVector = if (item.gist.isStarred) Icons.Default.Star else Icons.Default.StarBorder,
             contentDescription =
               stringResource(
-                if (item.gist.isStarred) R.string.star_action_unstar else R.string.star_action_star
+                if (item.gist.isStarred) R.string.star_action_unstar else R.string.star_action_star,
               ),
             tint =
               if (item.gist.isStarred) StarAmber else MaterialTheme.colorScheme.onSurfaceVariant,

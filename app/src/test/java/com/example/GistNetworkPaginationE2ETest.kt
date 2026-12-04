@@ -515,7 +515,7 @@ class GistNetworkPaginationE2ETest {
               rawUrl = "",
               size = 12L,
               content = "val id = \"$id\"",
-            )
+            ),
         ),
     )
 
@@ -553,7 +553,7 @@ class GistNetworkPaginationE2ETest {
             rawUrl = "",
             size = 10L,
             content = "val id = 1",
-          )
+          ),
         ),
     )
 }

@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.core.error.SyncErrorHandler
 import com.example.data.local.pref.ConfigPrefs
 import com.example.data.remote.api.GistApiService
 import com.example.data.remote.interceptor.GitHubAuthInterceptor
@@ -8,9 +9,13 @@ import com.example.data.remote.model.CreateGistRequest
 import com.example.data.remote.model.DeleteGistRequest
 import com.example.data.remote.model.DeleteGistResponse
 import com.example.data.remote.model.GistDeleteResponse
+import com.example.data.remote.model.GistFileRequest
 import com.example.data.remote.model.GistListResponse
 import com.example.data.remote.model.GistRequest
 import com.example.data.remote.model.GistResponse
+import com.example.data.remote.model.GitHubErrorResponse
+import com.example.data.remote.model.PatchGistRequest
+import com.example.data.remote.model.UpdateGistRequest
 import com.example.di.NetworkModule
 import kotlinx.coroutines.test.runTest
 import okhttp3.Interceptor
@@ -20,7 +25,9 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -424,5 +431,169 @@ class GistApiServiceTest {
     val commentsResp = apiService.getGistCommentsWithResponse(id = "g_1", ifNoneMatch = "\"cmt-1\"")
     assertEquals(304, commentsResp.code())
     assertEquals("\"cmt-1\"", capturedRequests.last().header("If-None-Match"))
+  }
+
+  @Test
+  fun patchGist_usesUpdateGistRequest_omitsPublicAndSerializesExplicitNullDeletes() = runTest {
+    var recordedBody: String? = null
+    val responseJson =
+      """
+      {
+        "id": "patch_gist_42",
+        "description": "Renamed file",
+        "public": false,
+        "comments": 3,
+        "comments_url": "https://api.github.com/gists/patch_gist_42/comments",
+        "commits_url": "https://api.github.com/gists/patch_gist_42/commits",
+        "forks_url": "https://api.github.com/gists/patch_gist_42/forks",
+        "git_pull_url": "https://gist.github.com/patch_gist_42.git",
+        "git_push_url": "https://gist.github.com/patch_gist_42.git",
+        "truncated": false,
+        "owner": {
+          "login": "octocat",
+          "id": 1,
+          "node_id": "MDQ6VXNlcjE=",
+          "avatar_url": "https://github.com/images/error/octocat_happy.gif",
+          "html_url": "https://github.com/octocat",
+          "type": "User"
+        },
+        "files": {
+          "new.kt": {
+            "filename": "new.kt",
+            "type": "text/plain",
+            "language": "Kotlin",
+            "raw_url": "https://gist.githubusercontent.com/raw/new.kt",
+            "size": 12,
+            "content": "val x = 42",
+            "truncated": false,
+            "encoding": "utf-8"
+          }
+        }
+      }
+      """
+        .trimIndent()
+
+    nextResponseProvider = { request ->
+      val buffer = okio.Buffer()
+      request.body?.writeTo(buffer)
+      recordedBody = buffer.readUtf8()
+      Response.Builder()
+        .request(request)
+        .protocol(okhttp3.Protocol.HTTP_1_1)
+        .code(200)
+        .message("OK")
+        .body(responseJson.toResponseBody("application/json".toMediaType()))
+        .build()
+    }
+
+    val payload: PatchGistRequest =
+      UpdateGistRequest(
+        description = "Renamed file",
+        files =
+          linkedMapOf(
+            "new.kt" to GistFileRequest(content = "val x = 42", filename = "new.kt"),
+            "old.kt" to null,
+          ),
+      )
+
+    val result = apiService.patchGist(id = "patch_gist_42", request = payload)
+
+    assertEquals("PATCH", capturedRequests.last().method)
+    assertEquals(
+      "https://api.github.com/gists/patch_gist_42",
+      capturedRequests.last().url.toString(),
+    )
+    assertNotNull(recordedBody)
+    assertFalse(
+      "PATCH payload must omit public field: $recordedBody",
+      recordedBody!!.contains("\"public\""),
+    )
+    assertTrue(
+      "PATCH payload must serialize explicit null delete: $recordedBody",
+      recordedBody!!.contains("\"old.kt\":null"),
+    )
+    assertTrue(
+      "PATCH payload must include new file content: $recordedBody",
+      recordedBody!!.contains("\"new.kt\""),
+    )
+
+    assertEquals(3, result.comments)
+    assertEquals("https://api.github.com/gists/patch_gist_42/comments", result.commentsUrl)
+    assertEquals(false, result.truncated)
+    assertEquals("User", result.owner?.type)
+    assertEquals("MDQ6VXNlcjE=", result.owner?.nodeId)
+    assertEquals("utf-8", result.files?.get("new.kt")?.encoding)
+    assertEquals(false, result.files?.get("new.kt")?.truncated)
+  }
+
+  @Test
+  fun gistRequestAdapterFactory_handlesNullPublicAndNullFilesSafely_andRoundTripsUpdateRequest() {
+    val moshi = NetworkModule.provideMoshi()
+    val createAdapter = moshi.adapter(GistRequest::class.java)
+
+    val nullFieldsJson = """{"description": null, "public": null, "files": null}"""
+    val parsed = createAdapter.fromJson(nullFieldsJson)
+    assertNotNull(parsed)
+    assertNull(parsed!!.description)
+    assertFalse(parsed.isPublic)
+    assertTrue(parsed.files.isEmpty())
+
+    val updateAdapter = moshi.adapter(UpdateGistRequest::class.java)
+    val updateReq =
+      UpdateGistRequest(
+        description = "Patch only",
+        files = linkedMapOf("keep.kt" to GistFileRequest("val k = 1"), "drop.kt" to null),
+      )
+    val updateJson = updateAdapter.toJson(updateReq)
+    assertFalse(updateJson.contains("\"public\""))
+    assertTrue(updateJson.contains("\"drop.kt\":null"))
+
+    val parsedUpdate = updateAdapter.fromJson(updateJson)
+    assertNotNull(parsedUpdate)
+    assertEquals("Patch only", parsedUpdate!!.description)
+    assertTrue(parsedUpdate.files.containsKey("drop.kt"))
+    assertNull(parsedUpdate.files["drop.kt"])
+    assertEquals("val k = 1", parsedUpdate.files["keep.kt"]?.content)
+  }
+
+  @Test
+  fun parseGitHubError_andSyncErrorHandler_extractStructuredGitHubErrorDetails() {
+    val rateLimitBody =
+      """
+      {
+        "message": "API rate limit exceeded for user ID 1.",
+        "documentation_url": "https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting"
+      }
+      """
+        .trimIndent()
+        .toResponseBody("application/json".toMediaType())
+
+    val parsed: GitHubErrorResponse? = NetworkModule.parseGitHubError(rateLimitBody)
+    assertNotNull(parsed)
+    assertEquals("API rate limit exceeded for user ID 1.", parsed!!.message)
+
+    val http403 =
+      retrofit2.HttpException(
+        retrofit2.Response.error<Any>(
+          403,
+          """{"message":"API rate limit exceeded for token ghp_secret123456789012"}"""
+            .toResponseBody("application/json".toMediaType()),
+        ),
+      )
+    val classified403 = SyncErrorHandler.classifyError(http403)
+    assertTrue(classified403.contains("API Limit Reached"))
+    assertFalse(classified403.contains("ghp_secret123456789012"))
+
+    val http422 =
+      retrofit2.HttpException(
+        retrofit2.Response.error<Any>(
+          422,
+          """{"message":"Validation Failed","errors":[{"resource":"Gist","field":"files","code":"missing_field","message":"Files cannot be empty"}]}"""
+            .toResponseBody("application/json".toMediaType()),
+        ),
+      )
+    val classified422 = SyncErrorHandler.classifyError(http422)
+    assertTrue(classified422.contains("Validation Failed (422)"))
+    assertTrue(classified422.contains("Files cannot be empty"))
   }
 }

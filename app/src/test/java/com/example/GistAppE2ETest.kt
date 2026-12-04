@@ -362,7 +362,7 @@ class GistAppE2ETest {
           isPublic = true,
           owner = fakeApiService.userResponse,
           files = emptyMap(),
-        )
+        ),
       )
 
       // 2. Toggle star while offline (no token)
@@ -474,7 +474,7 @@ class GistAppE2ETest {
                   rawUrl = "https://gist.github.com/raw/original_gist_123/code.py",
                   size = 100L,
                   content = "print('Hello Fork')",
-                )
+                ),
             ),
         )
       fakeApiService.gistsList.add(otherUserGist)
@@ -545,7 +545,7 @@ class GistAppE2ETest {
       // 2. Perform a sync update directly via repository
       val testTime = 1718889999000L
       repository.updateSyncStatus(
-        com.example.data.repository.SyncStatus.Success("Synced!", testTime)
+        com.example.data.repository.SyncStatus.Success("Synced!", testTime),
       )
       testDispatcher.scheduler.advanceUntilIdle()
 

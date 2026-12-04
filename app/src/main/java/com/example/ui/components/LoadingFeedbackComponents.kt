@@ -245,7 +245,7 @@ fun SkeletonLoadingItem(modifier: Modifier = Modifier) {
   Card(
     colors =
       CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
       ),
     shape = RoundedCornerShape(16.dp),
     modifier = modifier.fillMaxWidth().testTag("skeleton_loading_item"),
@@ -261,13 +261,13 @@ fun SkeletonLoadingItem(modifier: Modifier = Modifier) {
             Modifier.width(140.dp)
               .height(18.dp)
               .clip(RoundedCornerShape(4.dp))
-              .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f))
+              .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f)),
         )
         Box(
           modifier =
             Modifier.size(24.dp)
               .clip(RoundedCornerShape(12.dp))
-              .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f))
+              .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f)),
         )
       }
       Spacer(modifier = Modifier.height(10.dp))
@@ -276,7 +276,7 @@ fun SkeletonLoadingItem(modifier: Modifier = Modifier) {
           Modifier.fillMaxWidth(0.85f)
             .height(14.dp)
             .clip(RoundedCornerShape(4.dp))
-            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.12f))
+            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.12f)),
       )
       Spacer(modifier = Modifier.height(6.dp))
       Box(
@@ -284,7 +284,7 @@ fun SkeletonLoadingItem(modifier: Modifier = Modifier) {
           Modifier.fillMaxWidth(0.5f)
             .height(14.dp)
             .clip(RoundedCornerShape(4.dp))
-            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f))
+            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f)),
       )
       Spacer(modifier = Modifier.height(14.dp))
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -293,14 +293,14 @@ fun SkeletonLoadingItem(modifier: Modifier = Modifier) {
             Modifier.width(60.dp)
               .height(20.dp)
               .clip(RoundedCornerShape(6.dp))
-              .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
+              .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)),
         )
         Box(
           modifier =
             Modifier.width(80.dp)
               .height(20.dp)
               .clip(RoundedCornerShape(6.dp))
-              .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.12f))
+              .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.12f)),
         )
       }
     }

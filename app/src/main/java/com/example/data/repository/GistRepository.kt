@@ -116,13 +116,13 @@ class GistRepository(
     searchHistoryDao?.observeRecentSearchHistory() ?: flowOf(emptyList())
 
   suspend fun getRecentSearches(
-    limit: Int = DEFAULT_RECENT_SEARCH_LIMIT
+    limit: Int = DEFAULT_RECENT_SEARCH_LIMIT,
   ): List<SearchHistoryEntity> = searchHistoryDao?.getRecentSearchHistory(limit) ?: emptyList()
 
   suspend fun saveSearchQuery(query: String) {
     if (query.isBlank()) return
     searchHistoryDao?.insertSearchQuery(
-      SearchHistoryEntity(query = query.trim(), timestamp = System.currentTimeMillis())
+      SearchHistoryEntity(query = query.trim(), timestamp = System.currentTimeMillis()),
     )
   }
 
@@ -155,7 +155,7 @@ class GistRepository(
         failedCount = failedCount,
         cachedGistsCount = cachedCount,
         trigger = trigger,
-      )
+      ),
     )
   }
 

@@ -53,7 +53,7 @@ class GistDetailCopyTest {
               rawUrl = "https://gist.githubusercontent.com/test.kt",
               size = 100,
               content = "fun main() { println(\"Hello\") }",
-            )
+            ),
           ),
       )
 
@@ -111,7 +111,7 @@ class GistDetailCopyTest {
               rawUrl = "https://gist.githubusercontent.com/README.md",
               size = 50,
               content = "# Hello World\nThis is markdown.",
-            )
+            ),
           ),
       )
 

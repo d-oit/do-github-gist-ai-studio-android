@@ -249,7 +249,7 @@ fun GistSyncStateIndicator(
         rootModifier
           .background(visuals.containerColor, RoundedCornerShape(8.dp))
           .border(1.dp, visuals.borderColor, RoundedCornerShape(8.dp))
-          .padding(horizontal = 8.dp, vertical = 4.dp)
+          .padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
@@ -340,7 +340,7 @@ fun GistSyncStateBanner(
       Box(
         modifier =
           Modifier.background(visuals.borderColor.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
-            .padding(8.dp)
+            .padding(8.dp),
       ) {
         Icon(
           imageVector = visuals.icon,
@@ -441,7 +441,7 @@ fun GistFileSyncStateIndicator(
         rootModifier
           .background(visuals.containerColor, RoundedCornerShape(6.dp))
           .border(1.dp, visuals.borderColor, RoundedCornerShape(6.dp))
-          .padding(horizontal = 6.dp, vertical = 2.dp)
+          .padding(horizontal = 6.dp, vertical = 2.dp),
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         if (showIcon) {
@@ -512,7 +512,7 @@ fun GistFileSyncStateBanner(
       Box(
         modifier =
           Modifier.background(visuals.borderColor.copy(alpha = 0.3f), RoundedCornerShape(6.dp))
-            .padding(6.dp)
+            .padding(6.dp),
       ) {
         Icon(
           imageVector = visuals.icon,

@@ -85,7 +85,7 @@ fun GistBulkActionBar(
               if (allSelected) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank,
             contentDescription =
               stringResource(
-                if (allSelected) R.string.bulk_deselect_all else R.string.bulk_select_all
+                if (allSelected) R.string.bulk_deselect_all else R.string.bulk_select_all,
               ),
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
           )

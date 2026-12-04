@@ -207,7 +207,7 @@ class DeleteConfirmationDialogTest {
                 rawUrl = "",
                 size = 10,
                 content = "val x = 42",
-              )
+              ),
             ),
         )
 
@@ -274,7 +274,7 @@ class DeleteConfirmationDialogTest {
       throw Exception()
 
     override suspend fun getGistComments(
-      id: String
+      id: String,
     ): List<com.example.data.remote.model.GistCommentResponse> = emptyList()
 
     override suspend fun createGistComment(

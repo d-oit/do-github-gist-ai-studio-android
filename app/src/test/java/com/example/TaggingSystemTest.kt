@@ -93,7 +93,7 @@ class TaggingSystemTest {
               rawUrl = "",
               size = 10,
               content = "val x = 1",
-            )
+            ),
           ),
       )
 
@@ -128,7 +128,7 @@ class TaggingSystemTest {
               rawUrl = "",
               size = 10,
               content = "fun UI() {}",
-            )
+            ),
           ),
       )
 

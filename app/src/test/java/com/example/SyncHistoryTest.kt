@@ -105,7 +105,7 @@ class SyncHistoryTest {
           status = "SUCCESS",
           message = "Event 1",
           cachedGistsCount = 2,
-        )
+        ),
       )
     val id2 =
       syncHistoryDao.insertSyncEvent(
@@ -114,7 +114,7 @@ class SyncHistoryTest {
           status = "SUCCESS",
           message = "Event 2",
           cachedGistsCount = 2,
-        )
+        ),
       )
 
     val listBefore = syncHistoryDao.observeRecentSyncHistory().first()

@@ -21,14 +21,14 @@ fun GistViewModel.forkGist(id: String) {
           com.example.data.repository.SyncStatus.Success(
             "Successfully forked and saved locally!",
             System.currentTimeMillis(),
-          )
+          ),
         )
         fetchRemoteGistsDirectly()
       }
       .onFailure { error ->
         val classified = com.example.core.error.SyncErrorHandler.classifyError(error)
         repository.updateSyncStatus(
-          com.example.data.repository.SyncStatus.Error(classified, System.currentTimeMillis())
+          com.example.data.repository.SyncStatus.Error(classified, System.currentTimeMillis()),
         )
       }
     _isForking.value = null

@@ -202,7 +202,7 @@ class GistFullTextSearchE2ETest {
           files =
             listOf(
               "CipherHelper.kt" to
-                "package crypto\nfun deriveMasterKey(salt: String): ByteArray = ByteArray(32)"
+                "package crypto\nfun deriveMasterKey(salt: String): ByteArray = ByteArray(32)",
             ),
           isPublic = false,
           isPinned = false,

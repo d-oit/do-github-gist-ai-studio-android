@@ -5,6 +5,7 @@ import com.example.data.remote.model.GistHistoryResponse
 import com.example.data.remote.model.GistOwnerResponse
 import com.example.data.remote.model.GistRequest
 import com.example.data.remote.model.GistResponse
+import com.example.data.remote.model.UpdateGistRequest
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -147,6 +148,19 @@ interface GistApiService {
   suspend fun updateGist(@Path("id") id: String, @Body request: GistRequest): GistResponse
 
   /**
+   * Update an existing gist using a strict PATCH payload (`description` and `files` only).
+   *
+   * @param id The unique identifier of the gist.
+   * @param request The PATCH payload containing files (with `null` entries to remove/rename) and
+   *   optional description.
+   */
+  @PATCH("gists/{id}")
+  suspend fun patchGist(
+    @Path("id") id: String,
+    @Body request: UpdateGistRequest,
+  ): GistResponse
+
+  /**
    * Delete a gist by ID.
    *
    * @param id The unique identifier of the gist.
@@ -194,7 +208,7 @@ interface GistApiService {
   /** Conditionally retrieve authenticated user profile using `If-None-Match`. */
   @GET("user")
   suspend fun getAuthenticatedUserWithResponse(
-    @Header("If-None-Match") ifNoneMatch: String? = null
+    @Header("If-None-Match") ifNoneMatch: String? = null,
   ): Response<GistOwnerResponse>
 
   /**

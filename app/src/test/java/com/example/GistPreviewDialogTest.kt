@@ -63,7 +63,7 @@ class GistPreviewDialogTest {
             rawUrl = "https://gist.githubusercontent.com/sample.kt",
             size = 150,
             content = "fun sample() {\n  val x = 42\n  println(\"Syntax Highlighted\")\n}",
-          )
+          ),
         ),
     )
 

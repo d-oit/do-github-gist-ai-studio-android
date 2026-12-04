@@ -146,7 +146,7 @@ fun parseMarkdownInline(text: String): androidx.compose.ui.text.AnnotatedString 
                 fontFamily = FontFamily.Monospace,
                 background = Color.LightGray.copy(alpha = 0.2f),
                 color = Color(0xFFC7254E),
-              )
+              ),
           ) {
             append(text.substring(i + 1, end))
           }

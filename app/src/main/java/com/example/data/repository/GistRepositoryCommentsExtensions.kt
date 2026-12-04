@@ -202,7 +202,7 @@ suspend fun GistRepository.updateGistComment(
     }
     return try {
       Result.success(
-        apiService.updateGistComment(gistId, commentId, GistCommentRequest(trimmedBody))
+        apiService.updateGistComment(gistId, commentId, GistCommentRequest(trimmedBody)),
       )
     } catch (e: Exception) {
       Result.failure(e)

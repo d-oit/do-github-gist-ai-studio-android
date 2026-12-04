@@ -9,12 +9,14 @@ import com.example.data.remote.cache.EtagCacheStore
 import com.example.data.remote.interceptor.ETagCacheControlNetworkInterceptor
 import com.example.data.remote.interceptor.ETagConditionalCacheInterceptor
 import com.example.data.remote.interceptor.GitHubAuthInterceptor
+import com.example.data.remote.model.GitHubErrorResponse
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import java.io.File
 import java.util.concurrent.TimeUnit
 import okhttp3.Cache
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
@@ -25,12 +27,26 @@ object NetworkModule {
   const val HTTP_CACHE_SIZE_BYTES = 10L * 1024L * 1024L // 10 MB
   private const val CONNECT_TIMEOUT_SECONDS = 15L
   private const val READ_TIMEOUT_SECONDS = 15L
+  private const val WRITE_TIMEOUT_SECONDS = 15L
 
   fun provideMoshi(): Moshi {
     return Moshi.Builder()
       .add(com.example.data.remote.model.GistRequestAdapterFactory())
       .addLast(KotlinJsonAdapterFactory())
       .build()
+  }
+
+  fun provideMoshiConverterFactory(moshi: Moshi = provideMoshi()): MoshiConverterFactory {
+    return MoshiConverterFactory.create(moshi)
+  }
+
+  fun parseGitHubError(
+    errorBody: ResponseBody?,
+    moshi: Moshi = provideMoshi(),
+  ): GitHubErrorResponse? {
+    val raw = runCatching { errorBody?.string() }.getOrNull()?.takeIf { it.isNotBlank() }
+    if (raw == null) return null
+    return runCatching { moshi.adapter(GitHubErrorResponse::class.java).fromJson(raw) }.getOrNull()
   }
 
   fun provideEtagCacheStore(context: Context): EtagCacheStore {
@@ -43,7 +59,7 @@ object NetworkModule {
   }
 
   fun provideETagConditionalCacheInterceptor(
-    etagCacheStore: EtagCacheStore
+    etagCacheStore: EtagCacheStore,
   ): ETagConditionalCacheInterceptor {
     return ETagConditionalCacheInterceptor(etagCacheStore)
   }
@@ -58,19 +74,18 @@ object NetworkModule {
     etagCacheStore: EtagCacheStore = provideEtagCacheStore(context),
     cache: Cache = provideHttpCache(context),
   ): OkHttpClient {
-    val logging =
-      HttpLoggingInterceptor { message ->
-          val sanitized = com.example.core.security.PrivacySanitizer.redact(message)
-          android.util.Log.d("OkHttp", sanitized)
-        }
-        .apply {
-          level =
-            if (com.example.BuildConfig.DEBUG) {
-              HttpLoggingInterceptor.Level.BASIC
-            } else {
-              HttpLoggingInterceptor.Level.NONE
-            }
-        }
+    val logging = HttpLoggingInterceptor { message ->
+      val sanitized = com.example.core.security.PrivacySanitizer.redact(message)
+      android.util.Log.d("OkHttp", sanitized)
+    }
+      .apply {
+        level =
+          if (com.example.BuildConfig.DEBUG) {
+            HttpLoggingInterceptor.Level.BASIC
+          } else {
+            HttpLoggingInterceptor.Level.NONE
+          }
+      }
 
     return OkHttpClient.Builder()
       .addInterceptor(authInterceptor)
@@ -80,6 +95,7 @@ object NetworkModule {
       .cache(cache)
       .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
       .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+      .writeTimeout(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
       .build()
   }
 
@@ -91,7 +107,7 @@ object NetworkModule {
     return Retrofit.Builder()
       .baseUrl(baseUrl)
       .client(okHttpClient)
-      .addConverterFactory(MoshiConverterFactory.create(moshi))
+      .addConverterFactory(provideMoshiConverterFactory(moshi))
       .build()
   }
 

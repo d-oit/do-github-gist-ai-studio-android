@@ -80,7 +80,7 @@ class GistSearchFilterTest {
             rawUrl = "https://gist.github.com/raw/1",
             size = 200L,
             content = "val retrofit = Retrofit.Builder().build()",
-          )
+          ),
         ),
     )
 
@@ -115,7 +115,7 @@ class GistSearchFilterTest {
             rawUrl = "https://gist.github.com/raw/2",
             size = 300L,
             content = "abstract class AppDatabase : RoomDatabase()",
-          )
+          ),
         ),
     )
 

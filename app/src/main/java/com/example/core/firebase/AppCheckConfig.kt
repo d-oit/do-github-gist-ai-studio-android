@@ -47,7 +47,7 @@ fun configureAppCheck(context: Context, intent: Intent?) {
       val siteKey = if (siteKeyResId != 0) context.getString(siteKeyResId) else ""
       if (siteKey.isNotBlank()) {
         FirebaseAppCheck.getInstance()
-          .installAppCheckProviderFactory(RecaptchaAppCheckProviderFactory.getInstance())
+          .installAppCheckProviderFactory(RecaptchaAppCheckProviderFactory.getInstance(siteKey))
       } else {
         Log.e(TAG, "Missing recaptcha_site_key resource; skipping release App Check provider")
       }

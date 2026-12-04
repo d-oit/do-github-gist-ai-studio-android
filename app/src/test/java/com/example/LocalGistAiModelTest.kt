@@ -28,7 +28,7 @@ class LocalGistAiModelTest {
             // compose view code
           }
           """
-            .trimIndent()
+            .trimIndent(),
       )
 
     val result = LocalGistAiModel.analyzeOffline(description, files)
@@ -55,7 +55,7 @@ class LocalGistAiModelTest {
             val state = mutableStateOf("bad")
           }
           """
-            .trimIndent()
+            .trimIndent(),
       )
 
     val result = LocalGistAiModel.analyzeOffline(description, files)
@@ -76,7 +76,7 @@ class LocalGistAiModelTest {
           """
           API_KEY = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"
           """
-            .trimIndent()
+            .trimIndent(),
       )
 
     val result = LocalGistAiModel.analyzeOffline(description, files)
@@ -98,7 +98,7 @@ class LocalGistAiModelTest {
             Log.d("Helper", "debug message")
           }
           """
-            .trimIndent()
+            .trimIndent(),
       )
 
     val result = LocalGistAiModel.analyzeOffline(description, files)

@@ -53,7 +53,7 @@ suspend fun GistRepository.toggleStarWithStatus(id: String): Result<StarToggleRe
         isStarred = newStarred,
         syncedToServer = false,
         pendingSync = false,
-      )
+      ),
     )
   }
 
@@ -65,7 +65,7 @@ suspend fun GistRepository.toggleStarWithStatus(id: String): Result<StarToggleRe
         isStarred = newStarred,
         syncedToServer = false,
         pendingSync = true,
-      )
+      ),
     )
   }
 
@@ -87,7 +87,7 @@ suspend fun GistRepository.toggleStarWithStatus(id: String): Result<StarToggleRe
             isStarred = newStarred,
             syncedToServer = true,
             pendingSync = false,
-          )
+          ),
         )
       }
       response.code() in HTTP_SERVER_ERROR_MIN..HTTP_SERVER_ERROR_MAX -> {
@@ -98,7 +98,7 @@ suspend fun GistRepository.toggleStarWithStatus(id: String): Result<StarToggleRe
             isStarred = newStarred,
             syncedToServer = false,
             pendingSync = true,
-          )
+          ),
         )
       }
       else -> {
@@ -110,8 +110,8 @@ suspend fun GistRepository.toggleStarWithStatus(id: String): Result<StarToggleRe
         )
         Result.failure(
           Exception(
-            "Failed to update star on GitHub: HTTP ${response.code()} ${response.message()}"
-          )
+            "Failed to update star on GitHub: HTTP ${response.code()} ${response.message()}",
+          ),
         )
       }
     }
@@ -123,7 +123,7 @@ suspend fun GistRepository.toggleStarWithStatus(id: String): Result<StarToggleRe
         isStarred = newStarred,
         syncedToServer = false,
         pendingSync = true,
-      )
+      ),
     )
   }
 }
@@ -155,7 +155,7 @@ suspend fun GistRepository.fetchStarredGists(
     }
     if (!listResponse.isSuccessful) {
       return Result.failure(
-        Exception("GitHub API error: HTTP ${listResponse.code()} ${listResponse.message()}")
+        Exception("GitHub API error: HTTP ${listResponse.code()} ${listResponse.message()}"),
       )
     }
     val newListEtag = listResponse.headers()["ETag"] ?: listResponse.headers()["etag"]

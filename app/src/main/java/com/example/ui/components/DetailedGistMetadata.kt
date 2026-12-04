@@ -69,7 +69,7 @@ fun DetailedCreationInfoCard(item: GistWithFiles) {
     shape = RoundedCornerShape(12.dp),
     colors =
       CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f)
+        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
       ),
   ) {
     Column(modifier = Modifier.padding(16.dp)) {

@@ -1,12 +1,21 @@
 package com.example.core.error
 
 import com.example.core.security.PrivacySanitizer
+import com.example.di.NetworkModule
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.Locale
 import retrofit2.HttpException
 
 object SyncErrorHandler {
+  private const val HTTP_UNAUTHORIZED = 401
+  private const val HTTP_FORBIDDEN = 403
+  private const val HTTP_NOT_FOUND = 404
+  private const val HTTP_CONFLICT = 409
+  private const val HTTP_UNPROCESSABLE_ENTITY = 422
+  private const val HTTP_SERVER_ERROR_START = 500
+  private const val HTTP_SERVER_ERROR_END = 599
 
   fun classifyError(throwable: Throwable?): String {
     if (throwable == null) return "Unknown error occurred during synchronization."
@@ -24,7 +33,8 @@ object SyncErrorHandler {
         "Connection Failure: A network error occurred during synchronization."
       }
       is HttpException -> {
-        classifyHttpError(throwable.code(), message)
+        val parsedMessage = extractGitHubErrorMessage(throwable)
+        classifyHttpError(throwable.code(), parsedMessage ?: message)
       }
       else -> {
         classifyStringError(message)
@@ -39,30 +49,55 @@ object SyncErrorHandler {
     return classifyStringError(message)
   }
 
+  private fun extractGitHubErrorMessage(exception: HttpException): String? {
+    val parsed = NetworkModule.parseGitHubError(exception.response()?.errorBody()) ?: return null
+    val baseMessage = parsed.message?.trim().orEmpty()
+    val detailMessages =
+      parsed.errors.orEmpty().mapNotNull { it.message?.trim() }.filter { it.isNotBlank() }
+    val combined =
+      when {
+        baseMessage.isNotEmpty() && detailMessages.isNotEmpty() ->
+          "$baseMessage (${detailMessages.joinToString("; ")})"
+        baseMessage.isNotEmpty() -> baseMessage
+        detailMessages.isNotEmpty() -> detailMessages.joinToString("; ")
+        else -> ""
+      }
+    return combined.takeIf { it.isNotBlank() }
+  }
+
   private fun classifyHttpError(code: Int, message: String): String {
+    val sanitizedMessage = PrivacySanitizer.redact(message)
     return when (code) {
-      401 ->
+      HTTP_UNAUTHORIZED ->
         "Authentication Failed: Your GitHub Personal Access Token (PAT) is invalid or expired. Please verify it on the Config screen."
-      403 -> {
-        if (message.contains("rate limit", ignoreCase = true)) {
+      HTTP_FORBIDDEN -> {
+        if (sanitizedMessage.contains("rate limit", ignoreCase = true)) {
           "API Limit Reached: GitHub API rate limit exceeded. Please wait a few minutes before retrying."
         } else {
           "Access Denied: You do not have permission to modify this Gist. Please verify your token permissions."
         }
       }
-      404 -> "Not Found: The requested Gist could not be found on GitHub. It may have been deleted."
-      409 ->
+      HTTP_NOT_FOUND ->
+        "Not Found: The requested Gist could not be found on GitHub. It may have been deleted."
+      HTTP_CONFLICT ->
         "Conflict Detected: Local edits conflict with remote modifications. Please refresh your Gists to reconcile."
-      422 ->
-        "Validation Failed (422): You cannot fork your own Gist or the request is unprocessable."
-      in 500..599 ->
+      HTTP_UNPROCESSABLE_ENTITY -> {
+        val hasUsefulDetail =
+          sanitizedMessage.isNotBlank() && !sanitizedMessage.startsWith("HTTP 422")
+        if (hasUsefulDetail) {
+          "Validation Failed (422): $sanitizedMessage"
+        } else {
+          "Validation Failed (422): You cannot fork your own Gist or the request is unprocessable."
+        }
+      }
+      in HTTP_SERVER_ERROR_START..HTTP_SERVER_ERROR_END ->
         "GitHub Server Error: The GitHub Gist service is temporarily experiencing issues. Please try again later."
-      else -> "API Error ($code): ${PrivacySanitizer.redact(message)}"
+      else -> "API Error ($code): $sanitizedMessage"
     }
   }
 
   private fun classifyStringError(message: String): String {
-    val lower = message.lowercase()
+    val lower = message.lowercase(Locale.ROOT)
     return when {
       lower.contains("token", ignoreCase = true) &&
         (lower.contains("invalid", ignoreCase = true) ||

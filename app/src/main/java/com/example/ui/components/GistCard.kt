@@ -167,7 +167,7 @@ fun GistCard(
                         RoundedCornerShape(6.dp),
                       )
                       .padding(horizontal = 7.dp, vertical = 2.dp)
-                      .testTag("gist_card_tag_$tag")
+                      .testTag("gist_card_tag_$tag"),
                 ) {
                   Text(
                     text = "#$tag",
@@ -205,7 +205,7 @@ fun GistCard(
               contentDescription =
                 stringResource(
                   if (item.gist.isStarred) R.string.star_action_unstar
-                  else R.string.star_action_star
+                  else R.string.star_action_star,
                 ),
               tint =
                 if (item.gist.isStarred) StarAmber else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -257,14 +257,14 @@ fun GistCard(
                     MaterialTheme.colorScheme.primaryContainer,
                     RoundedCornerShape(8.dp),
                   )
-                  .padding(horizontal = 8.dp, vertical = 3.dp)
+                  .padding(horizontal = 8.dp, vertical = 3.dp),
             ) {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                   modifier =
                     Modifier.size(6.dp)
                       .clip(CircleShape)
-                      .background(MaterialTheme.colorScheme.primary)
+                      .background(MaterialTheme.colorScheme.primary),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
@@ -305,7 +305,7 @@ fun GistCard(
                 Modifier.testTag(badgeTag)
                   .background(badgeContainer, RoundedCornerShape(8.dp))
                   .border(1.dp, badgeBorder, RoundedCornerShape(8.dp))
-                  .padding(horizontal = 8.dp, vertical = 3.dp)
+                  .padding(horizontal = 8.dp, vertical = 3.dp),
             ) {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -393,7 +393,7 @@ fun GistCard(
               .clip(RoundedCornerShape(12.dp))
               .background(Color(0xFF161B22))
               .border(1.dp, Color(0xFF30363D), RoundedCornerShape(12.dp))
-              .padding(12.dp)
+              .padding(12.dp),
         ) {
           Row(
             modifier = Modifier.fillMaxWidth(),
@@ -435,7 +435,7 @@ fun GistCard(
                   modifier =
                     Modifier.size(8.dp)
                       .clip(CircleShape)
-                      .background(getLanguageColor(file.filename))
+                      .background(getLanguageColor(file.filename)),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
@@ -460,7 +460,7 @@ fun GistCard(
               modifier =
                 Modifier.fillMaxWidth()
                   .background(Color(0xFF0D1117), RoundedCornerShape(8.dp))
-                  .padding(10.dp)
+                  .padding(10.dp),
             ) {
               Text(
                 text = file.content.ifEmpty { "// Empty content" },

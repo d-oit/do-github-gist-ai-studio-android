@@ -198,7 +198,7 @@ fun SyncScreen(
                       },
                       RoundedCornerShape(6.dp),
                     )
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
               ) {
                 Text(
                   text =

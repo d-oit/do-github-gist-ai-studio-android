@@ -99,7 +99,10 @@ fun DraftEditorFileCard(
             Surface(
               onClick = {
                 onFilenameChange(
-                  LanguageDetector.applySuggestedExtension(filename, detection.suggestedExtension!!)
+                  LanguageDetector.applySuggestedExtension(
+                    filename,
+                    detection.suggestedExtension!!,
+                  ),
                 )
               },
               color = MaterialTheme.colorScheme.secondaryContainer,

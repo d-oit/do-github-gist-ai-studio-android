@@ -102,7 +102,7 @@ class GistSortTest {
     val byUpdated =
       list.sortedWith(
         compareByDescending<GistWithFiles> { it.gist.isPinned }
-          .thenByDescending { it.gist.updatedAt.ifBlank { it.gist.createdAt } }
+          .thenByDescending { it.gist.updatedAt.ifBlank { it.gist.createdAt } },
       )
     assertEquals("3", byUpdated[0].gist.id)
     assertEquals("1", byUpdated[1].gist.id)
@@ -112,7 +112,7 @@ class GistSortTest {
     val byCreated =
       list.sortedWith(
         compareByDescending<GistWithFiles> { it.gist.isPinned }
-          .thenByDescending { it.gist.createdAt }
+          .thenByDescending { it.gist.createdAt },
       )
     assertEquals("2", byCreated[0].gist.id)
     assertEquals("3", byCreated[1].gist.id)
@@ -127,7 +127,7 @@ class GistSortTest {
                 ?: it.files.firstOrNull()?.filename
                 ?: "Untitled Gist")
               .lowercase()
-          }
+          },
       )
     assertEquals("1", byTitle[0].gist.id)
     assertEquals("3", byTitle[1].gist.id)
@@ -239,7 +239,7 @@ class GistSortTest {
       throw Exception()
 
     override suspend fun getGistComments(
-      id: String
+      id: String,
     ): List<com.example.data.remote.model.GistCommentResponse> = emptyList()
 
     override suspend fun createGistComment(

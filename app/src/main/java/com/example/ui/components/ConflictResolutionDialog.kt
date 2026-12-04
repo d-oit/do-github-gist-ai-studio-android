@@ -182,7 +182,7 @@ fun ConflictResolutionDialog(
           modifier =
             Modifier.fillMaxWidth()
               .heightIn(min = 160.dp, max = 280.dp)
-              .testTag("conflict_diff_container")
+              .testTag("conflict_diff_container"),
         ) {
           if (isSplitMode) {
             SplitDiffView(oldContent = remoteContent, newContent = localContent)

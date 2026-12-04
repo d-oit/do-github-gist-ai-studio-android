@@ -1304,5 +1304,20 @@ and upload SARIF to GitHub Security.
   - `./harness.sh check`
   - `compile_applet`
 
+## Task: Configure Retrofit with Moshi for Fetching and Updating Gists (COMPLETED)
+- **Goal**: Harden and complete the Retrofit + Moshi network stack, GitHub Gist API v3 DTOs, custom explicit-null PATCH adapters, structured error parsing, ProGuard rules, and conflict-resolution update payloads for fetching and updating Gists.
+- **Status**: Completed
+- **Changes**:
+  - **GitHub Gist v3 Models & PATCH Payload (`GistModels.kt`)**: Added `UpdateGistRequest` (`GistUpdateRequest` / `PatchGistRequest`) for strict `PATCH /gists/{id}` payloads without `public`, added `GitHubErrorResponse` and `GitHubErrorDetail` for GitHub API v3 error payloads, and added nullable GitHub v3 metadata fields (`node_id`, `html_url`, `type`, `truncated`, `encoding`, `comments`, `comments_url`, `commits_url`, `forks_url`, `git_pull_url`, `git_push_url`) while preserving backward-compatible positional constructors.
+  - **Custom Moshi PATCH & Null-Guard Adapter (`GistRequestAdapterFactory.kt`)**: Added `UpdateGistRequestExplicitNullAdapter` to omit `public` while preserving explicit `"old_filename.kt": null` file deletion entries via `serializeNulls`, and guarded `"public"` / `"files"` `NULL` JSON tokens in `fromJson`.
+  - **Retrofit Services & NetworkModule (`GistApiService.kt`, `GitHubGistConditionalApiService.kt`, `NetworkModule.kt`, `proguard-rules.pro`)**: Added `patchGist(id, UpdateGistRequest)` endpoints, configured `writeTimeout` (`15s`) and `provideMoshiConverterFactory` in `NetworkModule`, added `parseGitHubError`, and added Retrofit/Moshi R8/ProGuard keep rules.
+  - **Error Classification & Conflict Update Parity (`SyncErrorHandler.kt`, `GistRepositoryConflictExtensions.kt`)**: Upgraded `SyncErrorHandler` to parse `HttpException` JSON error bodies via Moshi with `PrivacySanitizer` redaction (detecting 403 rate-limit bodies and 422 field validation reasons), and updated `KEEP_LOCAL` conflict resolution to emit explicit `null` entries for removed/renamed files.
+  - **Tests (`GistApiServiceTest.kt`, `RetrofitETagConditionalCachingE2ETest.kt`, `ConflictResolutionTest.kt`, `ModulesDependencyInjectionTest.kt`)**: Added unit, loopback HTTP Retrofit+Moshi wire serialization/E2E, DI provider, and conflict-resolution PATCH deletion tests.
+- **Verification Commands**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `compile_applet`
+
+
 
 

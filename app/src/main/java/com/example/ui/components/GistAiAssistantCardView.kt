@@ -49,7 +49,7 @@ fun GistAiAssistantCardView(
       Modifier.fillMaxWidth()
         .background(MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp))
         .border(1.dp, MaterialTheme.colorScheme.outline, shape = RoundedCornerShape(12.dp))
-        .padding(12.dp)
+        .padding(12.dp),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),

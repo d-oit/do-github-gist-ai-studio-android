@@ -176,7 +176,7 @@ class GistSyncFileDiffAndEtagTest {
         sampleGist("gist_page1_a", "Page 1 A"),
         sampleGist("gist_page1_b", "Page 1 B"),
         sampleGist("gist_page2_c", "Page 2 C"),
-      )
+      ),
     )
 
     // 1. First fetch of page 1 (perPage = 2) stores ETag and persists 2 items
@@ -222,7 +222,7 @@ class GistSyncFileDiffAndEtagTest {
               rawUrl = "",
               size = 12L,
               content = "val id = \"$id\"",
-            )
+            ),
         ),
     )
 }

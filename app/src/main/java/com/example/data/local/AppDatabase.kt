@@ -61,7 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
               tokenize=unicode61
             )
             """
-              .trimIndent()
+              .trimIndent(),
           )
         }
       }
@@ -89,10 +89,10 @@ abstract class AppDatabase : RoomDatabase() {
               PRIMARY KEY(`id`)
             )
             """
-              .trimIndent()
+              .trimIndent(),
           )
           db.execSQL(
-            "CREATE INDEX IF NOT EXISTS `index_gist_comments_gistId` ON `gist_comments` (`gistId`)"
+            "CREATE INDEX IF NOT EXISTS `index_gist_comments_gistId` ON `gist_comments` (`gistId`)",
           )
         }
       }

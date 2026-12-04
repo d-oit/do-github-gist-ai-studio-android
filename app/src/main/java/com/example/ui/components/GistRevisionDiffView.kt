@@ -688,7 +688,7 @@ internal fun RevisionErrorCard(
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
     colors =
       CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
+        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
       ),
   ) {
     Column(

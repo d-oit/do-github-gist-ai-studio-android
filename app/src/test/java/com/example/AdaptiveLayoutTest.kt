@@ -110,7 +110,7 @@ class AdaptiveLayoutTest {
     composeTestRule.onNodeWithText("No Gist Selected").assertIsDisplayed()
     composeTestRule
       .onNodeWithText(
-        "Select a Gist snippet from the left pane to view files, code diffs, revisions, and discussion comments."
+        "Select a Gist snippet from the left pane to view files, code diffs, revisions, and discussion comments.",
       )
       .assertIsDisplayed()
   }

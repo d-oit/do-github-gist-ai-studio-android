@@ -2,11 +2,12 @@ package com.example
 
 import com.example.data.local.pref.ConfigPrefs
 import com.example.data.remote.interceptor.GitHubAuthInterceptor
-import java.util.concurrent.TimeUnit
-import okhttp3.Connection
 import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -26,44 +27,27 @@ class GitHubAuthInterceptorTest {
     configPrefs.setGithubToken("my-secret-test-token")
 
     val interceptor = GitHubAuthInterceptor(configPrefs)
-
     val originalRequest = Request.Builder().url("https://api.github.com/gists").build()
-
     var interceptedRequest: Request? = null
 
-    val fakeChain =
-      object : Interceptor.Chain {
-        override fun request(): Request = originalRequest
+    val client =
+      OkHttpClient.Builder()
+        .addInterceptor(interceptor)
+        .addInterceptor(
+          Interceptor { chain ->
+            interceptedRequest = chain.request()
+            Response.Builder()
+              .request(chain.request())
+              .protocol(Protocol.HTTP_1_1)
+              .code(200)
+              .message("OK")
+              .body("".toResponseBody(null))
+              .build()
+          },
+        )
+        .build()
 
-        override fun proceed(request: Request): Response {
-          interceptedRequest = request
-          return Response.Builder()
-            .request(request)
-            .protocol(okhttp3.Protocol.HTTP_1_1)
-            .code(200)
-            .message("OK")
-            .body(okhttp3.ResponseBody.create(null, ""))
-            .build()
-        }
-
-        override fun connection(): Connection? = null
-
-        override fun call(): okhttp3.Call = throw UnsupportedOperationException()
-
-        override fun connectTimeoutMillis(): Int = 0
-
-        override fun withConnectTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
-
-        override fun readTimeoutMillis(): Int = 0
-
-        override fun withReadTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
-
-        override fun writeTimeoutMillis(): Int = 0
-
-        override fun withWriteTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
-      }
-
-    interceptor.intercept(fakeChain)
+    client.newCall(originalRequest).execute().close()
 
     val request = interceptedRequest!!
     assertEquals("application/vnd.github+json", request.header("Accept"))
@@ -78,44 +62,27 @@ class GitHubAuthInterceptorTest {
     configPrefs.setGithubToken("")
 
     val interceptor = GitHubAuthInterceptor(configPrefs)
-
     val originalRequest = Request.Builder().url("https://api.github.com/gists").build()
-
     var interceptedRequest: Request? = null
 
-    val fakeChain =
-      object : Interceptor.Chain {
-        override fun request(): Request = originalRequest
+    val client =
+      OkHttpClient.Builder()
+        .addInterceptor(interceptor)
+        .addInterceptor(
+          Interceptor { chain ->
+            interceptedRequest = chain.request()
+            Response.Builder()
+              .request(chain.request())
+              .protocol(Protocol.HTTP_1_1)
+              .code(200)
+              .message("OK")
+              .body("".toResponseBody(null))
+              .build()
+          },
+        )
+        .build()
 
-        override fun proceed(request: Request): Response {
-          interceptedRequest = request
-          return Response.Builder()
-            .request(request)
-            .protocol(okhttp3.Protocol.HTTP_1_1)
-            .code(200)
-            .message("OK")
-            .body(okhttp3.ResponseBody.create(null, ""))
-            .build()
-        }
-
-        override fun connection(): Connection? = null
-
-        override fun call(): okhttp3.Call = throw UnsupportedOperationException()
-
-        override fun connectTimeoutMillis(): Int = 0
-
-        override fun withConnectTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
-
-        override fun readTimeoutMillis(): Int = 0
-
-        override fun withReadTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
-
-        override fun writeTimeoutMillis(): Int = 0
-
-        override fun withWriteTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
-      }
-
-    interceptor.intercept(fakeChain)
+    client.newCall(originalRequest).execute().close()
 
     val request = interceptedRequest!!
     assertEquals("application/vnd.github+json", request.header("Accept"))

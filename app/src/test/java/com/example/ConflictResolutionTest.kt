@@ -143,7 +143,7 @@ class ConflictResolutionTest {
                 rawUrl = "",
                 size = 26L,
                 content = "fun main() { println(\"remote\") }",
-              )
+              ),
           ),
       )
     fakeApi.gistsList.add(remoteGist)
@@ -182,6 +182,46 @@ class ConflictResolutionTest {
         "fun main() { println(\"local\") }",
         remoteGistInApi.files?.get("main.kt")?.content,
       )
+    }
+
+  @Test
+  fun test_resolveConflict_keepLocal_emitsNullForRemovedAndRenamedFiles() =
+    runTest(testDispatcher) {
+      val baseConflict = createSampleConflict(gistId = "gist_conflict_rename")
+      val localWithSyncedNames =
+        baseConflict.localGist.copy(
+          gist =
+            baseConflict.localGist.gist.copy(syncedFilenames = listOf("main.kt", "obsolete.kt")),
+        )
+      val remoteWithExtraFile =
+        baseConflict.remoteGist.copy(
+          files =
+            baseConflict.remoteGist.files.orEmpty() +
+              ("remote_only.kt" to
+                GistFileResponse(
+                  filename = "remote_only.kt",
+                  type = "text/plain",
+                  language = "Kotlin",
+                  rawUrl = "",
+                  size = 10L,
+                  content = "val r = 1",
+                )),
+        )
+      val conflict =
+        ConflictGistData(
+          localGist = localWithSyncedNames,
+          remoteGist = remoteWithExtraFile,
+          reason = "Remote edits conflict with local file removal",
+        )
+
+      val result = repository.resolveConflict(conflict, ConflictResolutionStrategy.KEEP_LOCAL)
+      assertTrue(result.isSuccess)
+      val patch = fakeApi.lastUpdateRequest
+      assertNotNull(patch)
+      assertTrue(patch!!.files.containsKey("obsolete.kt"))
+      assertNull(patch.files["obsolete.kt"])
+      assertTrue(patch.files.containsKey("remote_only.kt"))
+      assertNull(patch.files["remote_only.kt"])
     }
 
   @Test

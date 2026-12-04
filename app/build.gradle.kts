@@ -12,7 +12,7 @@ plugins {
   jacoco
 }
 
-jacoco { toolVersion = "0.8.12" }
+jacoco { toolVersion = "0.8.16" }
 
 android {
   namespace = "com.example"
@@ -97,7 +97,7 @@ android {
         gradle.taskGraph.whenReady {
           if (hasTask(":app:assembleRelease") || hasTask(":app:bundleRelease")) {
             throw GradleException(
-              "Release signing credentials missing. Please define RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD."
+              "Release signing credentials missing. Please define RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD.",
             )
           }
         }
@@ -172,7 +172,7 @@ tasks.register<JacocoReport>("jacocoTestReportDebug") {
         "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
         "jacoco/testDebugUnitTest.exec",
       )
-    }
+    },
   )
 }
 
@@ -213,6 +213,7 @@ dependencies {
   implementation(libs.androidx.room.ktx)
   implementation(libs.androidx.room.runtime)
   implementation(libs.coil.compose)
+  implementation(libs.coil.network.okhttp)
   implementation(libs.converter.moshi)
   implementation(libs.firebase.ai)
   implementation(libs.firebase.appcheck.recaptcha)

@@ -76,4 +76,17 @@ class ModulesDependencyInjectionTest {
     val conditionalApiService = NetworkModule.provideGitHubGistConditionalApiService(retrofit)
     assertNotNull(conditionalApiService)
   }
+
+  @Test
+  fun networkModule_providesMoshiConverterAndAllRetrofitServices() {
+    val moshi = NetworkModule.provideMoshi()
+    val converterFactory = NetworkModule.provideMoshiConverterFactory(moshi)
+    assertNotNull(converterFactory)
+
+    val okHttpClient = okhttp3.OkHttpClient.Builder().build()
+    val retrofit = NetworkModule.provideRetrofit(okHttpClient, moshi)
+    assertNotNull(NetworkModule.provideGitHubApiService(retrofit))
+    assertNotNull(NetworkModule.provideGistApiService(retrofit))
+    assertNotNull(NetworkModule.provideGithubGistApi(retrofit))
+  }
 }

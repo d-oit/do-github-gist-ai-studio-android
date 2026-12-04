@@ -114,7 +114,7 @@ fun VaultScreen(
                   MaterialTheme.colorScheme.primaryContainer,
                   RoundedCornerShape(8.dp),
                 )
-                .padding(horizontal = 10.dp, vertical = 4.dp)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
           ) {
             Text(
               text = "All Local Gists",
@@ -154,7 +154,7 @@ fun VaultScreen(
         if (searchQuery.isBlank()) {
           draftGists.sortedWith(
             compareByDescending<GistWithFiles> { it.gist.isPinned }
-              .thenByDescending { it.gist.createdAt }
+              .thenByDescending { it.gist.createdAt },
           )
         } else {
           val matched = draftGists.filter { item ->
@@ -184,7 +184,7 @@ fun VaultScreen(
                     MaterialTheme.colorScheme.primaryContainer,
                     RoundedCornerShape(8.dp),
                   )
-                  .padding(horizontal = 10.dp, vertical = 4.dp)
+                  .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
               Text(
                 text = "Unsynced Drafts",
@@ -288,7 +288,7 @@ fun VaultScreen(
                   MaterialTheme.colorScheme.primaryContainer,
                   RoundedCornerShape(10.dp),
                 )
-                .padding(horizontal = 8.dp, vertical = 2.dp)
+                .padding(horizontal = 8.dp, vertical = 2.dp),
           ) {
             Text(
               text = "${filtered.size} Unsynced",
@@ -454,7 +454,7 @@ fun VaultScreen(
                     } else {
                       false
                     }
-                  }
+                  },
                 )
 
               Row(

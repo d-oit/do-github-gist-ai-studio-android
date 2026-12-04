@@ -311,8 +311,8 @@ class GistSyncWorkerTest {
           .setWorkerFactory(factory)
           .setInputData(
             androidx.work.workDataOf(
-              GistSyncWorker.KEY_SYNC_TRIGGER to GistSyncWorker.TRIGGER_PERIODIC
-            )
+              GistSyncWorker.KEY_SYNC_TRIGGER to GistSyncWorker.TRIGGER_PERIODIC,
+            ),
           )
           .build()
 

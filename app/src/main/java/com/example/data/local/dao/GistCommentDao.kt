@@ -12,13 +12,13 @@ import kotlinx.coroutines.flow.Flow
 interface GistCommentDao {
   @Query(
     "SELECT * FROM gist_comments WHERE gistId = :gistId AND isDeleted = 0 " +
-      "ORDER BY createdAt ASC, id ASC"
+      "ORDER BY createdAt ASC, id ASC",
   )
   fun observeCommentsForGist(gistId: String): Flow<List<GistCommentEntity>>
 
   @Query(
     "SELECT * FROM gist_comments WHERE gistId = :gistId AND isDeleted = 0 " +
-      "ORDER BY createdAt ASC, id ASC"
+      "ORDER BY createdAt ASC, id ASC",
   )
   suspend fun getCommentsForGist(gistId: String): List<GistCommentEntity>
 
@@ -31,14 +31,14 @@ interface GistCommentDao {
   @Query(
     "SELECT * FROM gist_comments " +
       "WHERE isLocalOnly = 1 OR isDirty = 1 OR isDeleted = 1 " +
-      "ORDER BY createdAt ASC, id ASC"
+      "ORDER BY createdAt ASC, id ASC",
   )
   fun observeUnsynchronizedComments(): Flow<List<GistCommentEntity>>
 
   @Query(
     "SELECT * FROM gist_comments " +
       "WHERE isLocalOnly = 1 OR isDirty = 1 OR isDeleted = 1 " +
-      "ORDER BY createdAt ASC, id ASC"
+      "ORDER BY createdAt ASC, id ASC",
   )
   suspend fun getUnsynchronizedComments(): List<GistCommentEntity>
 

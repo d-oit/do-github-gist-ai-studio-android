@@ -136,7 +136,7 @@ class WiredFeaturesAndFixesE2ETest {
                   rawUrl = "",
                   size = 10L,
                   content = "val v = 1",
-                )
+                ),
             ),
         )
       repository.saveResponseToDb(
@@ -171,9 +171,9 @@ class WiredFeaturesAndFixesE2ETest {
                   rawUrl = "",
                   size = 20L,
                   content = "val v = 99 // remote",
-                )
+                ),
             ),
-        )
+        ),
       )
 
       // 3. Sync runs and detects divergence instead of clobbering remote
@@ -227,9 +227,9 @@ class WiredFeaturesAndFixesE2ETest {
                   rawUrl = "",
                   size = 14L,
                   content = "print('hello')",
-                )
+                ),
             ),
-        )
+        ),
       )
 
       composeTestRule.setContent { MyApplicationTheme { GistHubAppScreen(viewModel) } }

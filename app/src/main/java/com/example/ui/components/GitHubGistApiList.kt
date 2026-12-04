@@ -50,7 +50,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import com.example.R
 import com.example.data.remote.model.GistResponse
 import com.example.ui.viewmodel.ExplorerMode
@@ -259,7 +259,7 @@ fun GitHubGistApiList(
             Card(
               colors =
                 CardDefaults.cardColors(
-                  containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
+                  containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
                 ),
               border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
               shape = RoundedCornerShape(12.dp),
@@ -346,7 +346,7 @@ fun GitHubGistApiList(
                             MaterialTheme.colorScheme.primaryContainer,
                             RoundedCornerShape(6.dp),
                           )
-                          .padding(horizontal = 6.dp, vertical = 2.dp)
+                          .padding(horizontal = 6.dp, vertical = 2.dp),
                     ) {
                       Text(
                         text = "$totalFiles File(s)",
@@ -368,7 +368,7 @@ fun GitHubGistApiList(
                         shape = RoundedCornerShape(6.dp),
                         colors =
                           ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary
+                            contentColor = MaterialTheme.colorScheme.primary,
                           ),
                         border =
                           BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
@@ -401,7 +401,7 @@ fun GitHubGistApiList(
                           shape = RoundedCornerShape(6.dp),
                           colors =
                             ButtonDefaults.outlinedButtonColors(
-                              contentColor = MaterialTheme.colorScheme.secondary
+                              contentColor = MaterialTheme.colorScheme.secondary,
                             ),
                           border =
                             BorderStroke(

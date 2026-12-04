@@ -52,7 +52,7 @@ class LocalGistsScreenTest {
             rawUrl = "https://gist.githubusercontent.com/raw/1",
             size = 100L,
             content = "fun main() {\n  println(\"Hello World\")\n}",
-          )
+          ),
         ),
     )
 
@@ -88,7 +88,7 @@ class LocalGistsScreenTest {
             rawUrl = "https://gist.githubusercontent.com/raw/2",
             size = 200L,
             content = "class Utils {\n  fun calculate() = 42\n}",
-          )
+          ),
         ),
     )
 

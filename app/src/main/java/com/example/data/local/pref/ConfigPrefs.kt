@@ -40,8 +40,8 @@ class ConfigPrefs(private val context: Context) {
         prefs.getLong(
           KEY_PERIODIC_SYNC_INTERVAL_MINUTES,
           GistSyncWorker.DEFAULT_PERIODIC_INTERVAL_MINUTES,
-        )
-      )
+        ),
+      ),
     )
   val periodicSyncIntervalMinutesFlow: StateFlow<Long> =
     _periodicSyncIntervalMinutesFlow.asStateFlow()

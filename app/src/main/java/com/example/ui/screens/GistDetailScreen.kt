@@ -353,7 +353,7 @@ fun GistDetailScreen(
                           RoundedCornerShape(6.dp),
                         )
                         .padding(horizontal = 8.dp, vertical = 4.dp)
-                        .testTag("gist_detail_tag_$tag")
+                        .testTag("gist_detail_tag_$tag"),
                   ) {
                     Text(
                       text = "#$tag",
@@ -396,7 +396,7 @@ fun GistDetailScreen(
                   Modifier.clip(RoundedCornerShape(8.dp))
                     .background(
                       if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                      else Color.Transparent
+                      else Color.Transparent,
                     )
                     .border(
                       1.dp,

@@ -177,7 +177,7 @@ object LanguageDetector {
         .containsMatchIn(trimmed)
     val hasJavaSignatures =
       Regex(
-          "\\b(?:public\\s+static\\s+void\\s+main|System\\.out\\.println|public\\s+class\\s+\\w+|@Override\\s+public)"
+          "\\b(?:public\\s+static\\s+void\\s+main|System\\.out\\.println|public\\s+class\\s+\\w+|@Override\\s+public)",
         )
         .containsMatchIn(trimmed)
 
@@ -195,7 +195,7 @@ object LanguageDetector {
     // Go
     if (
       Regex(
-          "\\b(?:package\\s+main|func\\s+main\\s*\\(|func\\s+\\w+\\s*\\(|import\\s*\\(\\s*\"fmt\"|fmt\\.Println)"
+          "\\b(?:package\\s+main|func\\s+main\\s*\\(|func\\s+\\w+\\s*\\(|import\\s*\\(\\s*\"fmt\"|fmt\\.Println)",
         )
         .containsMatchIn(trimmed)
     ) {
@@ -205,7 +205,7 @@ object LanguageDetector {
     // Python
     if (
       Regex(
-          "\\b(?:def\\s+\\w+\\s*\\(|elif\\s+|import\\s+numpy|from\\s+\\w+\\s+import|__name__\\s*==\\s*['\"]__main__['\"]|print\\s*\\()"
+          "\\b(?:def\\s+\\w+\\s*\\(|elif\\s+|import\\s+numpy|from\\s+\\w+\\s+import|__name__\\s*==\\s*['\"]__main__['\"]|print\\s*\\()",
         )
         .containsMatchIn(trimmed)
     ) {
@@ -215,7 +215,7 @@ object LanguageDetector {
     // Swift
     if (
       Regex(
-          "\\b(?:import\\s+(?:UIKit|SwiftUI|Foundation)|var\\s+body:\\s+some\\s+View|guard\\s+let\\b)"
+          "\\b(?:import\\s+(?:UIKit|SwiftUI|Foundation)|var\\s+body:\\s+some\\s+View|guard\\s+let\\b)",
         )
         .containsMatchIn(trimmed)
     ) {
@@ -233,14 +233,14 @@ object LanguageDetector {
     // TypeScript vs JavaScript
     val hasTsSignatures =
       Regex(
-          "\\b(?:interface\\s+\\w+|type\\s+\\w+\\s*=|:\\s*(?:string|number|boolean|any)[\\[\\]\\s,;)=]|as\\s+const\\b)"
+          "\\b(?:interface\\s+\\w+|type\\s+\\w+\\s*=|:\\s*(?:string|number|boolean|any)[\\[\\]\\s,;)=]|as\\s+const\\b)",
         )
         .containsMatchIn(trimmed)
     if (hasTsSignatures) return "TypeScript"
 
     val hasJsSignatures =
       Regex(
-          "\\b(?:console\\.log|const\\s+\\w+\\s*=|let\\s+\\w+\\s*=|function\\s+\\w+\\s*\\(|module\\.exports|export\\s+default)"
+          "\\b(?:console\\.log|const\\s+\\w+\\s*=|let\\s+\\w+\\s*=|function\\s+\\w+\\s*\\(|module\\.exports|export\\s+default)",
         )
         .containsMatchIn(trimmed)
     if (hasJsSignatures) return "JavaScript"

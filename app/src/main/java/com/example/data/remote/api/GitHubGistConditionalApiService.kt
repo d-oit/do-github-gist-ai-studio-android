@@ -6,6 +6,7 @@ import com.example.data.remote.model.GistHistoryResponse
 import com.example.data.remote.model.GistOwnerResponse
 import com.example.data.remote.model.GistRequest
 import com.example.data.remote.model.GistResponse
+import com.example.data.remote.model.UpdateGistRequest
 import retrofit2.HttpException
 import retrofit2.Response
 import retrofit2.http.Body
@@ -88,8 +89,7 @@ fun <T> Response<T>.toConditionalApiResult(): ConditionalApiResult<T> {
     throw HttpException(this)
   }
 
-  val body =
-    checkNotNull(body()) { "Expected non-null response body for HTTP ${code()}" }
+  val body = checkNotNull(body()) { "Expected non-null response body for HTTP ${code()}" }
   return ConditionalApiResult.Modified(
     data = body,
     eTag = eTag,
@@ -189,13 +189,19 @@ interface GitHubGistConditionalApiService {
   /** Conditionally fetch the authenticated GitHub user profile. */
   @GET("user")
   suspend fun fetchAuthenticatedUser(
-    @Header(GitHubHttpHeaders.HEADER_IF_NONE_MATCH) ifNoneMatch: String? = null
+    @Header(GitHubHttpHeaders.HEADER_IF_NONE_MATCH) ifNoneMatch: String? = null,
   ): Response<GistOwnerResponse>
 
   @POST("gists") suspend fun createGist(@Body request: GistRequest): GistResponse
 
   @PATCH("gists/{id}")
   suspend fun updateGist(@Path("id") id: String, @Body request: GistRequest): GistResponse
+
+  @PATCH("gists/{id}")
+  suspend fun patchGist(
+    @Path("id") id: String,
+    @Body request: UpdateGistRequest,
+  ): GistResponse
 
   @DELETE("gists/{id}") suspend fun deleteGist(@Path("id") id: String): Response<Unit>
 

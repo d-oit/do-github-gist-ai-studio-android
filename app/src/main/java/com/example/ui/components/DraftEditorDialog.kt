@@ -90,7 +90,7 @@ fun DraftEditorDialog(
         listOf("gistfile1.md" to (initialFiles.firstOrNull()?.second ?: ""))
       } else {
         initialFiles
-      }
+      },
     )
   }
   var isPublic by remember { mutableStateOf(initialIsPublic) }
@@ -225,7 +225,7 @@ fun DraftEditorDialog(
                   if (tagsInput.isBlank()) {
                     tagsInput = template.defaultTags.joinToString(", ")
                   }
-                }
+                },
               )
             }
           }

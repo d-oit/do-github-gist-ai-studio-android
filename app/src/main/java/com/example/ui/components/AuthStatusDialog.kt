@@ -119,7 +119,7 @@ fun AuthStatusIndicatorChip(
       ) {
         Box(
           modifier =
-            Modifier.size(AUTH_CHIP_DOT_SIZE_DP.dp).clip(CircleShape).background(statusColor)
+            Modifier.size(AUTH_CHIP_DOT_SIZE_DP.dp).clip(CircleShape).background(statusColor),
         )
         Icon(
           imageVector = if (isAuthenticated) Icons.Default.Key else Icons.Default.KeyOff,

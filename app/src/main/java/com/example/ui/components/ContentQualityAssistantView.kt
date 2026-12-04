@@ -41,7 +41,7 @@ fun ContentQualityAssistantView(
       Modifier.fillMaxWidth()
         .background(MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp))
         .border(1.dp, MaterialTheme.colorScheme.outline, shape = RoundedCornerShape(12.dp))
-        .padding(12.dp)
+        .padding(12.dp),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),
@@ -147,7 +147,7 @@ fun ContentQualityAssistantView(
                 fontSize = 11.sp,
                 style =
                   androidx.compose.ui.text.TextStyle(
-                    textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough
+                    textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough,
                   ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )

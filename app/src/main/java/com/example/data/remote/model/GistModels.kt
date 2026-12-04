@@ -25,6 +25,38 @@ typealias CreateGistFileRequest = GistFileRequest
 
 typealias GistCreationRequest = GistRequest
 
+/**
+ * Model for updating an existing Gist via `PATCH /gists/{id}`. GitHub's PATCH endpoint accepts
+ * `description` and `files` (mapping removed or renamed filenames to `null`), and does not accept
+ * `public`.
+ */
+@JsonClass(generateAdapter = true)
+data class UpdateGistRequest(
+  @param:Json(name = "description") val description: String? = null,
+  @param:Json(name = "files") val files: Map<String, GistFileRequest?> = emptyMap(),
+)
+
+typealias GistUpdateRequest = UpdateGistRequest
+
+typealias PatchGistRequest = UpdateGistRequest
+
+/** Individual field/validation error entry returned in GitHub REST API v3 error payloads. */
+@JsonClass(generateAdapter = true)
+data class GitHubErrorDetail(
+  @param:Json(name = "resource") val resource: String? = null,
+  @param:Json(name = "field") val field: String? = null,
+  @param:Json(name = "code") val code: String? = null,
+  @param:Json(name = "message") val message: String? = null,
+)
+
+/** Standard GitHub REST API v3 error response payload. */
+@JsonClass(generateAdapter = true)
+data class GitHubErrorResponse(
+  @param:Json(name = "message") val message: String? = null,
+  @param:Json(name = "errors") val errors: List<GitHubErrorDetail>? = null,
+  @param:Json(name = "documentation_url") val documentationUrl: String? = null,
+)
+
 /** Model representing the result of a Gist deletion operation. */
 @JsonClass(generateAdapter = true)
 data class GistDeleteResponse(
@@ -49,6 +81,9 @@ data class GistOwnerResponse(
   @param:Json(name = "login") val login: String? = null,
   @param:Json(name = "id") val id: Int? = null,
   @param:Json(name = "avatar_url") val avatarUrl: String? = null,
+  @param:Json(name = "node_id") val nodeId: String? = null,
+  @param:Json(name = "html_url") val htmlUrl: String? = null,
+  @param:Json(name = "type") val type: String? = null,
 )
 
 @JsonClass(generateAdapter = true)
@@ -59,6 +94,8 @@ data class GistFileResponse(
   @param:Json(name = "raw_url") val rawUrl: String? = null,
   @param:Json(name = "size") val size: Long? = null,
   @param:Json(name = "content") val content: String? = null,
+  @param:Json(name = "truncated") val truncated: Boolean? = null,
+  @param:Json(name = "encoding") val encoding: String? = null,
 )
 
 @JsonClass(generateAdapter = true)
@@ -74,6 +111,13 @@ data class GistResponse(
   @param:Json(name = "owner") val owner: GistOwnerResponse? = null,
   @param:Json(name = "files") val files: Map<String, GistFileResponse>? = null,
   @param:Json(name = "history") val history: List<GistHistoryResponse>? = null,
+  @param:Json(name = "comments") val comments: Int? = null,
+  @param:Json(name = "comments_url") val commentsUrl: String? = null,
+  @param:Json(name = "commits_url") val commitsUrl: String? = null,
+  @param:Json(name = "forks_url") val forksUrl: String? = null,
+  @param:Json(name = "git_pull_url") val gitPullUrl: String? = null,
+  @param:Json(name = "git_push_url") val gitPushUrl: String? = null,
+  @param:Json(name = "truncated") val truncated: Boolean? = null,
 )
 
 /** Type aliases for Gist listing responses. */

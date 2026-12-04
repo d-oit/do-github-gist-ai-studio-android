@@ -178,7 +178,7 @@ fun LocalGistItemCard(
               RoundedCornerShape(8.dp),
             )
             .padding(10.dp)
-            .testTag("local_gist_snippet_${item.gist.id}")
+            .testTag("local_gist_snippet_${item.gist.id}"),
       ) {
         Text(
           text = highlightSearchText(snippetText, searchQuery, highlightBg, highlightFg),
@@ -210,7 +210,7 @@ fun LocalGistItemCard(
                     MaterialTheme.colorScheme.secondaryContainer,
                     RoundedCornerShape(6.dp),
                   )
-                  .padding(horizontal = 6.dp, vertical = 2.dp)
+                  .padding(horizontal = 6.dp, vertical = 2.dp),
             ) {
               Text(
                 text = "${item.files.size} files",
@@ -228,7 +228,7 @@ fun LocalGistItemCard(
                     MaterialTheme.colorScheme.tertiaryContainer,
                     RoundedCornerShape(6.dp),
                   )
-                  .padding(horizontal = 6.dp, vertical = 2.dp)
+                  .padding(horizontal = 6.dp, vertical = 2.dp),
             ) {
               Text(
                 text = "#$tag",
@@ -244,13 +244,13 @@ fun LocalGistItemCard(
               modifier =
                 Modifier.background(WarningAmberContainer, RoundedCornerShape(6.dp))
                   .padding(horizontal = 6.dp, vertical = 2.dp)
-                  .testTag("local_star_pending_badge_${item.gist.id}")
+                  .testTag("local_star_pending_badge_${item.gist.id}"),
             ) {
               Text(
                 text =
                   stringResource(
                     if (item.gist.isStarred) R.string.star_badge_star_pending
-                    else R.string.star_badge_unstar_pending
+                    else R.string.star_badge_unstar_pending,
                   ),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -274,7 +274,7 @@ fun LocalGistItemCard(
               contentDescription =
                 stringResource(
                   if (item.gist.isStarred) R.string.star_action_unstar
-                  else R.string.star_action_star
+                  else R.string.star_action_star,
                 ),
               tint =
                 if (item.gist.isStarred) StarAmber else MaterialTheme.colorScheme.onSurfaceVariant,
