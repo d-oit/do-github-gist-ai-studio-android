@@ -66,10 +66,28 @@ class ReleaseVersionParserTest {
     assertTrue(yaml.contains("rm -f \"\${{ runner.temp }}/release.keystore\""))
     assertTrue(yaml.contains("actions/attest-build-provenance@"))
     assertTrue(yaml.contains("GITHUB_STEP_SUMMARY"))
+    assertTrue(yaml.contains("scripts/dora_metrics.py"))
+    assertTrue(yaml.contains("scripts/redact_logs.py"))
+    assertTrue(yaml.contains("--write-manifest"))
+    assertTrue(yaml.contains("d-o-gist-hub-\${VTAG}.apk"))
+    assertTrue(yaml.contains("d-o-gist-hub-\${VTAG}.aab"))
+    assertTrue(yaml.contains("d-o-gist-hub-\${VTAG}-mapping.txt"))
+    assertTrue(yaml.contains("tail -n 60 build-logs/static-gate.log"))
+    assertTrue(yaml.contains("tail -n 60 build-logs/e2e-verify.log"))
     assertFalse(
       "Uses statements must be pinned to 40-char commit SHAs, not floating tags",
       Regex("uses:\\s+[^@]+@v\\d+").containsMatchIn(yaml),
     )
+  }
+
+  @Test
+  fun releaseDocsChangelogScriptsAndSkillExist() {
+    assertTrue(locateWorkspaceFile("CHANGELOG.md").exists())
+    assertTrue(locateWorkspaceFile("docs/RELEASE_WORKFLOW.md").exists())
+    assertTrue(locateWorkspaceFile("scripts/dora_metrics.py").exists())
+    assertTrue(locateWorkspaceFile("scripts/redact_logs.py").exists())
+    assertTrue(locateWorkspaceFile("scripts/test_release_scripts.py").exists())
+    assertTrue(locateWorkspaceFile(".agents/skills/android-release-ops/SKILL.md").exists())
   }
 
   private fun locateWorkspaceFile(relativePath: String): File {

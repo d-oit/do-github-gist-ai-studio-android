@@ -24,12 +24,14 @@ Designed with a **Clean Minimalism** design philosophy, d.o.Gist Hub allows deve
 ```text
 do-github-gist-ai-studio-android/
 ├── .github/              # Automated PR quality validation & signed release workflows
-├── .agents/skills/       # Custom AI developer instructions and capabilities
+├── .agents/skills/       # Custom AI developer & release ops skills (agentskills.io)
+├── docs/                 # Release runbooks and operational documentation
+├── scripts/              # Zero-dependency Python release utilities (DORA metrics & log scrubbing)
 ├── app/                  # Android Application module
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── java/com/example/
-│   │   │   │   ├── core/         # Core utilities (cryptography, network, safety sanitizers)
+│   │   │   │   ├── core/         # Core utilities (crypto, safety sanitizers, versioning, DORA)
 │   │   │   │   ├── data/         # Offline-first repositories, database cache, and REST endpoints
 │   │   │   │   │   ├── local/    # Room SQLite database schemas, entities, and DAOs
 │   │   │   │   │   ├── remote/   # Retrofit HTTP services, models, and auth interceptors
@@ -43,6 +45,7 @@ do-github-gist-ai-studio-android/
 │   │   │   └── res/              # Android XML layouts, icons, vectors, and string resources
 │   │   └── test/                 # JVM-based Robolectric Integration and Unit test suites
 │   └── build.gradle.kts      # App module build parameters & dependencies
+├── CHANGELOG.md              # Keep a Changelog history & Semantic Versioning notes
 ├── harness.sh                # Standardized developer quality gate and workflow script
 ├── SPEC.md                   # Technical design specifications, schema definitions, and visual tokens
 └── TASK.md                   # Real-time task board tracking development and PR progress
@@ -118,7 +121,16 @@ To maintain dev-CI congruence, standard Gradle commands are superseded by `./har
 # Run full static analysis (formatting, detekt, and lint checks)
 ./harness.sh check
 
-# Run full pre-release gate (wrapper, spotless, detekt, lint, E2E/unit pyramid, Roborazzi, JaCoCo)
+# Validate SemVer tag and compute monotonic versionCode
+./harness.sh version v1.2.0
+
+# Compute local 30-day DORA delivery metrics snapshot (build-logs/dora-metrics.json)
+./harness.sh dora v1.2.0
+
+# Verify Roborazzi visual screenshot baselines
+./harness.sh roborazzi
+
+# Run full pre-release gate (wrapper, Python script tests, spotless, detekt, lint, E2E/unit, Roborazzi, JaCoCo)
 ./harness.sh release-verify
 
 # Run all Tier 1, 2, and 3 local JVM test suites (including E2E & screenshots)
@@ -138,14 +150,14 @@ To maintain dev-CI congruence, standard Gradle commands are superseded by `./har
 
 ## 🚀 Production Release Workflow (GitHub Actions)
 
-Releases are automated via `.github/workflows/release.yml` using a gated three-stage pipeline (`preflight-and-static` → `e2e-and-verify` → `release`):
+Releases are automated via `.github/workflows/release.yml` using a gated three-stage pipeline (`preflight-and-static` → `e2e-and-verify` → `release`). See [docs/RELEASE_WORKFLOW.md](docs/RELEASE_WORKFLOW.md) and [CHANGELOG.md](CHANGELOG.md) for the complete operational runbook and release history.
 
-1. **Pre-Flight & Static Quality Gate**: Validates semantic version tags (`vMAJOR.MINOR.PATCH[-prerelease]`), derives `versionName` and monotonic `versionCode`, verifies the Gradle wrapper, and runs Spotless, Detekt, and Android Lint (`lintDebug` + `lintVitalRelease`).
-2. **E2E Test Pyramid & Visual Verification**: Executes Tier-1 Robolectric E2E tests, the full unit/integration test pyramid, Roborazzi screenshot verification, and JaCoCo coverage (publishing JUnit/coverage summaries to `$GITHUB_STEP_SUMMARY` and retaining reports/logs via `actions/upload-artifact` on `if: always()`).
-3. **Production Signing, Verification & Attestation (`environment: production`)**:
+1. **Pre-Flight & Static Quality Gate**: Validates semantic version tags (`vMAJOR.MINOR.PATCH[-prerelease]`), derives `versionName` and monotonic `versionCode`, verifies the Gradle wrapper, and runs Spotless, Detekt, and Android Lint (`lintDebug` + `lintVitalRelease`), scrubbing logs cleanly on exit.
+2. **E2E Test Pyramid & Visual Verification**: Executes release script tests (`scripts/test_release_scripts.py`), Tier-1 Robolectric E2E tests, the full unit/integration test pyramid, Roborazzi screenshot verification, and JaCoCo coverage (publishing Tier-1 vs. Tier-2/3 JUnit summaries to `$GITHUB_STEP_SUMMARY` and retaining secret-scrubbed logs via `actions/upload-artifact` on `if: always()`).
+3. **Production Signing, DORA Metrics & Attestation (`environment: production`)**:
    - Decodes `RELEASE_STORE_FILE_BASE64` into `${{ runner.temp }}/release.keystore` and deletes it unconditionally (`if: always()`).
-   - Builds R8-minified, signed `app-release.apk` and Play-ready `app-release.aab` along with `mapping.txt`.
-   - Verifies signatures with `apksigner verify` and `jarsigner -verify`, generates `.sha256` checksums, creates SLSA build provenance attestations (`actions/attest-build-provenance`), and publishes the GitHub Release (skipped when triggered manually with `dry_run: true`).
+   - Builds R8-minified, signed `d-o-gist-hub-${VTAG}.apk` and Play-ready `d-o-gist-hub-${VTAG}.aab` along with `d-o-gist-hub-${VTAG}-mapping.txt`.
+   - Verifies signatures with `apksigner verify` and `jarsigner -verify`, generates `.sha256` checksums, computes DORA delivery metrics (`scripts/dora_metrics.py`), scrubs logs + writes `release-manifest.json` (`scripts/redact_logs.py`), creates SLSA build provenance attestations (`actions/attest-build-provenance`), and publishes the GitHub Release (skipped when `dry_run: true`).
 
 ### Required GitHub `production` Environment Secrets
 Configure a **Required Reviewers** protection rule on the `production` GitHub Environment and define:

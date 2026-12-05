@@ -114,6 +114,21 @@ jobs:
           ./harness.sh wrapper-check | tee build-logs/static-gate.log
           ./gradlew spotlessCheck detekt :app:lintDebug :app:lintVitalRelease --no-daemon --console=plain --stacktrace 2>&1 | tee -a build-logs/static-gate.log
 
+      - name: Scrub Logs & Capture Failure Excerpt
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/redact_logs.py --log-dir build-logs
+          if [ "${{ job.status }}" = "failure" ] && [ -f build-logs/static-gate.log ]; then
+            {
+              echo "### Static Gate Failure Excerpt (Last 60 Lines)"
+              echo '```text'
+              tail -n 60 build-logs/static-gate.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Upload Static Gate Reports & Logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -154,13 +169,14 @@ jobs:
           set -euo pipefail
           mkdir -p build-logs
           chmod +x harness.sh gradlew
+          python3 -m unittest discover -s scripts -p "test_*.py" -v 2>&1 | tee build-logs/e2e-verify.log
           ./gradlew \
             :app:testDebugUnitTest \
             :app:verifyRoborazziDebug \
             :app:jacocoTestReportDebug \
             -PRELEASE_VERSION_NAME="${{ needs.preflight-and-static.outputs.version_name }}" \
             -PRELEASE_VERSION_CODE="${{ needs.preflight-and-static.outputs.version_code }}" \
-            --no-daemon --console=plain --stacktrace 2>&1 | tee build-logs/e2e-verify.log
+            --no-daemon --console=plain --stacktrace 2>&1 | tee -a build-logs/e2e-verify.log
 
       - name: Summarize E2E & Unit Test Results
         if: always()
@@ -188,6 +204,21 @@ jobs:
           print(summarize(unit_xml, "Tier 2/3: Integration, Roborazzi & Unit"))
           print(summarize(all_xml, "Total Test Pyramid"))
           PY
+
+      - name: Scrub Logs & Capture Failure Excerpt
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/redact_logs.py --log-dir build-logs
+          if [ "${{ job.status }}" = "failure" ] && [ -f build-logs/e2e-verify.log ]; then
+            {
+              echo "### E2E Verification Failure Excerpt (Last 60 Lines)"
+              echo '```text'
+              tail -n 60 build-logs/e2e-verify.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload Coverage to Codacy
         if: ${{ env.CODACY_PROJECT_TOKEN != '' }}
@@ -223,6 +254,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
@@ -278,11 +311,12 @@ jobs:
         shell: bash
         run: rm -f "${{ runner.temp }}/release.keystore"
 
-      - name: Verify Binary Signatures & Generate SHA-256 Checksums
+      - name: Verify Binary Signatures, Versioned Assets & SHA-256 Checksums
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build-logs release-dist
+          VTAG="${{ needs.preflight-and-static.outputs.version_tag }}"
           APK_PATH="app/build/outputs/apk/release/app-release.apk"
           AAB_PATH="app/build/outputs/bundle/release/app-release.aab"
           MAPPING_PATH="app/build/outputs/mapping/release/mapping.txt"
@@ -301,33 +335,62 @@ jobs:
             jarsigner -verify -verbose "$AAB_PATH"
           } 2>&1 | tee build-logs/signature-verify.log
 
-          cp "$APK_PATH" release-dist/app-release.apk
-          cp "$AAB_PATH" release-dist/app-release.aab
+          APK_OUT="d-o-gist-hub-${VTAG}.apk"
+          AAB_OUT="d-o-gist-hub-${VTAG}.aab"
+          MAP_OUT="d-o-gist-hub-${VTAG}-mapping.txt"
+
+          cp "$APK_PATH" "release-dist/${APK_OUT}"
+          cp "$AAB_PATH" "release-dist/${AAB_OUT}"
           if [ -f "$MAPPING_PATH" ]; then
-            cp "$MAPPING_PATH" release-dist/mapping.txt
+            cp "$MAPPING_PATH" "release-dist/${MAP_OUT}"
           fi
 
           (
             cd release-dist
-            sha256sum app-release.apk > app-release.apk.sha256
-            sha256sum app-release.aab > app-release.aab.sha256
-            if [ -f mapping.txt ]; then
-              sha256sum mapping.txt > mapping.txt.sha256
+            sha256sum "${APK_OUT}" > "${APK_OUT}.sha256"
+            sha256sum "${AAB_OUT}" > "${AAB_OUT}.sha256"
+            if [ -f "${MAP_OUT}" ]; then
+              sha256sum "${MAP_OUT}" > "${MAP_OUT}.sha256"
             fi
           )
 
           {
-            echo "### Signed Release Artifacts (${{ needs.preflight-and-static.outputs.version_tag }})"
+            echo "### Signed Release Artifacts (${VTAG})"
             echo "- **Mode**: $([ '${{ needs.preflight-and-static.outputs.dry_run }}' = 'true' ] && echo 'Dry Run (Not Published)' || echo 'Production Release')"
-            echo "- **APK Size**: $(du -h release-dist/app-release.apk | cut -f1)"
-            echo "- **AAB Size**: $(du -h release-dist/app-release.aab | cut -f1)"
-            echo "- **R8 Mapping**: $([ -f release-dist/mapping.txt ] && echo 'Included (`mapping.txt`)' || echo 'Not generated')"
+            echo "- **versionName / versionCode**: \`${{ needs.preflight-and-static.outputs.version_name }}\` (\`${{ needs.preflight-and-static.outputs.version_code }}\`)"
+            echo "- **APK Size**: $(du -h "release-dist/${APK_OUT}" | cut -f1)"
+            echo "- **AAB Size**: $(du -h "release-dist/${AAB_OUT}" | cut -f1)"
+            echo "- **R8 Mapping**: $([ -f "release-dist/${MAP_OUT}" ] && echo "Included (\`${MAP_OUT}\`)" || echo 'Not generated')"
             echo '```text'
             cat release-dist/*.sha256
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Release Logs, R8 Mapping & Checksums
+      - name: Compute DORA Metrics & Scrub Release Logs
+        if: always()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/dora_metrics.py \
+            --tag "${{ needs.preflight-and-static.outputs.version_tag }}" \
+            --repo "${{ github.repository }}" \
+            --workflow-file "release.yml" \
+            --dry-run "${{ needs.preflight-and-static.outputs.dry_run }}" \
+            --json-out "build-logs/dora-metrics.json" \
+            --markdown-out "$GITHUB_STEP_SUMMARY"
+          python3 scripts/redact_logs.py \
+            --log-dir build-logs \
+            --dist-dir release-dist \
+            --tag "${{ needs.preflight-and-static.outputs.version_tag }}" \
+            --version-name "${{ needs.preflight-and-static.outputs.version_name }}" \
+            --version-code "${{ needs.preflight-and-static.outputs.version_code }}" \
+            --dry-run "${{ needs.preflight-and-static.outputs.dry_run }}" \
+            --prerelease "${{ needs.preflight-and-static.outputs.prerelease }}" \
+            --write-manifest
+
+      - name: Upload Release Logs, DORA Metrics, R8 Mapping & Manifest
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -343,8 +406,8 @@ jobs:
         uses: actions/attest-build-provenance@7667f588f2f73a90cea6c7ac70e78266c4f76616 # v3
         with:
           subject-path: |
-            release-dist/app-release.apk
-            release-dist/app-release.aab
+            release-dist/d-o-gist-hub-${{ needs.preflight-and-static.outputs.version_tag }}.apk
+            release-dist/d-o-gist-hub-${{ needs.preflight-and-static.outputs.version_tag }}.aab
 
       - name: Publish GitHub Release
         if: ${{ needs.preflight-and-static.outputs.dry_run != 'true' }}
@@ -352,7 +415,10 @@ jobs:
         with:
           tag_name: ${{ needs.preflight-and-static.outputs.version_tag }}
           name: Release ${{ needs.preflight-and-static.outputs.version_tag }}
-          files: release-dist/*
+          files: |
+            release-dist/*
+            build-logs/dora-metrics.json
+            build-logs/release-manifest.json
           draft: false
           prerelease: ${{ needs.preflight-and-static.outputs.prerelease == 'true' }}
           generate_release_notes: true

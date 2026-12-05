@@ -80,11 +80,23 @@ To maintain dev-CI congruence, always execute local validations using the unifie
 # Run the full static analysis gate (wrapper check -> formatting check -> detekt -> lint -> unit tests)
 ./harness.sh check
 
+# Run the complete pre-release verification gate (scripts + static + E2E/unit + Roborazzi + JaCoCo)
+./harness.sh release-verify
+
+# Validate a semantic version tag and inspect derived versionName / versionCode
+./harness.sh version v1.2.0
+
+# Compute local DORA delivery metrics snapshot to build-logs/dora-metrics.json
+./harness.sh dora v1.2.0
+
 # Apply spotless formatting automatically to fix style violations
 ./harness.sh format
 
 # Install Git pre-push hook to block pushes of broken code
 ./harness.sh setup-hooks
+
+# Verify Roborazzi visual screenshot baselines
+./harness.sh roborazzi
 
 # Run all test pyramid suites (E2E, Integration, and Unit tests)
 ./harness.sh test
@@ -92,6 +104,8 @@ To maintain dev-CI congruence, always execute local validations using the unifie
 # Verify complete build compilation
 ./harness.sh build
 ```
+
+For production release tagging, changelog updates, DORA metrics, log scrubbing, and `.github/workflows/release.yml` changes, also consult the [android-release-ops](../android-release-ops/SKILL.md) skill.
 
 ### 3.1 GitHub Pull Request & CI Verification (REST API `curl` + `gh` CLI)
 

@@ -226,4 +226,8 @@
     <string name="config_wifi_only_title">Wi-Fi Only (Unmetered)</string>
     <string name="config_wifi_only_desc">Wait for an unmetered connection before syncing queued offline changes</string>
     <string name="config_sync_paused_offline_only">Paused while Offline-Only mode is active</string>
+
+    <!-- App Version & Build Metadata -->
+    <string name="config_version_title">App Version &amp; Release Build</string>
+    <string name="config_version_value">v%1$s (Build %2$d · %3$s)</string>
 </resources>

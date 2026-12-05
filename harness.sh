@@ -64,7 +64,9 @@ show_help() {
     echo -e "  ${COLOR_INFO}verify${COLOR_RESET}         Run the complete local verification pipeline:"
     echo -e "                       (format-check -> detekt -> lint -> unit -> build)"
     echo -e "  ${COLOR_INFO}release-verify${COLOR_RESET} Run the full pre-release gate:"
-    echo -e "                       (wrapper-check -> format-check -> detekt -> lint -> E2E/unit -> Roborazzi)"
+    echo -e "                       (wrapper-check -> scripts -> format -> detekt -> lint -> E2E/unit -> Roborazzi)"
+    echo -e "  ${COLOR_INFO}version${COLOR_RESET}        Validate SemVer tag (e.g. ./harness.sh version v1.2.0) and print versionCode"
+    echo -e "  ${COLOR_INFO}dora${COLOR_RESET}           Compute local DORA metrics snapshot to build-logs/dora-metrics.json"
     echo -e "  ${COLOR_INFO}unit${COLOR_RESET}           Run local JVM and Robolectric unit tests (Tier 3)"
     echo -e "  ${COLOR_INFO}e2e${COLOR_RESET}            Run ONLY local high-fidelity JVM E2E tests (Tier 1)"
     echo -e "  ${COLOR_INFO}roborazzi${COLOR_RESET}      Verify Roborazzi visual screenshot baselines"
@@ -94,6 +96,28 @@ COMMAND=$1
 case "$COMMAND" in
     help|--help|-h)
         show_help
+        ;;
+    version)
+        TAG="${2:-v0.1.0}"
+        if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
+            die "Invalid semantic version tag '$TAG'. Expected: vMAJOR.MINOR.PATCH[-prerelease]"
+        fi
+        MAJOR="${BASH_REMATCH[1]}"
+        MINOR="${BASH_REMATCH[2]}"
+        PATCH="${BASH_REMATCH[3]}"
+        if [ "$MINOR" -gt 99 ] || [ "$PATCH" -gt 99 ]; then
+            die "Minor and patch components must be <= 99 for monotonic versionCode."
+        fi
+        VERSION_NAME="${TAG#v}"
+        VERSION_CODE=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))
+        [ "$VERSION_CODE" -gt 0 ] || VERSION_CODE=1
+        print_success "Tag=$TAG | versionName=$VERSION_NAME | versionCode=$VERSION_CODE"
+        ;;
+    dora)
+        print_header "Step: Compute DORA Metrics Snapshot"
+        TAG="${2:-v0.1.0}"
+        python3 "$SCRIPT_DIR/scripts/dora_metrics.py" --tag "$TAG" --dry-run "true" --json-out "$SCRIPT_DIR/build-logs/dora-metrics.json"
+        print_success "DORA metrics written to build-logs/dora-metrics.json."
         ;;
     format-check)
         print_header "Step: Format Check"
@@ -149,7 +173,8 @@ case "$COMMAND" in
     release-verify)
         print_header "Pipeline: Pre-Release Verification & E2E Gate"
         bash "$SCRIPT_DIR/harness.sh" wrapper-check
-        run_gradle spotlessCheck detekt :app:lintDebug :app:testDebugUnitTest :app:verifyRoborazziDebug :app:jacocoTestReportDebug || die "Pre-release verification pipeline failed."
+        python3 -m unittest discover -s "$SCRIPT_DIR/scripts" -p "test_*.py" -v || die "Release script unit tests failed."
+        run_gradle spotlessCheck detekt :app:lintDebug :app:lintVitalRelease :app:testDebugUnitTest :app:verifyRoborazziDebug :app:jacocoTestReportDebug || die "Pre-release verification pipeline failed."
         print_success "Pre-release verification, E2E test pyramid, and Roborazzi checks passed."
         ;;
     coverage)

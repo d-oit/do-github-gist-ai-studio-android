@@ -1331,6 +1331,22 @@ and upload SARIF to GitHub Security.
   - `./harness.sh release-verify`
   - `compile_applet`
 
+## Task: Versioning, DORA Metrics, Secret-Scrubbed Logs, Docs, Skills & Release Tests (COMPLETED)
+- **Goal**: Extend the Android GitHub Release pipeline with SemVer changelog & in-app version visibility, automated DORA delivery metrics, secret-scrubbed CI log retention + release manifests, operator documentation, a compliant `android-release-ops` Agent Skill, and comprehensive Kotlin + Python unit tests.
+- **Status**: Completed
+- **Changes**:
+  - **Versioning & UI (`CHANGELOG.md`, `ConfigCards.kt`, `ConfigScreen.kt`, `strings.xml`, `harness.sh`, `release.yml`)**: Added Keep-a-Changelog `CHANGELOG.md`, in-app `ConfigVersionInfoCard` showing `BuildConfig.VERSION_NAME` / `VERSION_CODE` / `BUILD_TYPE` (plus `LocalResources.current` lint fixes in `ConfigScreen.kt`), `./harness.sh version`, and versioned release artifact names (`d-o-gist-hub-${VTAG}.apk`/`.aab`/`-mapping.txt`).
+  - **DORA Delivery Metrics (`DoraMetricsCalculator.kt`, `scripts/dora_metrics.py`, `harness.sh`)**: Implemented 30-day rolling calculation and tier classification (`ELITE`, `HIGH`, `MEDIUM`, `LOW`, `NO_DATA`) for Deployment Frequency, Lead Time for Changes, Change Failure Rate, and MTTR; wired JSON export (`build-logs/dora-metrics.json`), `$GITHUB_STEP_SUMMARY` Markdown tables, and `./harness.sh dora`.
+  - **Log Scrubbing & Observability (`scripts/redact_logs.py`, `release.yml`)**: Added regex log redaction for GitHub PATs, Bearer tokens, Gemini keys, and keystore secrets prior to `actions/upload-artifact`, 60-line failure excerpts in `$GITHUB_STEP_SUMMARY`, and `build-logs/release-manifest.json` generation.
+  - **Docs & Agent Skills (`docs/RELEASE_WORKFLOW.md`, `README.md`, `.agents/skills/android-release-ops/`, `.agents/skills/do-gist-hub-dev-workflow/SKILL.md`, `llms.txt`)**: Authored full release runbook, created `agentskills.io`-compliant `android-release-ops` skill + `references/dora-and-versioning.md`, updated `do-gist-hub-dev-workflow` and `llms.txt`.
+  - **Tests (`DoraMetricsCalculatorTest.kt`, `scripts/test_release_scripts.py`, `ReleaseVersionParserTest.kt`)**: Added Kotlin & Python stdlib `unittest` suites covering DORA tiers/edge cases, log redaction rules, manifest output, and `release.yml` workflow gates.
+- **Verification Commands**:
+  - `python3 .agents/skills/validate_skills.py`
+  - `python3 -m unittest discover -s scripts -p "test_*.py" -v`
+  - `gradle spotlessCheck detekt :app:lintDebug :app:lintVitalRelease :app:compileReleaseKotlin :app:testDebugUnitTest --tests "com.example.ReleaseVersionParserTest" --tests "com.example.DoraMetricsCalculatorTest" --tests "com.example.PrivacySanitizerTest"`
+  - `compile_applet`
+
+
 
 
 

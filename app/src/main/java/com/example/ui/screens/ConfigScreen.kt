@@ -52,12 +52,14 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.BuildConfig
 import com.example.R
 import com.example.ui.components.ConfigBackgroundSyncCard
 import com.example.ui.components.ConfigBackupCard
 import com.example.ui.components.ConfigConnectionStatusCard
 import com.example.ui.components.ConfigPaginationCard
 import com.example.ui.components.ConfigThemeSelectorCard
+import com.example.ui.components.ConfigVersionInfoCard
 import com.example.ui.viewmodel.GistViewModel
 import com.example.ui.viewmodel.TokenVerificationState
 import com.example.ui.viewmodel.clearConfig
@@ -383,6 +385,14 @@ fun ConfigScreen(viewModel: GistViewModel) {
         token = token,
         isRefreshing = isRefreshing,
         onTestConnection = { viewModel.refreshGists(context) },
+      )
+    }
+
+    item {
+      ConfigVersionInfoCard(
+        versionName = BuildConfig.VERSION_NAME,
+        versionCode = BuildConfig.VERSION_CODE,
+        buildType = BuildConfig.BUILD_TYPE,
       )
     }
   }

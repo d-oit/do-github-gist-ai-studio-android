@@ -390,3 +390,37 @@ fun ConfigPaginationCard(
     }
   }
 }
+
+@Composable
+fun ConfigVersionInfoCard(
+  versionName: String,
+  versionCode: Int,
+  buildType: String,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+        .testTag("config_version_card"),
+    shape = RoundedCornerShape(12.dp),
+    color = MaterialTheme.colorScheme.surface,
+  ) {
+    Column(modifier = Modifier.padding(16.dp)) {
+      Text(
+        text = stringResource(R.string.config_version_title),
+        fontWeight = FontWeight.Bold,
+        fontSize = 15.sp,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+      Spacer(modifier = Modifier.height(4.dp))
+      Text(
+        text = stringResource(R.string.config_version_value, versionName, versionCode, buildType),
+        fontSize = 12.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("config_version_text"),
+      )
+    }
+  }
+}
