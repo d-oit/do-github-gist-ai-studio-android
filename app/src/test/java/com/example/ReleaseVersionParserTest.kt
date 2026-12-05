@@ -1,0 +1,82 @@
+package com.example
+
+import com.example.core.util.ReleaseVersionParser
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ReleaseVersionParserTest {
+
+  @Test
+  fun parseValidSemanticTagComputesVersionCodeAndName() {
+    val parsed = ReleaseVersionParser.parse("v1.2.3")
+    assertNotNull(parsed)
+    assertEquals("v1.2.3", parsed?.tag)
+    assertEquals("1.2.3", parsed?.versionName)
+    assertEquals(10203, parsed?.versionCode)
+    assertFalse(parsed?.isPrerelease ?: true)
+  }
+
+  @Test
+  fun parsePrereleaseTagSetsPrereleaseFlag() {
+    val parsed = ReleaseVersionParser.parse("v2.4.0-rc.1")
+    assertNotNull(parsed)
+    assertEquals("2.4.0-rc.1", parsed?.versionName)
+    assertEquals(20400, parsed?.versionCode)
+    assertTrue(parsed?.isPrerelease ?: false)
+  }
+
+  @Test
+  fun parseZeroVersionFallsBackToRunNumber() {
+    val parsed = ReleaseVersionParser.parse("v0.0.0-rc.7", fallbackRunNumber = 42)
+    assertNotNull(parsed)
+    assertEquals(42, parsed?.versionCode)
+    assertTrue(parsed?.isPrerelease ?: false)
+  }
+
+  @Test
+  fun parseRejectsInvalidOrOutOfBoundsTags() {
+    assertNull(ReleaseVersionParser.parse("1.2.3"))
+    assertNull(ReleaseVersionParser.parse("v1.2"))
+    assertNull(ReleaseVersionParser.parse("release-1"))
+    assertNull(ReleaseVersionParser.parse("v1.100.0"))
+  }
+
+  @Test
+  fun releaseWorkflowContainsRequiredSecurityAndVerificationGates() {
+    val workflowFile = locateWorkspaceFile(".github/workflows/release.yml")
+    assertTrue("release.yml should exist", workflowFile.exists())
+    val yaml = workflowFile.readText()
+
+    assertTrue(yaml.contains("workflow_dispatch:"))
+    assertTrue(yaml.contains("cancel-in-progress: false"))
+    assertTrue(yaml.contains("preflight-and-static:"))
+    assertTrue(yaml.contains("e2e-and-verify:"))
+    assertTrue(yaml.contains("name: production"))
+    assertTrue(yaml.contains("lintVitalRelease"))
+    assertTrue(yaml.contains("verifyRoborazziDebug"))
+    assertTrue(yaml.contains("bundleRelease"))
+    assertTrue(yaml.contains("assembleRelease"))
+    assertTrue(yaml.contains("apksigner") && yaml.contains("verify --verbose --print-certs"))
+    assertTrue(yaml.contains("jarsigner -verify"))
+    assertTrue(yaml.contains("rm -f \"\${{ runner.temp }}/release.keystore\""))
+    assertTrue(yaml.contains("actions/attest-build-provenance@"))
+    assertTrue(yaml.contains("GITHUB_STEP_SUMMARY"))
+    assertFalse(
+      "Uses statements must be pinned to 40-char commit SHAs, not floating tags",
+      Regex("uses:\\s+[^@]+@v\\d+").containsMatchIn(yaml),
+    )
+  }
+
+  private fun locateWorkspaceFile(relativePath: String): File {
+    val direct = File(relativePath)
+    if (direct.exists()) return direct
+    val parent = File("..", relativePath)
+    if (parent.exists()) return parent
+    return direct
+  }
+}

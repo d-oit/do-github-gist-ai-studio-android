@@ -34,10 +34,21 @@ die() {
     exit 1
 }
 
-# We use `gradle` to run tasks
+# Resolve Gradle executable: use ./gradlew in CI (or when system gradle is absent), `gradle` locally
 run_gradle() {
-    print_info "Running: gradle $*"
-    gradle --stacktrace "$@"
+    local gradle_cmd="gradle"
+    if [ -n "${CI:-}" ] && [ -x "$SCRIPT_DIR/gradlew" ]; then
+        gradle_cmd="$SCRIPT_DIR/gradlew"
+    elif ! command -v gradle >/dev/null 2>&1 && [ -x "$SCRIPT_DIR/gradlew" ]; then
+        gradle_cmd="$SCRIPT_DIR/gradlew"
+    fi
+    if [ -n "${CI:-}" ]; then
+        print_info "Running: $gradle_cmd --stacktrace --no-daemon --console=plain $*"
+        "$gradle_cmd" --stacktrace --no-daemon --console=plain "$@"
+    else
+        print_info "Running: $gradle_cmd --stacktrace $*"
+        "$gradle_cmd" --stacktrace "$@"
+    fi
 }
 
 log_step() {
@@ -49,23 +60,26 @@ show_help() {
     echo -e "Usage: ./harness.sh [command]"
     echo -e ""
     echo -e "Available Commands:"
-    echo -e "  ${COLOR_INFO}help${COLOR_RESET}         Show this usage information guide"
-    echo -e "  ${COLOR_INFO}verify${COLOR_RESET}       Run the complete local verification pipeline:"
-    echo -e "                     (format-check -> lint -> unit -> build)"
-    echo -e "  ${COLOR_INFO}unit${COLOR_RESET}         Run local JVM and Robolectric unit tests (Tier 3)"
-    echo -e "  ${COLOR_INFO}e2e${COLOR_RESET}          Run ONLY local high-fidelity JVM E2E tests (Tier 1)"
-    echo -e "  ${COLOR_INFO}lint${COLOR_RESET}         Run Android Lint checker"
-    echo -e "  ${COLOR_INFO}format-check${COLOR_RESET} Run Spotless code formatting check"
-    echo -e "  ${COLOR_INFO}format${COLOR_RESET}       Apply Spotless code formatting (spotlessApply)"
-    echo -e "  ${COLOR_INFO}build${COLOR_RESET}        Compile debug APK"
-    echo -e "  ${COLOR_INFO}check${COLOR_RESET}        Run static-analysis gate (format-check -> detekt -> lint -> unit)"
-    echo -e "  ${COLOR_INFO}detekt${COLOR_RESET}       Run Detekt static analysis"
-    echo -e "  ${COLOR_INFO}coverage${COLOR_RESET}     Generate JaCoCo XML report"
-    echo -e "  ${COLOR_INFO}codacy${COLOR_RESET}       Upload coverage to Codacy (requires CODACY_PROJECT_TOKEN)"
-    echo -e "  ${COLOR_INFO}test${COLOR_RESET}         Run the full local test pyramid (E2E, Integration, & Unit)"
-    echo -e "  ${COLOR_INFO}clean${COLOR_RESET}        Run Gradle clean"
-    echo -e "  ${COLOR_INFO}wrapper-check${COLOR_RESET} Validate gradle-wrapper.jar integrity (zip + min size)"
-    echo -e "  ${COLOR_INFO}setup-hooks${COLOR_RESET}  Install Git pre-push hooks to automate local verification"
+    echo -e "  ${COLOR_INFO}help${COLOR_RESET}           Show this usage information guide"
+    echo -e "  ${COLOR_INFO}verify${COLOR_RESET}         Run the complete local verification pipeline:"
+    echo -e "                       (format-check -> detekt -> lint -> unit -> build)"
+    echo -e "  ${COLOR_INFO}release-verify${COLOR_RESET} Run the full pre-release gate:"
+    echo -e "                       (wrapper-check -> format-check -> detekt -> lint -> E2E/unit -> Roborazzi)"
+    echo -e "  ${COLOR_INFO}unit${COLOR_RESET}           Run local JVM and Robolectric unit tests (Tier 3)"
+    echo -e "  ${COLOR_INFO}e2e${COLOR_RESET}            Run ONLY local high-fidelity JVM E2E tests (Tier 1)"
+    echo -e "  ${COLOR_INFO}roborazzi${COLOR_RESET}      Verify Roborazzi visual screenshot baselines"
+    echo -e "  ${COLOR_INFO}lint${COLOR_RESET}           Run Android Lint checker"
+    echo -e "  ${COLOR_INFO}format-check${COLOR_RESET}   Run Spotless code formatting check"
+    echo -e "  ${COLOR_INFO}format${COLOR_RESET}         Apply Spotless code formatting (spotlessApply)"
+    echo -e "  ${COLOR_INFO}build${COLOR_RESET}          Compile debug APK"
+    echo -e "  ${COLOR_INFO}check${COLOR_RESET}          Run static-analysis gate (wrapper-check -> format-check -> detekt -> lint -> unit)"
+    echo -e "  ${COLOR_INFO}detekt${COLOR_RESET}         Run Detekt static analysis"
+    echo -e "  ${COLOR_INFO}coverage${COLOR_RESET}       Generate JaCoCo XML report"
+    echo -e "  ${COLOR_INFO}codacy${COLOR_RESET}         Upload coverage to Codacy (requires CODACY_PROJECT_TOKEN)"
+    echo -e "  ${COLOR_INFO}test${COLOR_RESET}           Run the full local test pyramid (E2E, Integration, & Unit)"
+    echo -e "  ${COLOR_INFO}clean${COLOR_RESET}          Run Gradle clean"
+    echo -e "  ${COLOR_INFO}wrapper-check${COLOR_RESET}  Validate gradle-wrapper.jar integrity (zip + min size)"
+    echo -e "  ${COLOR_INFO}setup-hooks${COLOR_RESET}    Install Git pre-push hooks to automate local verification"
     echo -e ""
 }
 
@@ -106,6 +120,11 @@ case "$COMMAND" in
         run_gradle :app:testDebugUnitTest || die "Unit tests failed."
         print_success "Unit tests passed."
         ;;
+    roborazzi)
+        print_header "Step: Roborazzi Visual Screenshot Verification"
+        run_gradle :app:verifyRoborazziDebug || die "Roborazzi screenshot verification failed."
+        print_success "Roborazzi screenshots verified."
+        ;;
     build)
         print_header "Step: Compile Debug Build"
         run_gradle :app:assembleDebug || die "Build compilation failed."
@@ -126,6 +145,12 @@ case "$COMMAND" in
             bash "$SCRIPT_DIR/harness.sh" codacy
         fi
         print_success "Verification pipeline passed completely."
+        ;;
+    release-verify)
+        print_header "Pipeline: Pre-Release Verification & E2E Gate"
+        bash "$SCRIPT_DIR/harness.sh" wrapper-check
+        run_gradle spotlessCheck detekt :app:lintDebug :app:testDebugUnitTest :app:verifyRoborazziDebug :app:jacocoTestReportDebug || die "Pre-release verification pipeline failed."
+        print_success "Pre-release verification, E2E test pyramid, and Roborazzi checks passed."
         ;;
     coverage)
         log_step "Generating JaCoCo coverage report"

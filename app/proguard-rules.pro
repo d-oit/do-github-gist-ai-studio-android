@@ -12,13 +12,9 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Preserve source file and line numbers for crash deobfuscation via mapping.txt
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
 # Retrofit service interfaces & suspend/Response signatures
 -keepattributes Signature, InnerClasses, EnclosingMethod
@@ -36,3 +32,14 @@
 -keep @com.squareup.moshi.JsonClass class com.example.data.remote.model.** { *; }
 -keep class com.example.data.remote.model.**JsonAdapter { *; }
 -keep class com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory { *; }
+
+# Room entities, DAOs, and database implementation
+-keep class * extends androidx.room.RoomDatabase
+-keep @androidx.room.Entity class com.example.data.local.entity.** { *; }
+-keep interface com.example.data.local.dao.** { *; }
+
+# WorkManager workers instantiated via custom WorkerFactory
+-keep class com.example.data.sync.** extends androidx.work.ListenableWorker {
+    public <init>(...);
+}
+

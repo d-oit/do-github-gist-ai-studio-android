@@ -1,17 +1,137 @@
-name: Signed GitHub Release Workflow
+name: Signed Production Release Workflow
 
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Semantic version tag (e.g. v1.2.0). Leave empty for automatic RC tag.'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: 'Dry run (build, sign, verify & upload artifacts without publishing a GitHub Release)'
+        required: false
+        default: true
+        type: boolean
+      prerelease:
+        description: 'Mark published GitHub Release as pre-release'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: production-release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    name: Build & Publish Release
+  preflight-and-static:
+    name: Pre-Flight & Static Quality Gate
     runs-on: ubuntu-latest
+    outputs:
+      version_tag: ${{ steps.version.outputs.version_tag }}
+      version_name: ${{ steps.version.outputs.version_name }}
+      version_code: ${{ steps.version.outputs.version_code }}
+      dry_run: ${{ steps.version.outputs.dry_run }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate Version Tag & Compute Release Metadata
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${{ github.ref_name }}"
+            DRY_RUN="false"
+            PRERELEASE="false"
+            if [[ "$TAG" == *"-"* ]]; then
+              PRERELEASE="true"
+            fi
+          else
+            TAG="${{ inputs.version_tag }}"
+            if [ -z "$TAG" ]; then
+              TAG="v0.1.${{ github.run_number }}-rc"
+            fi
+            DRY_RUN="${{ inputs.dry_run }}"
+            PRERELEASE="${{ inputs.prerelease }}"
+          fi
+
+          if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid semantic version tag '$TAG'. Expected format: vMAJOR.MINOR.PATCH[-prerelease]"
+            exit 1
+          fi
+
+          MAJOR="${BASH_REMATCH[1]}"
+          MINOR="${BASH_REMATCH[2]}"
+          PATCH="${BASH_REMATCH[3]}"
+          VERSION_NAME="${TAG#v}"
+          VERSION_CODE=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))
+          if [ "$VERSION_CODE" -le 0 ]; then
+            VERSION_CODE="${{ github.run_number }}"
+          fi
+
+          echo "version_tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Release Pre-Flight Metadata"
+            echo "- **Tag**: \`$TAG\`"
+            echo "- **versionName**: \`$VERSION_NAME\`"
+            echo "- **versionCode**: \`$VERSION_CODE\`"
+            echo "- **Dry Run**: \`$DRY_RUN\`"
+            echo "- **Prerelease**: \`$PRERELEASE\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
+        with:
+          packages: 'platform-tools'
+
+      - name: Run Wrapper, Spotless, Detekt & Android Lint
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build-logs
+          chmod +x harness.sh gradlew
+          ./harness.sh wrapper-check | tee build-logs/static-gate.log
+          ./gradlew spotlessCheck detekt :app:lintDebug :app:lintVitalRelease --no-daemon --console=plain --stacktrace 2>&1 | tee -a build-logs/static-gate.log
+
+      - name: Upload Static Gate Reports & Logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-static-reports
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            build-logs/static-gate.log
+            app/build/reports/lint-results*
+            app/build/reports/detekt/
+
+  e2e-and-verify:
+    name: E2E Test Pyramid & Visual Verification
+    needs: preflight-and-static
+    runs-on: ubuntu-latest
+    env:
+      CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,30 +145,214 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
+        with:
+          packages: 'platform-tools'
 
-      - name: Decode Keystore
+      - name: Run Tier-1 E2E, Unit Pyramid, Roborazzi & Coverage
+        shell: bash
         run: |
-          echo "${{ secrets.RELEASE_STORE_FILE_BASE64 }}" | base64 --decode > app/release.keystore
+          set -euo pipefail
+          mkdir -p build-logs
+          chmod +x harness.sh gradlew
+          ./gradlew \
+            :app:testDebugUnitTest \
+            :app:verifyRoborazziDebug \
+            :app:jacocoTestReportDebug \
+            -PRELEASE_VERSION_NAME="${{ needs.preflight-and-static.outputs.version_name }}" \
+            -PRELEASE_VERSION_CODE="${{ needs.preflight-and-static.outputs.version_code }}" \
+            --no-daemon --console=plain --stacktrace 2>&1 | tee build-logs/e2e-verify.log
 
-      - name: Build Signed Release APK
-        run: ./gradlew :app:assembleRelease --no-daemon
+      - name: Summarize E2E & Unit Test Results
+        if: always()
+        shell: bash
+        run: |
+          python3 - << 'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          def summarize(files, label):
+              tests = failures = errors = skipped = 0
+              for f in files:
+                  root = ET.parse(f).getroot()
+                  tests += int(root.attrib.get("tests", 0))
+                  failures += int(root.attrib.get("failures", 0))
+                  errors += int(root.attrib.get("errors", 0))
+                  skipped += int(root.attrib.get("skipped", 0))
+              passed = max(0, tests - failures - errors - skipped)
+              return f"| {label} | {len(files)} | {tests} | {passed} | {failures} | {errors} | {skipped} |"
+          all_xml = sorted(glob.glob("app/build/test-results/testDebugUnitTest/TEST-*.xml"))
+          e2e_xml = [f for f in all_xml if f.endswith("E2ETest.xml")]
+          unit_xml = [f for f in all_xml if not f.endswith("E2ETest.xml")]
+          print("### Test Pyramid & E2E Summary")
+          print("| Suite | Suites | Total | Passed | Failures | Errors | Skipped |")
+          print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
+          print(summarize(e2e_xml, "Tier 1: Robolectric E2E (*E2ETest)"))
+          print(summarize(unit_xml, "Tier 2/3: Integration, Roborazzi & Unit"))
+          print(summarize(all_xml, "Total Test Pyramid"))
+          PY
+
+      - name: Upload Coverage to Codacy
+        if: ${{ env.CODACY_PROJECT_TOKEN != '' }}
+        uses: codacy/codacy-coverage-reporter-action@89d6c85cfafaec52c72b6c5e8b2878d33104c699 # v1.3.0
+        with:
+          project-token: ${{ env.CODACY_PROJECT_TOKEN }}
+          coverage-reports: app/build/reports/jacoco/jacocoTestReportDebug/jacocoTestReportDebug.xml
+
+      - name: Upload E2E Test Reports, Screenshots & Coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-e2e-reports
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            build-logs/e2e-verify.log
+            app/build/test-results/
+            app/build/reports/tests/
+            app/build/outputs/roborazzi/
+            app/build/reports/jacoco/
+
+  release:
+    name: Build, Sign, Verify & Publish Production Release
+    needs: [preflight-and-static, e2e-and-verify]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
+        with:
+          packages: 'platform-tools'
+
+      - name: Validate Signing Secrets & Decode Ephemeral Keystore
+        shell: bash
         env:
-          RELEASE_STORE_FILE: release.keystore
+          KEYSTORE_B64: ${{ secrets.RELEASE_STORE_FILE_BASE64 }}
+          STORE_PASS: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Missing one or more production signing secrets (RELEASE_STORE_FILE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD)."
+            exit 1
+          fi
+          KEYSTORE_PATH="${{ runner.temp }}/release.keystore"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          if [ ! -s "$KEYSTORE_PATH" ]; then
+            echo "::error::Decoded release keystore is empty."
+            exit 1
+          fi
+
+      - name: Build Signed Release APK & Play-Ready AAB
+        shell: bash
+        env:
+          RELEASE_STORE_FILE: ${{ runner.temp }}/release.keystore
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-
-      - name: Compute SHA-256 Checksums
+          RELEASE_VERSION_NAME: ${{ needs.preflight-and-static.outputs.version_name }}
+          RELEASE_VERSION_CODE: ${{ needs.preflight-and-static.outputs.version_code }}
         run: |
-          cd app/build/outputs/apk/release/
-          sha256sum app-release.apk > app-release.apk.sha256
+          set -euo pipefail
+          mkdir -p build-logs
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease :app:bundleRelease \
+            --no-daemon --console=plain --stacktrace 2>&1 | tee build-logs/release-build.log
+
+      - name: Cleanup Ephemeral Keystore
+        if: always()
+        shell: bash
+        run: rm -f "${{ runner.temp }}/release.keystore"
+
+      - name: Verify Binary Signatures & Generate SHA-256 Checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build-logs release-dist
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          AAB_PATH="app/build/outputs/bundle/release/app-release.aab"
+          MAPPING_PATH="app/build/outputs/mapping/release/mapping.txt"
+
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner not found in ANDROID_HOME/build-tools"
+            exit 1
+          fi
+
+          {
+            echo "=== APK Signature Verification ==="
+            "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
+            echo ""
+            echo "=== AAB Signature Verification ==="
+            jarsigner -verify -verbose "$AAB_PATH"
+          } 2>&1 | tee build-logs/signature-verify.log
+
+          cp "$APK_PATH" release-dist/app-release.apk
+          cp "$AAB_PATH" release-dist/app-release.aab
+          if [ -f "$MAPPING_PATH" ]; then
+            cp "$MAPPING_PATH" release-dist/mapping.txt
+          fi
+
+          (
+            cd release-dist
+            sha256sum app-release.apk > app-release.apk.sha256
+            sha256sum app-release.aab > app-release.aab.sha256
+            if [ -f mapping.txt ]; then
+              sha256sum mapping.txt > mapping.txt.sha256
+            fi
+          )
+
+          {
+            echo "### Signed Release Artifacts (${{ needs.preflight-and-static.outputs.version_tag }})"
+            echo "- **Mode**: $([ '${{ needs.preflight-and-static.outputs.dry_run }}' = 'true' ] && echo 'Dry Run (Not Published)' || echo 'Production Release')"
+            echo "- **APK Size**: $(du -h release-dist/app-release.apk | cut -f1)"
+            echo "- **AAB Size**: $(du -h release-dist/app-release.aab | cut -f1)"
+            echo "- **R8 Mapping**: $([ -f release-dist/mapping.txt ] && echo 'Included (`mapping.txt`)' || echo 'Not generated')"
+            echo '```text'
+            cat release-dist/*.sha256
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Release Logs, R8 Mapping & Checksums
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-diagnostics-${{ needs.preflight-and-static.outputs.version_tag }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            build-logs/
+            release-dist/
+            app/build/outputs/mapping/release/
+
+      - name: Attest Build Provenance (APK & AAB)
+        uses: actions/attest-build-provenance@7667f588f2f73a90cea6c7ac70e78266c4f76616 # v3
+        with:
+          subject-path: |
+            release-dist/app-release.apk
+            release-dist/app-release.aab
 
       - name: Publish GitHub Release
+        if: ${{ needs.preflight-and-static.outputs.dry_run != 'true' }}
         uses: softprops/action-gh-release@20e085ccc73308c2c8e43ab8da4f8d7ecbb94d4e # v3.0.2
         with:
-          files: |
-            app/build/outputs/apk/release/app-release.apk
-            app/build/outputs/apk/release/app-release.apk.sha256
+          tag_name: ${{ needs.preflight-and-static.outputs.version_tag }}
+          name: Release ${{ needs.preflight-and-static.outputs.version_tag }}
+          files: release-dist/*
           draft: false
-          prerelease: false
+          prerelease: ${{ needs.preflight-and-static.outputs.prerelease == 'true' }}
           generate_release_notes: true

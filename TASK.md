@@ -1318,6 +1318,20 @@ and upload SARIF to GitHub Security.
   - `./harness.sh check`
   - `compile_applet`
 
+## Task: Production-Grade Android GitHub Release Workflow (COMPLETED)
+- **Goal**: Upgrade the GitHub Actions release pipeline and developer harness to enforce pre-flight static checks, full E2E and visual verification gates, structured diagnostic logging, ephemeral keystore signing and cleanup, APK/AAB + R8 mapping builds, binary signature verification, SLSA build provenance attestation, and GitHub Environment production controls.
+- **Status**: Completed
+- **Changes**:
+  - **Gated Release Pipeline (`.github/workflows/release.yml`, `.github/workflows/_build.yml`)**: Split releases into `preflight-and-static` → `e2e-and-verify` → `release` (`environment: production`, `concurrency.cancel-in-progress: false`, `workflow_dispatch` `dry_run`/`prerelease` inputs, SHA-pinned actions); added JUnit/coverage/signature summaries in `$GITHUB_STEP_SUMMARY`, `if: always()` artifact log retention (`build-logs/`, test/lint/Detekt/Roborazzi reports, `mapping.txt`), `apksigner verify` + `jarsigner -verify`, unconditional `${{ runner.temp }}/release.keystore` cleanup, and `actions/attest-build-provenance`.
+  - **Release Build & ProGuard (`app/build.gradle.kts`, `app/proguard-rules.pro`)**: Wired dynamic `RELEASE_VERSION_NAME` / `RELEASE_VERSION_CODE` resolution, enabled R8 minification and resource shrinking (`isMinifyEnabled = true`, `isShrinkResources = true`), and added Room/WorkManager/stacktrace line-number keep rules.
+  - **Harness & Versioning (`harness.sh`, `ReleaseVersionParser.kt`, `.gitignore`, `README.md`)**: Made `harness.sh` CI-aware (`./gradlew` in CI, `gradle` locally), added `roborazzi` and `release-verify` subcommands, added `ReleaseVersionParser`, ignored `build-logs/` and `release-dist/`, and documented `production` Environment setup.
+  - **Tests (`ReleaseVersionParserTest.kt`)**: Added unit tests verifying semantic tag parsing, monotonic `versionCode` derivation, invalid tag rejection, and release workflow security/verification invariants.
+- **Verification Commands**:
+  - `./harness.sh format`
+  - `./harness.sh release-verify`
+  - `compile_applet`
+
+
 
 
 

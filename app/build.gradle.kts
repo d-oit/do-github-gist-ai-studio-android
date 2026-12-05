@@ -22,8 +22,18 @@ android {
     applicationId = "com.aistudio.dogisthub.qwerty"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    val resolvedVersionCode =
+      (project.findProperty("RELEASE_VERSION_CODE") as? String
+          ?: System.getenv("RELEASE_VERSION_CODE"))
+        ?.toIntOrNull()
+        ?.takeIf { it > 0 } ?: 1
+    val resolvedVersionName =
+      (project.findProperty("RELEASE_VERSION_NAME") as? String
+          ?: System.getenv("RELEASE_VERSION_NAME"))
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() } ?: "1.0"
+    versionCode = resolvedVersionCode
+    versionName = resolvedVersionName
   }
 
   signingConfigs {
@@ -70,7 +80,8 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
       val releaseStoreFile =
@@ -114,12 +125,6 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
-
-  sourceSets {
-    getByName("main") {
-      kotlin.srcDir(file("${layout.buildDirectory.get()}/generated/ksp/debug/kotlin"))
-    }
-  }
 
   lint {
     abortOnError = true

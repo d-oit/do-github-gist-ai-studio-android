@@ -23,6 +23,8 @@ results.sarif
 
 # Build and credentials
 .build-outputs/
+build-logs/
+release-dist/
 *.base64
 app/stdout
 gh_*

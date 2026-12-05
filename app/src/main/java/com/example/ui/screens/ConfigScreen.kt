@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -86,11 +87,12 @@ fun ConfigScreen(viewModel: GistViewModel) {
   val isOfflineOnly by viewModel.isOfflineOnly.collectAsStateWithLifecycle()
 
   val context = LocalContext.current
+  val resources = LocalResources.current
   val tokenVerificationState by viewModel.tokenVerificationState.collectAsStateWithLifecycle()
 
   LaunchedEffect(tokenVerificationState) {
     if (tokenVerificationState is TokenVerificationState.Success) {
-      Toast.makeText(context, context.getString(R.string.verify_success_toast), Toast.LENGTH_LONG)
+      Toast.makeText(context, resources.getString(R.string.verify_success_toast), Toast.LENGTH_LONG)
         .show()
     }
   }
@@ -118,12 +120,16 @@ fun ConfigScreen(viewModel: GistViewModel) {
       if (uri != null) {
         viewModel.exportBackup(context, uri) { success, msg ->
           if (success) {
-            Toast.makeText(context, context.getString(R.string.backup_success), Toast.LENGTH_SHORT)
+            Toast.makeText(
+                context,
+                resources.getString(R.string.backup_success),
+                Toast.LENGTH_SHORT,
+              )
               .show()
           } else {
             Toast.makeText(
                 context,
-                context.getString(R.string.backup_failed, msg),
+                resources.getString(R.string.backup_failed, msg),
                 Toast.LENGTH_LONG,
               )
               .show()
@@ -139,14 +145,14 @@ fun ConfigScreen(viewModel: GistViewModel) {
           if (success) {
             Toast.makeText(
                 context,
-                context.getString(R.string.backup_import_success, count),
+                resources.getString(R.string.backup_import_success, count),
                 Toast.LENGTH_SHORT,
               )
               .show()
           } else {
             Toast.makeText(
                 context,
-                context.getString(R.string.backup_import_failed, msg),
+                resources.getString(R.string.backup_import_failed, msg),
                 Toast.LENGTH_LONG,
               )
               .show()

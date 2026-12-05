@@ -33,8 +33,8 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Make Harness Executable
-        run: chmod +x harness.sh
+      - name: Make Harness & Wrapper Executable
+        run: chmod +x harness.sh gradlew
 
       - name: Run Quality Gate Pipeline
         run: ./harness.sh verify
@@ -50,3 +50,16 @@ jobs:
         with:
           project-token: ${{ env.CODACY_PROJECT_TOKEN }}
           coverage-reports: app/build/reports/jacoco/jacocoTestReportDebug/jacocoTestReportDebug.xml
+
+      - name: Upload CI Failure Diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-failure-diagnostics
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            app/build/reports/
+            app/build/test-results/
+            app/build/outputs/roborazzi/
+

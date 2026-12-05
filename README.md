@@ -118,6 +118,9 @@ To maintain dev-CI congruence, standard Gradle commands are superseded by `./har
 # Run full static analysis (formatting, detekt, and lint checks)
 ./harness.sh check
 
+# Run full pre-release gate (wrapper, spotless, detekt, lint, E2E/unit pyramid, Roborazzi, JaCoCo)
+./harness.sh release-verify
+
 # Run all Tier 1, 2, and 3 local JVM test suites (including E2E & screenshots)
 ./harness.sh test
 
@@ -130,6 +133,29 @@ To maintain dev-CI congruence, standard Gradle commands are superseded by `./har
 # Clean all local build and compilation caches
 ./harness.sh clean
 ```
+
+---
+
+## 🚀 Production Release Workflow (GitHub Actions)
+
+Releases are automated via `.github/workflows/release.yml` using a gated three-stage pipeline (`preflight-and-static` → `e2e-and-verify` → `release`):
+
+1. **Pre-Flight & Static Quality Gate**: Validates semantic version tags (`vMAJOR.MINOR.PATCH[-prerelease]`), derives `versionName` and monotonic `versionCode`, verifies the Gradle wrapper, and runs Spotless, Detekt, and Android Lint (`lintDebug` + `lintVitalRelease`).
+2. **E2E Test Pyramid & Visual Verification**: Executes Tier-1 Robolectric E2E tests, the full unit/integration test pyramid, Roborazzi screenshot verification, and JaCoCo coverage (publishing JUnit/coverage summaries to `$GITHUB_STEP_SUMMARY` and retaining reports/logs via `actions/upload-artifact` on `if: always()`).
+3. **Production Signing, Verification & Attestation (`environment: production`)**:
+   - Decodes `RELEASE_STORE_FILE_BASE64` into `${{ runner.temp }}/release.keystore` and deletes it unconditionally (`if: always()`).
+   - Builds R8-minified, signed `app-release.apk` and Play-ready `app-release.aab` along with `mapping.txt`.
+   - Verifies signatures with `apksigner verify` and `jarsigner -verify`, generates `.sha256` checksums, creates SLSA build provenance attestations (`actions/attest-build-provenance`), and publishes the GitHub Release (skipped when triggered manually with `dry_run: true`).
+
+### Required GitHub `production` Environment Secrets
+Configure a **Required Reviewers** protection rule on the `production` GitHub Environment and define:
+- `RELEASE_STORE_FILE_BASE64` (Base64-encoded upload `.jks`/`.keystore` file)
+- `RELEASE_STORE_PASSWORD`
+- `RELEASE_KEY_ALIAS`
+- `RELEASE_KEY_PASSWORD`
+- `CODACY_PROJECT_TOKEN` *(optional, for coverage uploads)*
+
+> **Google Play Distribution Note**: The pipeline produces a Play-ready signed AAB (`app-release.aab`) and `mapping.txt`. To publish automatically to Google Play Console (`internal` track) using Play App Signing, add a `PLAY_CONFIG_JSON` secret in the `production` environment and chain a `r0adkll/upload-google-play` step after `release`.
 
 ---
 
