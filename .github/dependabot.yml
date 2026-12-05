@@ -4,7 +4,24 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      room:
+        patterns:
+          - "androidx.room:*"
+      roborazzi:
+        patterns:
+          - "io.github.takahirom.roborazzi:*"
+          - "io.github.takahirom.roborazzi"
+      gradle-dependencies:
+        applies-to: version-updates
+        exclude-patterns:
+          - "androidx.room:*"
+          - "io.github.takahirom.roborazzi*"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

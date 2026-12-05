@@ -411,7 +411,7 @@ jobs:
 
       - name: Publish GitHub Release
         if: ${{ needs.preflight-and-static.outputs.dry_run != 'true' }}
-        uses: softprops/action-gh-release@20e085ccc73308c2c8e43ab8da4f8d7ecbb94d4e # v3.0.2
+        uses: softprops/action-gh-release@20e085ccc73308c2c8e43ab8da4f8d7ecbb94d4e # v2.0.1
         with:
           tag_name: ${{ needs.preflight-and-static.outputs.version_tag }}
           name: Release ${{ needs.preflight-and-static.outputs.version_tag }}

@@ -1346,8 +1346,17 @@ and upload SARIF to GitHub Security.
   - `gradle spotlessCheck detekt :app:lintDebug :app:lintVitalRelease :app:compileReleaseKotlin :app:testDebugUnitTest --tests "com.example.ReleaseVersionParserTest" --tests "com.example.DoraMetricsCalculatorTest" --tests "com.example.PrivacySanitizerTest"`
   - `compile_applet`
 
-
-
-
-
-
+## Task: Open Pull Request Audit, Workflow SHA Pinning & Dependabot Grouping (COMPLETED)
+- **Goal**: Audit all 10 open Dependabot PRs (`#27`, `#30`–`#36`, `#39`, `#40`), preserve superseded `main` versions, close remaining workflow SHA-pinning and Dependabot grouping gaps, and add automated invariant tests.
+- **Status**: Completed
+- **Changes**:
+  - **PR Reconciliation Audit**: Verified all 5 Gradle Dependabot PRs (`#27` Room runtime `2.8.4`, `#32` Room compiler `2.8.4`, `#36` Roborazzi `1.70.0`, `#40` Spotless `8.10.1`, `#30` Security Crypto `1.1.0`) and 5 GitHub Actions PRs (`#31` `github-script@v9`, `#33` `checkout@v7.0.1`, `#34` `action-gh-release`, `#35` `setup-android@v4.0.1`, `#39` `setup-java@v6.0.0`) are already matched or surpassed on `main` (Room `2.8.5`, Roborazzi `1.80.0`, Spotless `8.12.0`, Security Crypto `1.1.0`).
+  - **Workflow SHA Pinning & Comment Alignment (`.github/workflows/cleanup-caches.yml`, `.github/workflows/release.yml`)**: Pinned `actions/github-script` to full 40-char commit SHA `3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0` and corrected `softprops/action-gh-release` tag comment (`# v2.0.1`) to match its pinned commit SHA.
+  - **Dependabot Grouping (`.github/dependabot.yml`)**: Added dependency groups for `room`, `roborazzi`, `gradle-dependencies`, and `github-actions` to prevent future split Room compiler/runtime PRs and redundant single-action PR noise.
+  - **Automated Invariant Tests (`ReleaseVersionParserTest.kt`)**: Added tests verifying 40-char commit SHA pinning across all `.github/workflows/*.yml`, Dependabot group definitions, and Room/Roborazzi/Spotless/Security Crypto catalog alignment.
+- **Verification Commands**:
+  - `./harness.sh format`
+  - `./harness.sh check`
+  - `./harness.sh test`
+  - `./harness.sh build`
+  - `compile_applet`

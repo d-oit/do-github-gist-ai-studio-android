@@ -90,6 +90,73 @@ class ReleaseVersionParserTest {
     assertTrue(locateWorkspaceFile(".agents/skills/android-release-ops/SKILL.md").exists())
   }
 
+  @Test
+  fun allWorkflowsPinExternalActionsToCommitSha() {
+    val workflowsDir = locateWorkspaceFile(".github/workflows")
+    assertTrue("workflows directory should exist", workflowsDir.isDirectory)
+    val workflowFiles =
+      workflowsDir
+        .listFiles { file ->
+          file.isFile && (file.name.endsWith(".yml") || file.name.endsWith(".yaml"))
+        }
+        ?.toList()
+        .orEmpty()
+    assertTrue("Expected at least one workflow file", workflowFiles.isNotEmpty())
+
+    val externalUsesPattern = Regex("""uses:\s+([^./\s][^@\s]*)@([^\s#]+)""")
+    val sha40Pattern = Regex("^[0-9a-f]{40}$")
+    workflowFiles.forEach { file ->
+      val content = file.readText()
+      externalUsesPattern.findAll(content).forEach { match ->
+        val actionName = match.groupValues[1]
+        val ref = match.groupValues[2]
+        assertTrue(
+          "Action '$actionName@$ref' in ${file.name} must be pinned to a 40-char commit SHA",
+          sha40Pattern.matches(ref),
+        )
+      }
+    }
+  }
+
+  @Test
+  fun dependabotConfigGroupsCoupledDependenciesAndActions() {
+    val dependabotFile = locateWorkspaceFile(".github/dependabot.yml")
+    assertTrue("dependabot.yml should exist", dependabotFile.exists())
+    val yaml = dependabotFile.readText()
+
+    assertTrue(yaml.contains("package-ecosystem: \"gradle\""))
+    assertTrue(yaml.contains("package-ecosystem: \"github-actions\""))
+    assertTrue(yaml.contains("room:"))
+    assertTrue(yaml.contains("androidx.room:*"))
+    assertTrue(yaml.contains("roborazzi:"))
+    assertTrue(yaml.contains("io.github.takahirom.roborazzi:*"))
+    assertTrue(yaml.contains("github-actions:"))
+  }
+
+  @Test
+  fun versionCatalogKeepsCoupledDependenciesAlignedAndUpToDate() {
+    val catalogFile = locateWorkspaceFile("gradle/libs.versions.toml")
+    assertTrue("libs.versions.toml should exist", catalogFile.exists())
+    val toml = catalogFile.readText()
+
+    fun extractVersion(key: String): String {
+      val match = Regex("""(?m)^$key\s*=\s*"([^"]+)"\s*$""").find(toml)
+      assertNotNull("Expected version key '$key' in libs.versions.toml", match)
+      return match!!.groupValues[1]
+    }
+
+    val roomRuntime = extractVersion("roomRuntime")
+    val roomKtx = extractVersion("roomKtx")
+    val roomCompiler = extractVersion("roomCompiler")
+    assertEquals("roomRuntime and roomKtx must match", roomRuntime, roomKtx)
+    assertEquals("roomRuntime and roomCompiler must match", roomRuntime, roomCompiler)
+    assertEquals("2.8.5", roomRuntime)
+
+    assertEquals("1.80.0", extractVersion("roborazzi"))
+    assertEquals("8.12.0", extractVersion("spotless"))
+    assertEquals("1.1.0", extractVersion("securityCrypto"))
+  }
+
   private fun locateWorkspaceFile(relativePath: String): File {
     val direct = File(relativePath)
     if (direct.exists()) return direct
