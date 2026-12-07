@@ -31,7 +31,7 @@ jobs:
             const { owner, repo } = context.repo;
             const candidate = context.payload.pull_request;
             const requestedNumber = context.eventName === 'workflow_dispatch'
-              ? context.inputs?.pull_number
+              ? context.payload.inputs?.pull_number
               : undefined;
 
             async function inspectAndClose(pr) {
