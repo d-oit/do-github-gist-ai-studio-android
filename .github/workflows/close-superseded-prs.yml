@@ -1,0 +1,130 @@
+name: Close Superseded Pull Requests
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      pull_number:
+        description: "Optional PR number to audit; leave empty to audit all open PRs"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: close-superseded-prs-${{ github.event.pull_request.number || inputs.pull_number || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  close-superseded:
+    name: Detect changes already present on base
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Close only when all changed file contents are identical to base
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const candidate = context.payload.pull_request;
+            const requestedNumber = context.eventName === 'workflow_dispatch'
+              ? context.inputs?.pull_number
+              : undefined;
+
+            async function inspectAndClose(pr) {
+              if (pr.state !== 'open' || pr.draft || pr.base.repo?.full_name !== `${owner}/${repo}`) {
+                core.info(`Skipping #${pr.number}: not an eligible open, non-draft, same-repository PR.`);
+                return;
+              }
+
+              // Never consider a PR superseded solely because its title/version looks old.
+              // Every changed path must exist on base with byte-identical content.
+              const files = await github.paginate(
+                github.rest.pulls.listFiles,
+                { owner, repo, pull_number: pr.number, per_page: 100 }
+              );
+
+              if (files.length === 0 || files.some(file => file.status === 'removed' || file.status === 'renamed')) {
+                core.info(`Skipping #${pr.number}: empty, removed, or renamed file set.`);
+                return;
+              }
+
+              for (const file of files) {
+                if (file.status !== 'modified' && file.status !== 'added') {
+                  core.info(`Skipping #${pr.number}: unsupported status ${file.status} for ${file.filename}.`);
+                  return;
+                }
+
+                const headPath = file.filename;
+                const basePath = file.filename;
+                let head;
+                let base;
+                try {
+                  [head, base] = await Promise.all([
+                    github.rest.repos.getContent({ owner, repo, path: headPath, ref: pr.head.sha }),
+                    github.rest.repos.getContent({ owner, repo, path: basePath, ref: pr.base.sha })
+                  ]);
+                } catch (error) {
+                  if (error.status === 404) {
+                    core.info(`Skipping #${pr.number}: ${file.filename} does not exist on both refs.`);
+                    return;
+                  }
+                  throw error;
+                }
+
+                if (Array.isArray(head.data) || Array.isArray(base.data) ||
+                    head.data.type !== 'file' || base.data.type !== 'file' ||
+                    head.data.sha !== base.data.sha) {
+                  core.info(`Skipping #${pr.number}: ${file.filename} differs from base.`);
+                  return;
+                }
+              }
+
+              // Re-fetch metadata immediately before mutation to avoid closing a PR
+              // whose head/base changed after the file comparison.
+              const latest = (await github.rest.pulls.get({ owner, repo, pull_number: pr.number })).data;
+              if (latest.state !== 'open' || latest.head.sha !== pr.head.sha || latest.base.sha !== pr.base.sha) {
+                core.info(`Skipping #${pr.number}: PR changed during inspection.`);
+                return;
+              }
+
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: pr.number,
+                body: [
+                  "Closing this pull request because every changed file is already byte-identical to the current base branch.",
+                  "",
+                  "This was verified against the PR head and base commit SHAs. No title- or version-based inference was used."
+                ].join("\n")
+              });
+              await github.rest.pulls.update({
+                owner, repo, pull_number: pr.number, state: 'closed'
+              });
+              core.notice(`Closed superseded PR #${pr.number}; all changed files match base.`);
+            }
+
+            if (requestedNumber) {
+              const number = Number(requestedNumber);
+              if (!Number.isSafeInteger(number) || number < 1) {
+                core.setFailed('pull_number must be a positive integer.');
+                return;
+              }
+              const pr = (await github.rest.pulls.get({ owner, repo, pull_number: number })).data;
+              await inspectAndClose(pr);
+              return;
+            }
+
+            if (candidate) {
+              await inspectAndClose(candidate);
+              return;
+            }
+
+            const openPrs = await github.paginate(
+              github.rest.pulls.list,
+              { owner, repo, state: 'open', per_page: 100 }
+            );
+            for (const pr of openPrs) {
+              await inspectAndClose(pr);
+            }
