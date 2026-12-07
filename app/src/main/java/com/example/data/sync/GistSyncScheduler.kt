@@ -7,8 +7,8 @@ import androidx.work.ExistingWorkPolicy
 import com.example.data.local.pref.ConfigPrefs
 import com.example.data.repository.GistRepository
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
