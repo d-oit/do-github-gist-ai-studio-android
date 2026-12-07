@@ -277,7 +277,7 @@ class WorkManagerPeriodicSyncE2ETest {
       viewModel.toggleOfflineOnly()
       advanceUntilIdle()
       // Let the scheduler's IO collector process the preference emission before querying WorkManager.
-      kotlinx.coroutines.withContext(Dispatchers.IO) { kotlinx.coroutines.yield() }
+      kotlinx.coroutines.withContext(testDispatcher) { kotlinx.coroutines.yield() }
       advanceUntilIdle()
 
       val periodicWhilePaused =
@@ -366,7 +366,7 @@ class WorkManagerPeriodicSyncE2ETest {
       advanceUntilIdle()
       composeTestRule.waitForIdle()
       // Scheduler collection runs on its injected dispatcher; flush it before inspecting WorkManager.
-      kotlinx.coroutines.withContext(Dispatchers.IO) { kotlinx.coroutines.yield() }
+      kotlinx.coroutines.withContext(testDispatcher) { kotlinx.coroutines.yield() }
       advanceUntilIdle()
 
       val updatedPeriodic =
