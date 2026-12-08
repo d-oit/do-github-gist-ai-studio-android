@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -129,34 +130,30 @@ fun GitHubGistApiList(
 
       if (onExplorerModeChange != null) {
         Spacer(modifier = Modifier.height(10.dp))
-        LazyRow(
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
-          modifier = Modifier.fillMaxWidth(),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+          modifier = Modifier.fillMaxWidth().testTag("explorer_mode_row"),
         ) {
-          item {
-            FilterChip(
-              selected = explorerMode == ExplorerMode.MINE,
-              onClick = { onExplorerModeChange(ExplorerMode.MINE) },
-              label = { Text(stringResource(R.string.explorer_mode_mine), fontSize = 12.sp) },
-              modifier = Modifier.testTag("explorer_mode_mine"),
-            )
-          }
-          item {
-            FilterChip(
-              selected = explorerMode == ExplorerMode.PUBLIC,
-              onClick = { onExplorerModeChange(ExplorerMode.PUBLIC) },
-              label = { Text(stringResource(R.string.explorer_mode_public), fontSize = 12.sp) },
-              modifier = Modifier.testTag("explorer_mode_public"),
-            )
-          }
-          item {
-            FilterChip(
-              selected = explorerMode == ExplorerMode.USER,
-              onClick = { onExplorerModeChange(ExplorerMode.USER) },
-              label = { Text(stringResource(R.string.explorer_mode_user), fontSize = 12.sp) },
-              modifier = Modifier.testTag("explorer_mode_user"),
-            )
-          }
+          FilterChip(
+            selected = explorerMode == ExplorerMode.MINE,
+            onClick = { onExplorerModeChange(ExplorerMode.MINE) },
+            label = { Text(stringResource(R.string.explorer_mode_mine), fontSize = 12.sp) },
+            modifier = Modifier.testTag("explorer_mode_mine"),
+          )
+          FilterChip(
+            selected = explorerMode == ExplorerMode.PUBLIC,
+            onClick = { onExplorerModeChange(ExplorerMode.PUBLIC) },
+            label = { Text(stringResource(R.string.explorer_mode_public), fontSize = 12.sp) },
+            modifier = Modifier.testTag("explorer_mode_public"),
+          )
+          FilterChip(
+            selected = explorerMode == ExplorerMode.USER,
+            onClick = { onExplorerModeChange(ExplorerMode.USER) },
+            label = { Text(stringResource(R.string.explorer_mode_user), fontSize = 12.sp) },
+            modifier = Modifier.testTag("explorer_mode_user"),
+          )
         }
       }
 

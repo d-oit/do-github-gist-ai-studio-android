@@ -93,6 +93,8 @@ class GistBulkOperationsTest {
       assertEquals(3, all.size)
 
       val idsToDelete = all.take(2).map { it.gist.id }
+      val deletedIdSet = idsToDelete.toSet()
+      val expectedRemainingId = all.drop(2).single().gist.id
       val result = repository.batchDeleteGists(idsToDelete)
 
       assertTrue(result.isSuccess)
@@ -100,7 +102,8 @@ class GistBulkOperationsTest {
 
       val remaining = repository.allGists.first()
       assertEquals(1, remaining.size)
-      assertEquals("Draft 3", remaining.first().gist.description)
+      assertEquals(expectedRemainingId, remaining.first().gist.id)
+      assertFalse(remaining.first().gist.id in deletedIdSet)
     }
 
   @Test

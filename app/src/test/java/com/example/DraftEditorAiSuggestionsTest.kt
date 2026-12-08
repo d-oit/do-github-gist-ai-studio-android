@@ -174,8 +174,10 @@ class DraftEditorAiSuggestionsTest {
 
     // Verify tags are appended
     composeTestRule
+      .onNodeWithTag("draft_editor_list")
+      .performScrollToNode(hasTestTag("editor_tags"))
+    composeTestRule
       .onNodeWithTag("editor_tags")
-      .performScrollTo()
       .assertTextContains("existing, Kotlin, Compose, Networking")
 
     // Click "Save Draft" to capture updated state

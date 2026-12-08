@@ -1,10 +1,12 @@
 package com.example
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import com.example.data.local.entity.GistEntity
 import com.example.data.local.entity.GistFileEntity
 import com.example.data.local.entity.GistWithFiles
@@ -110,21 +112,23 @@ class LocalGistsScreenTest {
     composeTestRule.onNodeWithTag("local_gists_screen").assertIsDisplayed()
     composeTestRule.onNodeWithText("Local Gists Repository").assertIsDisplayed()
 
-    // Title verification
+    // Card 1 verification
     composeTestRule.onNodeWithText("First Local Gist Title").assertIsDisplayed()
-    composeTestRule.onNodeWithText("Second Synced Gist").assertIsDisplayed()
-
-    // Snippet verification
     composeTestRule
       .onNodeWithTag("local_gist_snippet_local_gist_1", useUnmergedTree = true)
       .assertExists()
     composeTestRule
-      .onNodeWithTag("local_gist_snippet_local_gist_2", useUnmergedTree = true)
+      .onNodeWithTag("local_gist_sync_icon_local_gist_1", useUnmergedTree = true)
       .assertExists()
 
-    // Sync status icon verification
+    // Scroll to Card 2 on compact Robolectric screens before verifying title, snippet, and sync
+    // icon
     composeTestRule
-      .onNodeWithTag("local_gist_sync_icon_local_gist_1", useUnmergedTree = true)
+      .onNodeWithTag("local_gists_list")
+      .performScrollToNode(hasText("Second Synced Gist"))
+    composeTestRule.onNodeWithText("Second Synced Gist").assertIsDisplayed()
+    composeTestRule
+      .onNodeWithTag("local_gist_snippet_local_gist_2", useUnmergedTree = true)
       .assertExists()
     composeTestRule
       .onNodeWithTag("local_gist_sync_icon_local_gist_2", useUnmergedTree = true)

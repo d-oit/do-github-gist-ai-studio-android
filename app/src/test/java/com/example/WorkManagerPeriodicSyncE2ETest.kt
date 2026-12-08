@@ -67,9 +67,9 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class WorkManagerPeriodicSyncE2ETest {
 
-  @get:Rule val composeTestRule = createComposeRule()
-
   private val testDispatcher = StandardTestDispatcher()
+
+  @get:Rule val composeTestRule = createComposeRule(testDispatcher)
   private lateinit var context: Context
   private lateinit var database: AppDatabase
   private lateinit var configPrefs: ConfigPrefs
@@ -275,16 +275,15 @@ class WorkManagerPeriodicSyncE2ETest {
 
       // Enable Offline-Only mode -> periodic work should be cancelled
       viewModel.toggleOfflineOnly()
+      testDispatcher.scheduler.runCurrent()
+      kotlinx.coroutines.yield()
+      testDispatcher.scheduler.runCurrent()
       advanceUntilIdle()
 
       val periodicWhilePaused =
         workManager.getWorkInfosForUniqueWork(GistSyncWorker.PERIODIC_WORK_NAME).get()
-      val schedLogs =
-        org.robolectric.shadows.ShadowLog.getLogsForTag("GistSyncScheduler").map { it.msg }
-      val workerLogs =
-        org.robolectric.shadows.ShadowLog.getLogsForTag("GistSyncWorker").map { it.msg }
       assertTrue(
-        "Periodic work must be cancelled while Offline-Only mode is active (offlineOnlyFlow=${configPrefs.offlineOnlyFlow.value}, states=${periodicWhilePaused.map { it.state }}, schedLogs=$schedLogs, workerLogs=$workerLogs)",
+        "Periodic work must be cancelled while Offline-Only mode is active",
         periodicWhilePaused.all { it.state == WorkInfo.State.CANCELLED },
       )
 
@@ -295,6 +294,9 @@ class WorkManagerPeriodicSyncE2ETest {
         isPublic = true,
         isPinned = false,
       )
+      testDispatcher.scheduler.runCurrent()
+      kotlinx.coroutines.yield()
+      testDispatcher.scheduler.runCurrent()
       advanceUntilIdle()
 
       val pendingWhilePaused = workManager.getWorkInfosForUniqueWork(GistSyncWorker.WORK_NAME).get()
@@ -305,6 +307,9 @@ class WorkManagerPeriodicSyncE2ETest {
 
       // Disable Offline-Only mode -> scheduler reactively re-enqueues pending & periodic work
       viewModel.toggleOfflineOnly()
+      testDispatcher.scheduler.runCurrent()
+      kotlinx.coroutines.yield()
+      testDispatcher.scheduler.runCurrent()
       advanceUntilIdle()
 
       val pendingAfterResume = workManager.getWorkInfosForUniqueWork(GistSyncWorker.WORK_NAME).get()

@@ -85,7 +85,11 @@ fun SyncScreen(
   val scrollState = rememberScrollState()
 
   Column(
-    modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(16.dp),
+    modifier =
+      Modifier.fillMaxSize()
+        .verticalScroll(scrollState)
+        .padding(16.dp)
+        .testTag("sync_screen_scroll"),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Top,
   ) {

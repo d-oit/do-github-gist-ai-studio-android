@@ -6,11 +6,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -385,15 +388,18 @@ fun GistDetailScreen(
                 "Comments" to Icons.Default.ChatBubbleOutline,
               )
             }
-          Row(
+          @OptIn(ExperimentalLayoutApi::class)
+          FlowRow(
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             availableTabs.forEach { (tabName, icon) ->
               val isSelected = activeDetailTab == tabName.lowercase()
               Row(
                 modifier =
-                  Modifier.clip(RoundedCornerShape(8.dp))
+                  Modifier.heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .background(
                       if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                       else Color.Transparent,
