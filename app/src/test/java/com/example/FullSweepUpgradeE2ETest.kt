@@ -137,7 +137,7 @@ class FullSweepUpgradeE2ETest {
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 
-      composeTestRule.onNodeWithTag("preview_dialog_container").assertIsDisplayed()
+      composeTestRule.onNodeWithTag("gist_preview_dialog").assertIsDisplayed()
     }
 
   @Test
@@ -147,7 +147,7 @@ class FullSweepUpgradeE2ETest {
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 
-      composeTestRule.onNodeWithTag("nav_tab_config").performClick()
+      composeTestRule.onNodeWithTag("tab_config").performClick()
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 
@@ -164,8 +164,8 @@ class FullSweepUpgradeE2ETest {
   @Test
   fun test_syncExplorer_publicAndUserFeeds_andOneTapImportIntoRoom() =
     runTest(testDispatcher) {
-      val publicId = "pub1234567890abcdef12"
-      val userId = "usr1234567890abcdef34"
+      val publicId = "a1b2c3d4e5f678901234"
+      val userId = "b1c2d3e4f5a678905678"
 
       fakeApi.publicGistsList.add(
         GistResponse(
@@ -223,7 +223,7 @@ class FullSweepUpgradeE2ETest {
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 
-      composeTestRule.onNodeWithTag("nav_tab_sync").performClick()
+      composeTestRule.onNodeWithTag("tab_sync").performClick()
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 
@@ -292,7 +292,7 @@ class FullSweepUpgradeE2ETest {
       )
 
       // 2. Open new draft editor and tap Kotlin quick template chip
-      composeTestRule.onNodeWithTag("fab_new_gist").performClick()
+      composeTestRule.onNodeWithTag("fab_create_gist").performClick()
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 

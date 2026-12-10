@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -466,10 +467,12 @@ class GistRevisionHistoryE2ETest {
       .onNodeWithTag("detail_screen_lazy_column")
       .performScrollToNode(hasTestTag("detail_tab_revisions"))
     composeTestRule.onNodeWithTag("detail_tab_revisions").performClick()
+    composeTestRule.waitForIdle()
 
-    // Wait for commits to render cleanly (proving zero nested-LazyColumn crash!)
+    // Wait for commits to finish loading, then scroll to the revision card inside
+    // detail_screen_lazy_column
     composeTestRule.waitUntil(timeoutMillis = 4000) {
-      composeTestRule.onAllNodesWithText(shaV3.take(7)).fetchSemanticsNodes().isNotEmpty()
+      !viewModel.isLoadingHistory.value && viewModel.historyList.value != null
     }
     composeTestRule
       .onNodeWithTag("detail_screen_lazy_column")
@@ -478,16 +481,27 @@ class GistRevisionHistoryE2ETest {
 
     // Verify diff view renders with file cards, status badges, Unified/Split toggle, and stepper
     composeTestRule.waitUntil(timeoutMillis = 4000) {
-      !viewModel.isLoadingRevisionContent.value &&
-        composeTestRule.onAllNodesWithText("README.md").fetchSemanticsNodes().isNotEmpty()
+      !viewModel.isLoadingRevisionContent.value && viewModel.currentRevisionGist.value != null
     }
-    composeTestRule.onNodeWithTag("revision_diff_view").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("diff_mode_split").assertIsDisplayed().performClick()
-    composeTestRule.onNodeWithTag("diff_mode_unified").assertIsDisplayed().performClick()
+    composeTestRule
+      .onNodeWithTag("detail_screen_lazy_column")
+      .performScrollToNode(hasTestTag("revision_file_card_README.md"))
+    composeTestRule.onNodeWithText("README.md").performScrollTo().assertIsDisplayed()
+    composeTestRule
+      .onNodeWithTag("diff_mode_split")
+      .performScrollTo()
+      .assertIsDisplayed()
+      .performClick()
+    composeTestRule
+      .onNodeWithTag("diff_mode_unified")
+      .performScrollTo()
+      .assertIsDisplayed()
+      .performClick()
 
     // Compare arbitrarily against initial commit via the base selector dropdown
     composeTestRule
       .onNodeWithTag("revision_compare_base_selector")
+      .performScrollTo()
       .assertIsDisplayed()
       .performClick()
     composeTestRule.onNodeWithTag("revision_base_option_$shaV1").assertIsDisplayed().performClick()
@@ -496,14 +510,25 @@ class GistRevisionHistoryE2ETest {
     }
 
     // Step to older commit using the commit stepper button
-    composeTestRule.onNodeWithTag("revision_prev_button").assertIsEnabled().performClick()
+    composeTestRule
+      .onNodeWithTag("revision_prev_button")
+      .performScrollTo()
+      .assertIsEnabled()
+      .performClick()
     composeTestRule.waitUntil(timeoutMillis = 3000) {
       viewModel.selectedRevisionSha.value == shaV2 && !viewModel.isLoadingRevisionContent.value
     }
 
     // Return to timeline list
-    composeTestRule.onNodeWithTag("revision_back_button").assertIsDisplayed().performClick()
+    composeTestRule
+      .onNodeWithTag("revision_back_button")
+      .performScrollTo()
+      .assertIsDisplayed()
+      .performClick()
     composeTestRule.waitUntil(timeoutMillis = 3000) { viewModel.selectedRevisionSha.value == null }
+    composeTestRule
+      .onNodeWithTag("detail_screen_lazy_column")
+      .performScrollToNode(hasTestTag("revision_history_list"))
     composeTestRule.onNodeWithTag("revision_history_list").assertIsDisplayed()
   }
 
@@ -526,6 +551,9 @@ class GistRevisionHistoryE2ETest {
     composeTestRule.waitUntil(timeoutMillis = 4000) {
       !viewModel.isLoadingRevisionContent.value && viewModel.currentRevisionGist.value != null
     }
+    composeTestRule
+      .onNodeWithTag("revision_diff_list")
+      .performScrollToNode(hasTestTag("revision_file_card_Main.kt"))
     composeTestRule.onNodeWithTag("revision_file_card_Main.kt").assertIsDisplayed()
     composeTestRule.onNodeWithText("Modified").assertIsDisplayed()
   }

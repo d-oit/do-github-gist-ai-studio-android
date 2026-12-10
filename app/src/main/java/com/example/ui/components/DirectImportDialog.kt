@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.data.repository.parseGistId
 
@@ -61,9 +63,12 @@ fun DirectImportDialog(
   val isValidFormat =
     remember(inputText) { if (inputText.isBlank()) true else parseGistId(inputText) != null }
 
-  Dialog(onDismissRequest = { if (!isImporting) onDismiss() }) {
+  Dialog(
+    onDismissRequest = { if (!isImporting) onDismiss() },
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+  ) {
     Surface(
-      modifier = modifier.fillMaxWidth().testTag("direct_import_dialog"),
+      modifier = modifier.fillMaxWidth(0.92f).widthIn(max = 420.dp).testTag("direct_import_dialog"),
       shape = RoundedCornerShape(24.dp),
       color = MaterialTheme.colorScheme.surface,
       tonalElevation = 6.dp,

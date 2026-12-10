@@ -56,9 +56,9 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], qualifiers = "w411dp-h891dp")
 class WiredFeaturesAndFixesE2ETest {
 
-  @get:Rule val composeTestRule = createComposeRule()
-
   private val testDispatcher = StandardTestDispatcher()
+
+  @get:Rule val composeTestRule = createComposeRule()
   private lateinit var context: Context
   private lateinit var database: AppDatabase
   private lateinit var configPrefs: ConfigPrefs
@@ -237,6 +237,8 @@ class WiredFeaturesAndFixesE2ETest {
       composeTestRule.waitForIdle()
 
       composeTestRule.onNodeWithTag("direct_import_button").assertIsDisplayed().performClick()
+      advanceUntilIdle()
+      composeTestRule.waitForIdle()
       composeTestRule.onNodeWithTag("direct_import_dialog").assertIsDisplayed()
       composeTestRule
         .onNodeWithTag("import_gist_input")
@@ -273,7 +275,7 @@ class WiredFeaturesAndFixesE2ETest {
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 
-      composeTestRule.onNodeWithTag("nav_tab_sync").performClick()
+      composeTestRule.onNodeWithTag("tab_sync").performClick()
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 
@@ -299,7 +301,7 @@ class WiredFeaturesAndFixesE2ETest {
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 
-      composeTestRule.onNodeWithTag("nav_tab_vault").performClick()
+      composeTestRule.onNodeWithTag("tab_vault").performClick()
       advanceUntilIdle()
       composeTestRule.waitForIdle()
 

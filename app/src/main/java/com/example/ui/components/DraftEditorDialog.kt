@@ -172,7 +172,8 @@ fun DraftEditorDialog(
           .background(MaterialTheme.colorScheme.background)
           .statusBarsPadding()
           .navigationBarsPadding()
-          .imePadding(),
+          .imePadding()
+          .testTag("draft_editor_dialog"),
       color = MaterialTheme.colorScheme.background,
     ) {
       Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -211,7 +212,7 @@ fun DraftEditorDialog(
           )
 
         LazyColumn(
-          modifier = Modifier.weight(1f).fillMaxWidth(),
+          modifier = Modifier.weight(1f).fillMaxWidth().testTag("draft_editor_list"),
           verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
           if (editingGistId == null) {

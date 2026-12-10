@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,6 +41,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.example.R
 
 @Composable
@@ -238,7 +240,8 @@ fun GistBatchTagDialog(
       }
     },
     shape = RoundedCornerShape(24.dp),
-    modifier = modifier.testTag("dialog_bulk_tag"),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+    modifier = modifier.fillMaxWidth(0.92f).widthIn(max = 420.dp).testTag("dialog_bulk_tag"),
   )
 }
 
@@ -285,6 +288,7 @@ fun GistBatchDeleteDialog(
       }
     },
     shape = RoundedCornerShape(24.dp),
-    modifier = modifier.testTag("dialog_bulk_delete"),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+    modifier = modifier.fillMaxWidth(0.92f).widthIn(max = 420.dp).testTag("dialog_bulk_delete"),
   )
 }
