@@ -6,6 +6,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import com.example.data.local.pref.ConfigPrefs
 import com.example.data.repository.GistRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -128,8 +129,10 @@ class GistSyncScheduler(
             )
           }
         }
+    } catch (e: CancellationException) {
+      throw e
     } catch (e: Exception) {
-      Log.w(TAG, "Offline mutation queue observer terminated: ${e.message}")
+      Log.e(TAG, "Offline mutation queue observer failed: ${e.message}", e)
     }
   }
 
@@ -150,8 +153,10 @@ class GistSyncScheduler(
         }
         .distinctUntilChanged()
         .collect { config -> applyPeriodicSchedule(config) }
+    } catch (e: CancellationException) {
+      throw e
     } catch (e: Exception) {
-      Log.w(TAG, "Periodic sync schedule observer terminated: ${e.message}")
+      Log.e(TAG, "Periodic sync schedule observer failed: ${e.message}", e)
     }
   }
 

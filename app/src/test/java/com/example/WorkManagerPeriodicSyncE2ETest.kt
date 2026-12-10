@@ -279,6 +279,9 @@ class WorkManagerPeriodicSyncE2ETest {
       kotlinx.coroutines.yield()
       testDispatcher.scheduler.runCurrent()
       advanceUntilIdle()
+      // Let the scheduler's IO collector process the preference emission before querying WorkManager.
+      kotlinx.coroutines.withContext(testDispatcher) { kotlinx.coroutines.yield() }
+      advanceUntilIdle()
 
       val periodicWhilePaused =
         workManager.getWorkInfosForUniqueWork(GistSyncWorker.PERIODIC_WORK_NAME).get()
@@ -367,6 +370,9 @@ class WorkManagerPeriodicSyncE2ETest {
       composeTestRule.onNodeWithTag("wifi_only_sync_switch").performClick()
       advanceUntilIdle()
       composeTestRule.waitForIdle()
+      // Scheduler collection runs on its injected dispatcher; flush it before inspecting WorkManager.
+      kotlinx.coroutines.withContext(testDispatcher) { kotlinx.coroutines.yield() }
+      advanceUntilIdle()
 
       val updatedPeriodic =
         workManager.getWorkInfosForUniqueWork(GistSyncWorker.PERIODIC_WORK_NAME).get().first()
